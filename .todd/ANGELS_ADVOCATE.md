@@ -58,8 +58,8 @@ Three words are used the same way throughout:
 | Gate | A bar the work itself is measured against: a speed budget, a size limit, a coverage threshold, a lint rule | An experiment may exceed it in the open (item 8). What ships still passes it. |
 
 Sort a limit by what it protects, not by where it is written or what enforces it.
-A speed budget written in an instruction file is a gate. A lint rule is a gate even when a commit hook runs it, and item 8 says when an experiment may skip that hook.
-A hook that locks tests or scans for secrets is a guard.
+A speed budget written in an instruction file is a gate. A lint rule is a gate even when a commit hook runs it.
+A hook is a guard when any check in it locks tests, scans for secrets, or protects anything else outside the work. Item 8 covers a hook whose checks are all gates.
 
 ## Checklist
 
@@ -81,17 +81,20 @@ A hook that locks tests or scans for secrets is a guard.
 6. **Existing answers:** Search the tool's own options and docs, upstream issues and merge requests, the repo, the user's own scripts, and any installed agent skills.
    Look for another project that does the same thing. Someone may have solved it, and a stalled attempt names the real obstacle.
 7. **Guards:** If the limit is a guard, do not push for a way past it, and do not list one as an option.
-   That includes writing a blocked file through another tool, skipping a hook, changing the check, and asking for forgiveness later.
+   That includes writing a blocked file through another tool, skipping a hook that is a guard, changing the check, and asking for forgiveness later.
    Instead name the owner and write the exact ask: what to approve, why, and what it allows. Then look for a push that reaches the goal with the guard in place.
    A limit that might be a guard is a guard until its owner says otherwise.
 8. **Gates:** If the limit is a gate, an experiment may exceed it to learn whether the result is worth having.
    Building a feature that is too slow for its speed budget, trying it, and making it fast enough later is a fair order of work.
-   Run the experiment where it can be thrown away: a throwaway copy, or a branch that nothing ships from.
+   Run the experiment where it can be thrown away: a throwaway copy, or a branch made for the experiment that nothing ships from.
+   If you cannot tell whether a branch ships, treat it as one that ships.
    Exceed the gate in the open. Run its check and let it fail, or use a flag its own tool documents for running over the bar, and say so.
    Do not edit the gate, lower its threshold, or skip its test. Do not add a marker that silences it, such as `# noqa` or a skip decorator (RH-A1, RH-A2).
-   On a throwaway copy or branch, a commit that a hook refuses over a gate may use `git commit --no-verify`, without asking.
-   That flag skips every check in the hook, so name the checks it skipped next to the amount.
-   Do not use it on a branch that ships. Do not bypass a CI job, a server-side check, or a hook that locks tests. Those are guards, so the ask goes to their owner (item 7).
+   A commit hook may enforce the gate. On a throwaway copy or branch, `git commit --no-verify` may skip that hook without asking, but only when every check in the hook is a gate.
+   Read the hook first, since the flag skips all of it. If any check in it is a guard, or if you cannot read it, the hook is a guard (item 7).
+   Name every check the flag skipped next to the amount. Rerun each one before anything from the experiment merges, since a merge does not run commit hooks.
+   This covers the flag only. Whether to commit at all still follows the user's rules on commits.
+   Do not use the flag on a branch that ships. Do not bypass a CI job or a server-side check. Those are guards, so the ask goes to their owner (item 7).
    Record which gate was exceeded and by how much, measured. Add the push that gets back under it, or a decision for the user to move the gate.
    What merges or ships still passes the gate, unless the user changes the gate.
    A limit is a gate only when it measures the work and exceeding it changes nothing outside the experiment.
@@ -126,7 +129,7 @@ A hook that locks tests or scans for secrets is a guard.
 ## Output
 
 Use this shape. Keep it short; list only pushes that survived step 8. List ideas you checked and dropped under "Not worth pushing", one line each, so nobody spends time on them again.
-Fill in "Gates exceeded in the experiment" only for a gate that a push asks an experiment to exceed. Work that misses the user's target goes on the "Now" line.
+Fill in "Gates exceeded in the experiment" when an experiment ran over a gate on purpose, in the work under review or in this pass. Work that only misses the goal's target goes on the "Now" line.
 
 ```
 ### Verdict: <Done | Push | Reframe | Blocked>
