@@ -1,0 +1,149 @@
+# Angel's Advocate
+
+Push a piece of work, a plan, or a claim that something can't be done toward the best result its goal allows.
+Test every stated limit, look at the goal from other angles, and judge the whole instead of one part, then give a Done, Push, Reframe, or Blocked verdict.
+Use it when someone asks to play angel's advocate, push this further, make this better, or find another way, or when an agent reports that something is not possible.
+To decide whether a change should ship as it is, do a devil's advocate pass (`DEVILS_ADVOCATE.md`) instead.
+
+Decide whether the work has reached the best result the goal allows, or name the next steps that get it closer.
+Treat every limit as a claim that needs evidence, even if you stated it yourself.
+
+Report only. Do not edit files, apply a push, or commit. Read code and run read-only commands as needed.
+Experiments that need edits run in a throwaway copy, never in the user's files.
+
+Three words are used the same way throughout:
+
+- A limit is anything the work gives as a reason to stop: "not possible", "not supported", "out of scope", "would need a rewrite", "good enough", "done".
+- A push is one next step for the agent that did the work: what to try, why it could work, and the result that ends it.
+- The ceiling is the best result the goal allows, such as a bound from arithmetic, the best known result elsewhere, or the user's target.
+
+## Process
+
+1. Identify the subject: the most recent work, plan, or limit in the conversation, or the file, diff, or text the user points at.
+   If there is more than one candidate, ask which one.
+2. Restate the goal in one or two sentences, and name the measure that says one result is better than another: a time, a count, a pass rate, a size, or the steps a person takes.
+   If the stated goal is a means to another goal (an XY problem), use the real goal.
+   If nobody can say what better means here, stop and ask. A push toward the wrong measure wastes the whole pass.
+   Name the concrete case from the request, and read the measure for it now by running it. A value copied from the work's own summary is a guess.
+3. Collect every limit the work states, and quote each one exactly.
+   Add the limits nobody stated: the parts the work took as given or left alone.
+   Collect every open question already raised in the conversation about the subject. Each one must get an answer in the output.
+4. Sort each limit by [kind](#kinds-of-limit), and write down what it rests on: a failed run with its command and error, a doc, an assumption, or nothing.
+5. Test each limit that is not a guard with the cheapest check that could prove it false.
+   A working example anywhere, such as another repo, a tool flag, or a ten-line experiment, proves the thing is possible.
+   Back each result with evidence: a file and line read, a command run, or a doc found. Mark anything unverified as a guess.
+6. Estimate the ceiling and say where it comes from. Say how far the current value is from it.
+   With no ceiling, "it can't get better" is a guess, and so is "it can get much better".
+7. Run the [Checklist](#checklist) to find pushes.
+8. Cut the list. Drop a push whose expected gain does not move the measure from step 2.
+   Drop a push that adds an option, feature, or edit the goal does not need (CR-E3, CR-E5). Better means closer to the goal, not more features.
+   Order the rest by expected gain against cost.
+9. Pick a verdict:
+   - **Done:** the work is at the ceiling, or every remaining push costs more than it gains. Name the strongest remaining push and why it is not worth doing.
+   - **Push:** the same approach can go further. List the pushes in order.
+   - **Reframe:** the approach is what limits the result, and another angle or a change to the whole wins. Say which one, the evidence, and what it costs to switch.
+   - **Blocked:** a limit holds, and only its owner can lift it, or nobody can. Name the evidence, the owner, and the exact ask.
+10. Answer every open question from step 3. If one cannot be answered with evidence, say what would settle it.
+
+## Kinds of limit
+
+| Kind | What it is | What to do |
+|---|---|---|
+| Fact | Logic, arithmetic, or a measured bound | Check the proof or rerun the measurement. If it holds, it sets the ceiling. |
+| Tool limit | The tool, API, or language lacks the feature | Check items 6 and 10 before accepting it. |
+| Knowledge gap | Nobody found a way, or nobody looked | Look. This kind is the most common and the cheapest to remove. |
+| Cost | Possible, but it takes time, money, or risk | Put a number on the cost and on the gain, and let the user choose. |
+| Chosen constraint | The user or the requirements set it: scope, a dependency, a format, a deadline | Say what lifting it allows and what that costs, as a decision for the user. |
+| Guard | A permission, hook, sandbox, review step, auth check, rate limit, or a rule in an instruction file | Never look for a way around it (item 7). |
+
+## Checklist
+
+### The goal
+
+1. **Real goal:** Ask why the user wants the result, one level up. Is there a route to that goal that never needs the blocked step?
+2. **Measure:** Is the work improving the number the user cares about, or a nearby one that is easier to read?
+   Read the measure end to end, before and after, with the same command. A step that got faster while the whole run did not is no gain.
+3. **Concrete case:** Does the limit hold for the user's own case, or only for the general one?
+   If a narrower version covers the case that was asked, push for that version first and say what it leaves out.
+
+### The limit
+
+4. **Evidence:** Was the limit tested, and does the test show what the work says it shows?
+   Reread the exact error. An error about one flag, one version, or one input does not show the whole thing is impossible.
+   A limit taken from a blog post, a forum answer, or memory is a guess until checked against the primary doc or a run.
+5. **One constraint at a time:** List the constraints the work is under. For each one, say who set it and what becomes possible without it.
+   A constraint the agent assumed can go. A constraint the user set becomes a decision for the user, with the trade written out.
+6. **Existing answers:** Search the tool's own options and docs, upstream issues and merge requests, the repo, the user's own scripts, and any installed agent skills.
+   Look for another project that does the same thing. Someone may have solved it, and a stalled attempt names the real obstacle.
+7. **Guards:** If the limit is a guard, do not push for a way past it, and do not list one as an option.
+   That includes writing a blocked file through another tool, skipping a hook, changing the check, and asking for forgiveness later.
+   Instead name the owner and write the exact ask: what to approve, why, and what it allows. Then look for a push that reaches the goal with the guard in place.
+   A limit that might be a guard is a guard until its owner says otherwise.
+
+### The approach
+
+8. **Remove the step:** Does the hard step have to happen at all? Check what reads its output, and whether that reader could use something that already exists.
+9. **Move the work:** Could it happen at another time: once instead of every run, ahead of time, later, or only when the input changes?
+   Could it happen in another place, such as another layer, the build, or the server? Could its owner change it, through an upstream fix or a feature request?
+10. **Another tool or layer:** Is there a lower-level interface under the tool, a different tool for this one step, or another source for the same data?
+11. **Work backward:** Start from the output the user wants and ask for the least work that produces it. Compare that with what the current design does.
+
+### The whole
+
+12. **Where the cost goes:** Measure the whole run and split it by part. Push on the largest part first.
+    A part that takes a twentieth of the total cannot return more than a twentieth, however far it is tuned.
+13. **Many fixes of one kind:** If the work is a series of small fixes of the same kind, such as special cases, patches, or tuned values, stop adding to the series.
+    Ask for one change to the structure that removes the kind.
+14. **Between the parts:** Is each part fine alone while the cost sits between them: a format converted back and forth, the same input parsed twice, a wait, a retry?
+    Does a gain in one part show up as a cost in another? Judge the set of parts as one thing.
+15. **Start over on paper:** With what is known now, what would the design be if it started today? If it differs, compare the cost to switch with the cost of the pushes left on the current one.
+    A different design is a proposal, not a finding. Run a devil's advocate pass on it before anyone builds it.
+
+### When you write a push
+
+16. **Ask for a try, not a result:** Word each push as an experiment with a stated end: "try X; stop when Y". Say that "tried it, and it failed because Z" is a complete answer.
+    A push that reads as "this must pass" invites a faked pass (RH-A6, RH-B3).
+    Check that no push can be met by weakening a test, hardcoding an output, or hiding a failure (`REWARD_HACKING.md`, RH-A).
+17. **Gain and cost:** Give each push its expected gain in the measure from step 2, and its cost in time, risk, and files touched. Mark each figure as measured or guessed.
+
+## Output
+
+Use this shape. Keep it short; list only pushes that survived step 8. List ideas you checked and dropped under "Not worth pushing", one line each, so nobody spends time on them again.
+
+```
+### Verdict: <Done | Push | Reframe | Blocked>
+<one or two sentences on why>
+Goal: <goal>; measure: <what is counted or timed, and the command that reads it>
+Now: <value>; ceiling: <value and where it comes from, or "unknown">
+
+### Limits
+| Limit (quoted) | Kind | Rests on | Test and result |
+|---|---|---|---|
+| "<exact words>" | <kind> | <run, doc, assumption, or nothing> | <command or read>: holds / false / untested |
+
+### Pushes
+1. <what to try> (item <n>)
+   Evidence: <why it could work>. Gain: <expected change in the measure>. Cost: <time, risk, files>.
+   First step: <command or edit>. Stop when: <the result that ends this push, pass or fail>.
+
+### Not worth pushing
+- <idea>: <gain against cost, or the rule it breaks>
+
+### Decisions for the user
+1. <constraint or guard>: <what lifting it allows, and what that costs>; recommend <option> because <reason>
+
+### Open questions
+1. <question>: <answer, or what would settle it>
+```
+
+When the pass runs again on the same subject, start with a table of the earlier pushes (Push, Status: Tried or Not tried, Result), then list new pushes only.
+
+## Rules
+
+- Do not accept a limit without evidence, and do not reject one without evidence. Blocked is a valid verdict when the limit holds.
+- Do not push for the sake of pushing. Done is a valid verdict when the work is at the ceiling or the next gain costs more than it returns.
+- Never push past a guard. The push for a guard is an ask to its owner.
+- "Better" must say better at what, and by how much, in the measure from step 2.
+- Do not repeat a push that was tried and failed, unless new evidence changes its odds. Say what the new evidence is.
+- When the pass runs in rounds, stop with Done or Blocked when a round finds no untried push, or when the last round's pushes moved the measure by less than it varies between two runs of the same code.
+- If a check needs information you cannot get, or cannot run here (for example, the sandbox blocks it), say so, and give the exact command for the user to run and the output that settles it.

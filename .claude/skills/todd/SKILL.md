@@ -1,6 +1,6 @@
 ---
 name: todd
-description: Todd's coding, review, and writing rules. Load before a code review, a devil's advocate pass, or checking an agent's work for reward hacking; before building or changing an AI agent flow (prompts, agent loops, evals, test harnesses an agent runs against); before writing or editing Bash, Python, Go, Ruby, or JavaScript; and before writing a document, requirements, repo layout, or any text other people will read (commit messages, Slack, PR comments). Also load when the user asks for a "todd review" or says to run todd on an MR, PR, branch, or diff, which means a code review plus a devil's advocate pass. Also load before proposing changes to these rules, the `.todd` files, or this skill.
+description: Todd's coding, review, and writing rules. Load before a code review, a devil's advocate pass, or checking an agent's work for reward hacking; before building or changing an AI agent flow (prompts, agent loops, evals, test harnesses an agent runs against); before writing or editing Bash, Python, Go, Ruby, or JavaScript; and before writing a document, requirements, repo layout, or any text other people will read (commit messages, Slack, PR comments). Also load when the user asks for a "todd review" or says to run todd on an MR, PR, branch, or diff, which means a code review plus a devil's advocate pass. Also load when the user asks to "fork and write a .todd proposal" or before proposing changes to these rules, the `.todd` files, or this skill.
 ---
 
 # Todd's rules
@@ -10,6 +10,13 @@ The rules live in `references/`, a symlink to `~/bin/.todd`. Read the files for 
 These files are also where a general lesson goes. When a skill falls short and the lesson is about how to write, review, or check code or prose, the fix belongs in the matching file here, even when another skill was running. A lesson about one tool, repo, or workflow belongs in that tool's skill.
 
 ## Proposing rule changes
+
+When the user says "fork and write a .todd proposal":
+
+1. Dump the conversation history to a file using `/dump <path>` or `/save-file <path>.json`. Always place the dump file in a directory created via `mktemp -d`.
+2. Spawn a subagent (`interactive_subagent` or `delegate`) passing the dump file path in the prompt.
+3. The subagent reviews the conversation dump, identifies the rule gap or lesson learned, and executes the rule proposal steps below.
+4. The subagent writes `~/bin/.todd/PROPOSAL-<topic>.md` and reports back a concise summary to the parent.
 
 When asked to propose changes to these rules, the `.todd` files, or this skill:
 
@@ -91,6 +98,7 @@ Before resolving a thread, check the fix in the code. If the author resolved it 
 | `RUST.md` | Writing, editing, or reviewing Rust |
 | `JAVASCRIPT.md` | Writing, editing, or reviewing JavaScript |
 | `DEVILS_ADVOCATE.md` | Doing a devil's advocate pass on an implementation, design, or plan |
+| `ANGELS_ADVOCATE.md` | Doing an angel's advocate pass: pushing work, a plan, or a "not possible" claim toward the best result its goal allows |
 | `HUMAN.md` | Writing anything people read: commit messages, Slack, PR comments, email, docs |
 | `DOCUMENT.md` | Writing notes, design docs, or published pages |
 | `REQUIREMENTS.md` | Gathering or writing a requirements document |
