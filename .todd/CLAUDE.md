@@ -8,6 +8,7 @@
 - Number every question that needs a decision or confirmation, even a single one.
 - When listing changes (required, remaining, completed, or any other status), list each file separately with bullets for each change in that file.
 - Date format is always YYYY-MM-DD.
+- When building, outlining, or reviewing a presentation or slide deck, read and follow `~/bin/.todd/PRESENTATION.md`.
 - Avoid using these words and all their inflected forms (plurals, tenses, etc.)
   - Disruptive
   - Emit
@@ -26,6 +27,7 @@
 - Prefer editing existing files.
 - When writing a new script, also run chmod +x on it.
 - When fixing bugs, fix the root cause, not the symptom.
+- When someone asks about a doc they already quoted, restating that doc is not an answer. Find what it leaves out: related discussions, the math behind any numbers, and comparable cases. Then list what is still unknown.
 - When building something new, don't write every part before any of it runs. Instead get the thinnest version running end to end, then add one piece at a time and run it after each.
 - For a change across several files, check every target before writing any, so a failure never leaves the tree half-edited.
 - Assume this is a shared machine.

@@ -2,7 +2,7 @@
 
 Rules for long-form writing: notes, published pages, design docs, and anything a reader lands on cold, without the conversation that produced it.
 
-`HUMAN.md` applies here too, and its tone rules hold in a document just as in a message. Two of its structure rules flip. A message leads with the finding (HM-A1) because its reader already knows the subject; a document's reader arrives cold, so it names the subject first (DOC-B1) and reaches the point within the first screen (DOC-B3). A message avoids bullet lists (HM-A2), while a document ends with a list of links (DOC-B9).
+`HUMAN.md` applies here too. `MESSAGES.md` does not, because its rules assume a reader who already knows the subject. A document's reader arrives cold, so it names the subject first (DOC-B1), reaches the point within the first screen (DOC-B3), and ends with a list of links (DOC-B9).
 
 For a requirements document, also follow `REQUIREMENTS.md`.
 

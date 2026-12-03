@@ -1,6 +1,8 @@
 # Writing Like a Human
 
-Rules for writing text that doesn't read as AI-generated.
+Rules for any text people read, so it doesn't read as AI-generated.
+
+On top of these, follow the file for the medium: `MESSAGES.md` for Slack, email, MR, PR, and Jira comments or descriptions, and commit messages; `DOCUMENT.md` for notes, design docs, and published pages; `PRESENTATION.md` for slide decks.
 
 Each letter is a group of rules:
 
@@ -10,24 +12,12 @@ Each letter is a group of rules:
 | HM-B | Tone |
 | HM-C | What to leave out |
 | HM-D | Asking |
-| HM-E | Mentions and links |
+| HM-E | Links and dates |
 
 ## HM-A: Structure
 
-### HM-A1: Lead With The Point
-Lead with the finding or the ask. One sentence of context is usually enough.
-
-### HM-A2: Prose Over Lists
-No bullet lists for things that read naturally as prose. A bullet list is fine for short, parallel items the reader scans or looks up, such as the kinds of thing HM-E5 says to link. Use a numbered list only for genuinely enumerable steps.
-
-### HM-A3: No Bold Headers
-No bold section headers like `**Root cause:**` or `**Summary:**`. Just write the sentence.
-
 ### HM-A4: One Idea Per Sentence
 One idea per sentence. Short sentences: aim for 25 words or fewer, the limit Simplified Technical English (ASD-STE100) sets for descriptive text. Quoted examples and word lists don't count.
-
-### HM-A5: Name The Subject
-Don't open a new message or thread with "it" or a bare "this". Not "This is failing again", but "The nightly build is failing again". "This" followed by a noun is fine: "This MR fixes the upload timeout". A reply can open with "it" only when the message it answers names exactly one thing. Anywhere else, use a pronoun only when the noun it stands for is the last one mentioned and nothing else could match.
 
 ### HM-A6: Whole Sentences
 Write whole sentences with their articles and verbs. No arrows, symbol-speak, or verbless fragments the reader has to decode: not "bad date → exit 2, no write", but "The parser rejects a bad date, exits with code 2, and writes nothing".
@@ -58,6 +48,9 @@ Write items that do the same job in the same grammatical form. Not "the script c
 
 ### HM-A15: Group Long Lists
 When a list of findings, options, or steps runs past seven items, split it into groups of three or four, with at most four groups. Name each group in words the reader already uses, and keep its items together. Not twelve setup steps in one numbered list, but "Install", "Configure", and "Verify" with four steps each. A list the reader looks things up in, such as a word list, stays flat.
+
+### HM-A16: Clear Pronouns
+Use a pronoun only when the noun it stands for is the last one mentioned and nothing else could match.
 
 ## HM-B: Tone
 
@@ -110,7 +103,7 @@ Don't describe a feeling. Instead name the mechanism or a number. Not "the new c
 Don't stack more than three nouns in a row. Not "the nightly build failure report upload step", but "the step that uploads the nightly failure report".
 
 ### HM-B17: No Coined Labels
-Don't refer to something by a label you made up as if the reader knows it. Not "the queue slots are full" or "bump the watermark?", but "five reports are already waiting for review" and "save the id of the last message handled?". Describe it in plain words the first time, and again when it comes back in a later message. The same goes for a real term from outside the reader's field. Define it in a few words the first time, as in "idempotent (safe to run twice)". Don't define terms the reader works with every day (HM-C1).
+Don't refer to something by a label you made up as if the reader knows it. Not "the queue slots are full" or "bump the watermark?", but "five reports are already waiting for review" and "save the id of the last message handled?". Describe it in plain words the first time, and again when it comes back in a later message. The same goes for a real term from outside the reader's field. Define it in a few words the first time, as in "idempotent (safe to run twice)". Don't define terms the reader works with every day.
 
 ### HM-B18: Vague Means Unchecked
 When a sentence won't come out plain, don't polish the wording. Instead find the fact it is missing, or say what you don't know. Not "the timeout seems related to load in some cases", but "the job timed out on 3 of the 40 runs. I haven't checked what else ran on the host those three times".
@@ -119,12 +112,6 @@ When a sentence won't come out plain, don't polish the wording. Instead find the
 Don't describe what didn't happen. Instead state what did. Not "the test did not pass" or "the change is not without risk", but "the test failed" and "the change can drop queued jobs". Keep "not" for denying something the reader believes, and for the don't in an instruction (HM-A11).
 
 ## HM-C: What to leave out
-
-### HM-C1: Skip Known Context
-Don't restate context the reader already knows, like their own commit or their own rename. If you @-mention someone, don't also write their name in a commit citation.
-
-### HM-C2: No Unasked Explanation
-Don't explain how things work unless asked, and don't add caveats or background the person didn't ask about.
 
 ### HM-C3: Say It Once
 Don't say the same thing twice in different words, and don't use more words than necessary to sound thorough.
@@ -146,16 +133,7 @@ Ask for one thing now. Not "can you review all my MRs from now on", but "can you
 ### HM-D5: Ask In The Reader's Terms
 Don't put a choice in terms of how the code works. Instead put it in terms of what the reader will see or do. Not "should bot types live in the repo or a separate state dir?", but "should the bot's changes show up in your git status, or stay out of the repo?"
 
-## HM-E: Mentions and links
-
-### HM-E1: Recipient First
-Put the primary recipient at the top of the message: `@username your question here`.
-
-### HM-E2: Secondary At The Bottom
-Secondary recipients go at the bottom on their own line as `cc @username`. Never `@username FYI` or `@username cc`.
-
-### HM-E3: First Names In Prose
-Slack renders `@` mentions with the user's full display name, and you can't shorten it to a first name inside a real mention. In prose that isn't a mention, use the first name only.
+## HM-E: Links and dates
 
 ### HM-E4: Link, Don't Paste
 Never paste a bare URL when you can link it. Instead make the text clickable.

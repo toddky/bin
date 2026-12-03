@@ -99,9 +99,11 @@ Before resolving a thread, check the fix in the code. If the author resolved it 
 | `JAVASCRIPT.md` | Writing, editing, or reviewing JavaScript |
 | `DEVILS_ADVOCATE.md` | Doing a devil's advocate pass on an implementation, design, or plan |
 | `ANGELS_ADVOCATE.md` | Doing an angel's advocate pass: pushing work, a plan, or a "not possible" claim toward the best result its goal allows |
-| `HUMAN.md` | Writing anything people read: commit messages, Slack, PR comments, email, docs |
+| `HUMAN.md` | Writing anything people read |
+| `MESSAGES.md` | Writing Slack, email, MR/PR comments or descriptions, Jira comments or descriptions, or commit messages (with `HUMAN.md`) |
 | `DOCUMENT.md` | Writing notes, design docs, or published pages |
 | `REQUIREMENTS.md` | Gathering or writing a requirements document |
+| `PRESENTATION.md` | Building, outlining, or reviewing a presentation or slide deck |
 | `PROJECT.md` | Laying out a new repo or moving files around in one |
 | `REPO.md` | Making a repo easier for agents to work in |
 | `REFERENCES.md` | Building something an outside repo already does |
