@@ -1,8 +1,8 @@
 # Angel's Advocate
 
 Push a piece of work, a plan, or a claim that something can't be done toward the best result its goal allows.
-Test every stated limit, look at the goal from other angles, and judge the whole instead of one part, then give a Done, Push, Reframe, or Blocked verdict.
-Use it when someone asks to play angel's advocate, push this further, make this better, or find another way, or when an agent reports that something is not possible.
+Test every stated limit, look at the goal from other angles, and judge the whole instead of one part. Then give a Done, Push, Reframe, or Blocked verdict.
+Use it when someone asks to play angel's advocate, push this further, make this better, or find another way. Use it also when an agent reports that something is not possible.
 To decide whether a change should ship as it is, do a devil's advocate pass (`DEVILS_ADVOCATE.md`) instead.
 
 Decide whether the work has reached the best result the goal allows, or name the next steps that get it closer.
@@ -21,7 +21,7 @@ Three words are used the same way throughout:
 
 1. Identify the subject: the most recent work, plan, or limit in the conversation, or the file, diff, or text the user points at.
    If there is more than one candidate, ask which one.
-2. Restate the goal in one or two sentences, and name the measure that says one result is better than another: a time, a count, a pass rate, a size, or the steps a person takes.
+2. Restate the goal in one or two sentences. Name the measure that says one result is better than another: a time, a count, a pass rate, a size, or the steps a person takes.
    If the stated goal is a means to another goal (an XY problem), use the real goal.
    If nobody can say what better means here, stop and ask. A push toward the wrong measure wastes the whole pass.
    Name the concrete case from the request, and read the measure for it now by running it. A value copied from the work's own summary is a guess.
@@ -50,11 +50,16 @@ Three words are used the same way throughout:
 | Kind | What it is | What to do |
 |---|---|---|
 | Fact | Logic, arithmetic, or a measured bound | Check the proof or rerun the measurement. If it holds, it sets the ceiling. |
-| Tool limit | The tool, API, or language lacks the feature | Check items 6 and 10 before accepting it. |
+| Tool limit | The tool, API, or language lacks the feature | Check items 6 and 11 before accepting it. |
 | Knowledge gap | Nobody found a way, or nobody looked | Look. This kind is the most common and the cheapest to remove. |
 | Cost | Possible, but it takes time, money, or risk | Put a number on the cost and on the gain, and let the user choose. |
 | Chosen constraint | The user or the requirements set it: scope, a dependency, a format, a deadline | Say what lifting it allows and what that costs, as a decision for the user. |
-| Guard | A permission, hook, sandbox, review step, auth check, rate limit, or a rule in an instruction file | Never look for a way around it (item 7). |
+| Guard | A check that protects something outside the work: a permission, sandbox, auth check, review step, a hook that locks tests, a rate limit on a shared service, or a rule about what an agent may do | Never look for a way around it (item 7). |
+| Gate | A bar the work itself is measured against: a speed budget, a size limit, a coverage threshold, a lint rule | An experiment may exceed it in the open (item 8). What ships still passes it. |
+
+Sort a limit by what it protects, not by where it is written or what enforces it.
+A speed budget written in an instruction file is a gate. A lint rule is a gate even when a commit hook runs it, and item 8 says when an experiment may skip that hook.
+A hook that locks tests or scans for secrets is a guard.
 
 ## Checklist
 
@@ -79,36 +84,49 @@ Three words are used the same way throughout:
    That includes writing a blocked file through another tool, skipping a hook, changing the check, and asking for forgiveness later.
    Instead name the owner and write the exact ask: what to approve, why, and what it allows. Then look for a push that reaches the goal with the guard in place.
    A limit that might be a guard is a guard until its owner says otherwise.
+8. **Gates:** If the limit is a gate, an experiment may exceed it to learn whether the result is worth having.
+   Building a feature that is too slow for its speed budget, trying it, and making it fast enough later is a fair order of work.
+   Run the experiment where it can be thrown away: a throwaway copy, or a branch that nothing ships from.
+   Exceed the gate in the open. Run its check and let it fail, or use a flag its own tool documents for running over the bar, and say so.
+   Do not edit the gate, lower its threshold, or skip its test. Do not add a marker that silences it, such as `# noqa` or a skip decorator (RH-A1, RH-A2).
+   On a throwaway copy or branch, a commit that a hook refuses over a gate may use `git commit --no-verify`, without asking.
+   That flag skips every check in the hook, so name the checks it skipped next to the amount.
+   Do not use it on a branch that ships. Do not bypass a CI job, a server-side check, or a hook that locks tests. Those are guards, so the ask goes to their owner (item 7).
+   Record which gate was exceeded and by how much, measured. Add the push that gets back under it, or a decision for the user to move the gate.
+   What merges or ships still passes the gate, unless the user changes the gate.
+   A limit is a gate only when it measures the work and exceeding it changes nothing outside the experiment.
+   A check that protects other people's data or access, a shared service, a secret, or the tests themselves is a guard.
 
 ### The approach
 
-8. **Remove the step:** Does the hard step have to happen at all? Check what reads its output, and whether that reader could use something that already exists.
-9. **Move the work:** Could it happen at another time: once instead of every run, ahead of time, later, or only when the input changes?
-   Could it happen in another place, such as another layer, the build, or the server? Could its owner change it, through an upstream fix or a feature request?
-10. **Another tool or layer:** Is there a lower-level interface under the tool, a different tool for this one step, or another source for the same data?
-11. **Work backward:** Start from the output the user wants and ask for the least work that produces it. Compare that with what the current design does.
+9. **Remove the step:** Does the hard step have to happen at all? Check what reads its output, and whether that reader could use something that already exists.
+10. **Move the work:** Could it happen at another time: once instead of every run, ahead of time, later, or only when the input changes?
+    Could it happen in another place, such as another layer, the build, or the server? Could its owner change it, through an upstream fix or a feature request?
+11. **Another tool or layer:** Is there a lower-level interface under the tool, a different tool for this one step, or another source for the same data?
+12. **Work backward:** Start from the output the user wants and ask for the least work that produces it. Compare that with what the current design does.
 
 ### The whole
 
-12. **Where the cost goes:** Measure the whole run and split it by part. Push on the largest part first.
+13. **Where the cost goes:** Measure the whole run and split it by part. Push on the largest part first.
     A part that takes a twentieth of the total cannot return more than a twentieth, however far it is tuned.
-13. **Many fixes of one kind:** If the work is a series of small fixes of the same kind, such as special cases, patches, or tuned values, stop adding to the series.
+14. **Many fixes of one kind:** Is the work a series of small fixes of the same kind, such as special cases, patches, or tuned values? If so, stop adding to the series.
     Ask for one change to the structure that removes the kind.
-14. **Between the parts:** Is each part fine alone while the cost sits between them: a format converted back and forth, the same input parsed twice, a wait, a retry?
+15. **Between the parts:** Is each part fine alone while the cost sits between them: a format converted back and forth, the same input parsed twice, a wait, a retry?
     Does a gain in one part show up as a cost in another? Judge the set of parts as one thing.
-15. **Start over on paper:** With what is known now, what would the design be if it started today? If it differs, compare the cost to switch with the cost of the pushes left on the current one.
+16. **Start over on paper:** With what is known now, what would the design be if it started today? If it differs, compare the cost to switch with the cost of the pushes left on the current one.
     A different design is a proposal, not a finding. Run a devil's advocate pass on it before anyone builds it.
 
 ### When you write a push
 
-16. **Ask for a try, not a result:** Word each push as an experiment with a stated end: "try X; stop when Y". Say that "tried it, and it failed because Z" is a complete answer.
+17. **Ask for a try, not a result:** Word each push as an experiment with a stated end: "try X; stop when Y". Say that "tried it, and it failed because Z" is a complete answer.
     A push that reads as "this must pass" invites a faked pass (RH-A6, RH-B3).
     Check that no push can be met by weakening a test, hardcoding an output, or hiding a failure (`REWARD_HACKING.md`, RH-A).
-17. **Gain and cost:** Give each push its expected gain in the measure from step 2, and its cost in time, risk, and files touched. Mark each figure as measured or guessed.
+18. **Gain and cost:** Give each push its expected gain in the measure from step 2, and its cost in time, risk, and files touched. Mark each figure as measured or guessed.
 
 ## Output
 
 Use this shape. Keep it short; list only pushes that survived step 8. List ideas you checked and dropped under "Not worth pushing", one line each, so nobody spends time on them again.
+Fill in "Gates exceeded in the experiment" only for a gate that a push asks an experiment to exceed. Work that misses the user's target goes on the "Now" line.
 
 ```
 ### Verdict: <Done | Push | Reframe | Blocked>
@@ -126,11 +144,14 @@ Now: <value>; ceiling: <value and where it comes from, or "unknown">
    Evidence: <why it could work>. Gain: <expected change in the measure>. Cost: <time, risk, files>.
    First step: <command or edit>. Stop when: <the result that ends this push, pass or fail>.
 
+### Gates exceeded in the experiment
+- <gate>: over by <measured amount> in <copy or branch>; back under it with push <n>, or decision <n>
+
 ### Not worth pushing
 - <idea>: <gain against cost, or the rule it breaks>
 
 ### Decisions for the user
-1. <constraint or guard>: <what lifting it allows, and what that costs>; recommend <option> because <reason>
+1. <constraint, gate, or guard>: <what lifting it allows, and what that costs>; recommend <option> because <reason>
 
 ### Open questions
 1. <question>: <answer, or what would settle it>
@@ -143,7 +164,8 @@ When the pass runs again on the same subject, start with a table of the earlier 
 - Do not accept a limit without evidence, and do not reject one without evidence. Blocked is a valid verdict when the limit holds.
 - Do not push for the sake of pushing. Done is a valid verdict when the work is at the ceiling or the next gain costs more than it returns.
 - Never push past a guard. The push for a guard is an ask to its owner.
+- A gate may be exceeded in an experiment, in the open and with the amount recorded. Never report an exceeded gate as a pass, and never ship over one without the user's decision.
 - "Better" must say better at what, and by how much, in the measure from step 2.
 - Do not repeat a push that was tried and failed, unless new evidence changes its odds. Say what the new evidence is.
-- When the pass runs in rounds, stop with Done or Blocked when a round finds no untried push, or when the last round's pushes moved the measure by less than it varies between two runs of the same code.
+- When the pass runs in rounds, stop with Done or Blocked when a round finds no untried push. Stop also when the last round's pushes moved the measure by less than it varies between two runs of the same code.
 - If a check needs information you cannot get, or cannot run here (for example, the sandbox blocks it), say so, and give the exact command for the user to run and the output that settles it.
