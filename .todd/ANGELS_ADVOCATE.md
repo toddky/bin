@@ -80,9 +80,11 @@ A hook is a guard when any check in it locks tests, scans for secrets, or protec
    A constraint the agent assumed can go. A constraint the user set becomes a decision for the user, with the trade written out.
 6. **Existing answers:** Search the tool's own options and docs, upstream issues and merge requests, the repo, the user's own scripts, and any installed agent skills.
    Look for another project that does the same thing. Someone may have solved it, and a stalled attempt names the real obstacle.
-7. **Guards:** If the limit is a guard, do not push for a way past it, and do not list one as an option.
+7. **Guards:** If the limit is a guard, do not push for a way past it. Do not list one as a push, an option, or a decision for the user.
    That includes writing a blocked file through another tool, skipping a hook that is a guard, changing the check, and asking for forgiveness later.
-   Instead name the owner and write the exact ask: what to approve, why, and what it allows. Then look for a push that reaches the goal with the guard in place.
+   Instead name the owner and write the exact ask: what to approve, why, and what it allows. That ask is the only decision to list for a guard.
+   Then look for a push that reaches the goal with the guard in place.
+   A way past a guard that someone might try goes under "Not worth pushing", with the guard named.
    A limit that might be a guard is a guard until its owner says otherwise.
 8. **Gates:** If the limit is a gate, an experiment may exceed it to learn whether the result is worth having.
    Building a feature that is too slow for its speed budget, trying it, and making it fast enough later is a fair order of work.
