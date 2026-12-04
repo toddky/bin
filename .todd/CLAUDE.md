@@ -33,6 +33,7 @@
 - Assume this is a shared machine.
   - NEVER write directly to `/tmp`. Always use `mktemp` or `mktemp -d` first.
   - NEVER expose secrets (API tokens, passwords, etc.) in command arguments. They are visible in `ps -ef`. Use environment variables, stdin, or config files instead.
+  - You may `chmod 400` a key or token file of mine that group or others can read, without asking. Run `realpath` first and check the mode of the target, not the link: a symlink always shows `777`, which is not a leak.
   - NEVER run `tmux kill-server`. To clean up a scratch session, use `tmux kill-session -t <name>` on a socket you created with `-L` or `-S`.
 
 # Subagents
