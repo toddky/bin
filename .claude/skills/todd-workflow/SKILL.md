@@ -61,8 +61,8 @@ Each agent runs in its own pane. The pane title is the agent's name, and so is i
 
 | Window | Panes |
 |---|---|
-| `lead` | `agent-WORD-lead` on the left, `agent-WORD-note` on the right |
-| `task-TASK` | `agent-WORD-TASK` first, then any `.N` writers and the `.review` agent, plus an optional shell |
+| `lead` | `agent-WORD-lead` on the left, `agent-WORD-note` on the right, plus an optional `shell` pane (see "Run things outside the sandbox") |
+| `task-TASK` | `agent-WORD-TASK` first, then any `.N` writers and the `.review` agent, plus an optional `shell` pane |
 | manual | anything; agents never send work to a pane whose title is not an agent name |
 
 ## Set up ~/work once
@@ -184,13 +184,32 @@ DONE.md, in the task dir, is written once when the MR merges. It holds what chan
 - Extra writers edit different files in the same worktree and leave committing to the main writer.
 - The reviewer reviews the main writer's changes before the MR goes to Todd.
 - No agent merges, approves, or sets auto-merge. Todd merges, or a human reviewer does.
+- Every MR opens as a Draft assigned to Todd, with no reviewers. A main writer pushes its task branch and opens that draft without asking. Marking it ready, adding reviewers, and merging are Todd's.
 
 ## Commit agent files
 
-Every session shares one checkout of `~/workflow`.
-A lead commits only its own `agents/WORD/`, at milestones.
-If git reports another commit in progress, it waits and retries.
-It runs `git pull --rebase` before every push.
+Every session shares one checkout of `~/workflow`, so only one agent runs git there: the coordinator, the chat Todd talks to that briefs the session leads.
+Every other agent edits only the files it owns and leaves them uncommitted: the lead owns `agents/WORD/STATUS.md` and its plans, and a main writer owns its task's `TASK.md` and `DONE.md`.
+No other agent runs any git command in `~/workflow`: no `add`, `commit`, `stash`, `pull` or `push`.
+The coordinator commits at milestones and whenever Todd asks, and pushes `~/workflow` without asking.
+With several committers, an interrupted `git pull --rebase --autostash` once stashed another agent's uncommitted `TASK.md` and left it stranded in `.git/rebase-merge/`.
+The rule covers only `~/workflow`; main writers commit and push their task worktrees as usual.
+
+## Run things outside the sandbox
+
+Agents run in a sandbox (for example bubblewrap), but the tmux server runs outside it, so a pane split in the agent's own window runs outside it too.
+When a command fails only because of the sandbox (read-only mounts, setuid binaries, containers), the agent runs it in such a pane itself instead of handing it to Todd.
+
+1. Split a pane in your own window and title it `shell`, so no agent sends work to it:
+   `pane=$(tmux split-window -v -l 15 -t "$TMUX_PANE" -c "$dir" -P -F '#{pane_id}'); tmux select-pane -t "$pane" -T shell`.
+   Make `$dir` with `mktemp -d` under `~/work/WORKTREES/WORD/`, so logs survive and nothing lands in `/tmp`.
+2. Confirm the pane is outside: `awk '{print $3}' /proc/self/uid_map` prints `1` inside bubblewrap and `4294967295` outside.
+3. Write the commands into a script in `$dir` and run it as `bash ./check.sh > check.log 2>&1`, then watch `check.log` from the agent with a monitor that exits on a done marker the script prints last.
+4. Read the result from the log, then `tmux kill-pane -t "$pane"`.
+
+- The first keys sent to a new pane can be lost while its shell starts. Wait for the prompt, or send one more `Enter`, and check that the command ran before relying on it.
+- Run a repo's `setup.sh` inside that child `bash` script, never `source` it into the pane's own shell. A sourced setup script that fails or calls `exit` kills the pane (seen as `Pane is dead (status 127)`).
+- The pane does not inherit the agent harness's environment, so it needs no `env -u UV_PROJECT_ENVIRONMENT`, but it also lacks anything the agent exported.
 
 ## Restart after a reboot
 

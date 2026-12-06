@@ -1,0 +1,97 @@
+# HTML Table Guidelines
+
+Rules for every data table a person reads in a web page: dashboards, reports, admin lists, and tables nested inside an expanded row. A table counts as a data table when its rows come from data rather than being fixed page layout. A fixed legend or a layout grid follows none of these rules. JAVASCRIPT.md covers the script mechanics (escaping, timers, failed loads) and is not repeated here.
+
+## Every Column Sorts
+
+A violation is a column whose header does not sort the table when clicked, or a sort that compares numbers or dates as text. The rule is followed when clicking any header sorts by that column, clicking it again reverses the order, and the header shows ▲ or ▼ on the sorted column.
+
+- Text columns start A to Z; number and date columns start biggest or newest first.
+- Blank values sort last in both directions, so a reversed sort never opens on a screen of empty cells.
+- The sort is stable: rows that tie keep the order they had before the click.
+
+```javascript
+function compareRows(left, right, column, direction) {
+    const leftValue = column.sortValue(left);
+    const rightValue = column.sortValue(right);
+    const leftBlank = leftValue === null || leftValue === '';
+    const rightBlank = rightValue === null || rightValue === '';
+    if (leftBlank || rightBlank) {
+        return leftBlank - rightBlank;
+    }
+    if (leftValue === rightValue) {
+        return 0;
+    }
+    return (leftValue > rightValue ? 1 : -1) * direction;
+}
+```
+
+Not: `rows.sort((left, right) => String(left.spend) > String(right.spend) ? 1 : -1)`, which puts `$9` above `$10`.
+
+## Every Column Filters With Checkboxes
+
+A violation is a column with no filter, or a filter that is a free-text box or a single-choice dropdown instead of a checkbox list. The rule is followed when every header has a ▾ button that opens a list of that column's values, each with a checkbox and a count, plus a search box, Select all, and Deselect all.
+
+- Select all and Deselect all act on the values the search box currently shows, so "search `gpt`, Deselect all" removes every gpt model and nothing else.
+- Each count is the number of rows with that value among the rows that pass every other filter, so the list shows what checking a box would leave.
+- A cell with several values, such as a list of models, offers each value on its own; a row passes when any of its values is checked.
+- An empty cell is the value `(blank)`, so blanks can be filtered like anything else.
+- Number and date columns list named ranges instead of every value, such as `$0`, `under $1`, `$1 to $10`, or `today`, `last 7 days`, `older`, `never`. The range edges are named constants with a comment saying where they came from.
+- A header with an active filter looks different from the others, and the page says how many filters are on.
+- One control clears every filter and the search at once.
+
+Store a filter as whichever list is shorter: the unchecked values when the user removed a few, or the checked values when the user picked a few. A value that first appears after the filter was set then follows the user's intent: shown when they were removing things, hidden when they were picking things.
+
+```javascript
+function filterFromChecks(allValues, checkedValues) {
+    if (checkedValues.size === allValues.length) {
+        return null;
+    }
+    const uncheckedValues = allValues.filter((value) => !checkedValues.has(value));
+    return uncheckedValues.length < checkedValues.size
+        ? {mode: 'exclude', values: uncheckedValues}
+        : {mode: 'include', values: [...checkedValues]};
+}
+```
+
+## One Value Per Column
+
+A violation is a column that packs two fields into one cell, such as `$4.20 / $100.00 per 1d`, so neither field can be sorted or filtered. The rule is followed when every sortable, filterable column holds one field. A bar or a badge drawn from that one field is fine.
+
+Bad: one `Budget` column showing spend, budget, and window together.
+
+Good: separate `Window spend`, `Budget`, `% of budget`, and `Window` columns, with the less used ones hidden by default.
+
+## Columns Drag To Reorder
+
+A violation is a table whose column order cannot be changed by dragging a header. The rule is followed when dragging a header and dropping it on another moves the column there, with a visible marker showing where it will land. The columns panel offers the same reordering by drag and by up and down buttons, so it also works from the keyboard.
+
+## Columns Hide And Come Back
+
+A violation is a column that cannot be hidden from its header, or a hidden column that has no way back. The rule is followed when each header has a hide button and a Columns button opens a panel that lists every column, hidden ones included, with:
+
+- a checkbox per column to show or hide it,
+- drag and up and down buttons to reorder,
+- Show all, and Reset to default.
+
+The last visible column cannot be hidden. A table may start with some columns hidden when it has more than fit on one screen; the panel is how users find them.
+
+## Where Table State Lives
+
+A violation is a filter or sort that is lost on reload, or a column layout that is forced on everyone who opens a shared link. The rule is followed when:
+
+- search, filters, and sort live in the URL hash, so a link reproduces the same view;
+- column order and hidden columns live in `localStorage`, keyed per table and with a version in the key, so each person keeps their own layout;
+- stored state naming a column that no longer exists is ignored, and a new column appears at its default place instead of being lost.
+
+## Large Tables
+
+A violation is a table that silently shows only part of the matching rows, or summary numbers computed from the shown rows only. The rule is followed when the table says how many rows match, shows a first batch with a "Show more" button for the rest, and computes every total from all matching rows.
+
+## Controls
+
+A violation is a sort, filter, hide, or drag control that is a bare `<span>` with a click handler, or a popup that cannot be closed without the mouse. The rule is followed when every control is a `<button>` or a labelled `<input>`, and every popup closes on Escape and on a click outside it.
+
+## Verification
+
+Before calling a table change done, open the page in a headless browser and drive it: sort a text, a number, and a date column both ways; filter with Select all and Deselect all under a search; drag a column; hide one and bring it back from the panel; reload and confirm the filters and layout are still there. Screenshot the result and look at it.
