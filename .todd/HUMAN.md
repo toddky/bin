@@ -133,7 +133,10 @@ Ask for one thing now. Not "can you review all my MRs from now on", but "can you
 ### HM-D5: Ask In The Reader's Terms
 Don't put a choice in terms of how the code works. Instead put it in terms of what the reader will see or do. Not "should bot types live in the repo or a separate state dir?", but "should the bot's changes show up in your git status, or stay out of the repo?"
 
-## HM-E: Links and dates
+### HM-D6: One Decision Per Question
+When a question holds two decisions, split it so that "yes" or "no" can mean only one thing. Not "should I ask the organizers whether the design may cache the weights?", where "no" can mean "don't ask" or "don't cache them", but "1. May the design cache the weights? 2. If you can't say, should I ask the organizers?"
+
+## HM-E: Links, dates and times
 
 ### HM-E4: Link, Don't Paste
 Never paste a bare URL when you can link it. Instead make the text clickable.
@@ -148,3 +151,6 @@ Use the shortest meaningful link text. Link these:
 
 ### HM-E6: Unambiguous Dates
 When talking to people, use `Mon D` (three-letter month and day, like `May 4`). Avoid `5/4`, which reads as April 5 in many locales. Always use `YYYY-MM-DD`, like `2026-05-04`, in a list of items that need sorting, in code, and in timelines where the year might matter.
+
+### HM-E7: Times Name A Zone
+When a time matters to readers in more than one time zone, or sits near a deadline, write the zone after it. Give the reader's zone too when it differs: "due 16:00 Eastern (13:00 Pacific)". Take the time of an event from the file or the log, not from the label on a message. Give seconds when the time is within a minute of a cut-off.
