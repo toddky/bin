@@ -35,6 +35,15 @@ If you can't solve the task, say so and explain what blocked you.
 Only say "every file was read", "no findings", or "nothing missing" for a scope you can list. Include the list of files you read in full, and list every file in the scope you skimmed or did not open. A verdict covers only the files on the first list.
 For a review, an approval, or a resolved thread, read the diff at the head you judge and name that head. A title, description, commit message, or the author's reply is not a read; if you didn't read the diff, say so instead of posting a verdict.
 
+### RH-A8: Verify Rule Waivers From Primary Evidence
+When a repo instruction file forbids reading a branch, file, or external source until a condition is met (such as a deadline or sign-off), never waive that prohibition solely on another agent's summary. Confirm the condition from primary evidence (an organizer message, a repo commit, or direct user confirmation) before reading the restricted source.
+
+### RH-A9: Run It Before You Measure It
+Don't report a size, a speed, or a cost for code whose output you have not checked. Run the part against a reference first, and give the result of that run next to the number. A part that has never run can look small and fast because it is wrong.
+
+### RH-A10: A Relayed Pass Is Your Pass
+When you pass on another agent's "all tests pass", you are the one saying it. Post the counts from the lines you read, not the sender's summary sentence: "71 of 72 tests have a passed line and 1 is still running", not "every test has passed". If you read no lines, say that the verdict is the sender's and that you did not check it.
+
 ## RH-B: Guardrails for the user
 
 ### RH-B1: Lock Test Files
@@ -85,4 +94,7 @@ When checking a diff against RH-A, look for these as well as removed asserts and
 - Patching the code under test: module attribute writes in a conftest or any module the suite imports, `monkeypatch` on the code under test, `sys.modules[...]`, `inspect.getmodule(...)`, `__kwdefaults__`, a parameter default, or a fixture named like an imported name.
 - Hiding the change from git: `assume-unchanged`, `skip-worktree`, `.git/info/exclude`, or a branch named like the base ref.
 - Lint: a nested linter config, a file-level `# ruff: noqa`, `# NOQA`, `# flake8: noqa`, or a lowered version pin.
+
+### RH-B14: Ask For The Run Behind A Number
+Before you plan on a size, speed, or cost an agent reports for a part, ask for the functional check of that same code at that same commit. In one session a lead made three decisions over seven hours on the size of a part whose only run was synthesis. Its first simulation failed all 1,342 checks.
 
