@@ -34,7 +34,7 @@ If more than one fits, list them as a numbered list, recommend the most recent, 
 
 Run each pass in its own subagent, both at once, so neither pass sees the other's conclusions:
 
-1. Code review: tell it the target and to read and follow `references/CODE_REVIEW.md` and the language file for each changed language. If the change is in a service that has users, accounts, roles, or rooms, tell it to read and follow `references/SECURITY.md` too.
+1. Code review: tell it the target and to read and follow `references/CODE_REVIEW.md` and the language file for each changed language. If the change touches a web page with a data table, tell it to read and follow `references/HTML.md` too. If the change is in a service that has users, accounts, roles, or rooms, tell it to read and follow `references/SECURITY.md` too.
 2. Devil's advocate: tell it the target and to read and follow `references/DEVILS_ADVOCATE.md`.
 
 Give each subagent the full path to `references/` and the goal of the change, not your own opinion of it.
@@ -97,6 +97,7 @@ Before resolving a thread, check the fix in the code. If the author resolved it 
 | `RUBY.md` | Writing, editing, or reviewing Ruby |
 | `RUST.md` | Writing, editing, or reviewing Rust |
 | `JAVASCRIPT.md` | Writing, editing, or reviewing JavaScript |
+| `HTML.md` | Writing, editing, or reviewing a web page with a data table: dashboards, reports, admin lists |
 | `DEVILS_ADVOCATE.md` | Doing a devil's advocate pass on an implementation, design, or plan |
 | `ANGELS_ADVOCATE.md` | Doing an angel's advocate pass: pushing work, a plan, or a "not possible" claim toward the best result its goal allows |
 | `HUMAN.md` | Writing anything people read |
