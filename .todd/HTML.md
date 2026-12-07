@@ -30,7 +30,9 @@ Not: `rows.sort((left, right) => String(left.spend) > String(right.spend) ? 1 : 
 
 ## Every Column Filters With Checkboxes
 
-A violation is a column with no filter, or a filter that is a free-text box or a single-choice dropdown instead of a checkbox list. The rule is followed when every header has a ▾ button that opens a list of that column's values, each with a checkbox and a count, plus a search box, Select all, and Deselect all.
+A violation is a column with no filter, or a filter that is a free-text box or a single-choice dropdown instead of a checkbox list. The rule is followed when every header has a filter button that opens a list of that column's values, each with a checkbox and a count, plus a search box, Select all, and Deselect all.
+
+The filter button is a funnel icon, outlined when off and filled when on. It is never an arrow such as ▾ or ▼, which reads as a second sort arrow next to the header's own.
 
 - Select all and Deselect all act on the values the search box currently shows, so "search `gpt`, Deselect all" removes every gpt model and nothing else.
 - Each count is the number of rows with that value among the rows that pass every other filter, so the list shows what checking a box would leave.
@@ -78,11 +80,14 @@ The last visible column cannot be hidden. A table may start with some columns hi
 
 ## Where Table State Lives
 
-A violation is a filter or sort that is lost on reload, or a column layout that is forced on everyone who opens a shared link. The rule is followed when:
+A violation is any part of the view that a copied link does not reproduce: search, filters, sort column and direction, column order, or hidden columns. The rule is followed when:
 
-- search, filters, and sort live in the URL hash, so a link reproduces the same view;
-- column order and hidden columns live in `localStorage`, keyed per table and with a version in the key, so each person keeps their own layout;
-- stored state naming a column that no longer exists is ignored, and a new column appears at its default place instead of being lost.
+- all of it lives in the URL hash, and every change updates the hash, so a link opens exactly the view the sender saw;
+- the layout is also saved in `localStorage`, keyed per table and with a version in the key, so a visit with no layout in the URL opens with the person's own last layout;
+- a layout in the URL wins over the saved one, and opening a link never overwrites the saved layout until the person changes something themselves;
+- state naming a column that no longer exists is ignored, and a new column appears at its default place instead of being lost.
+
+Keep the layout short in the URL: list every column id in order and mark hidden ones, such as `cols=spend,alias,team,-window`, and leave it out entirely when it matches the default.
 
 ## Large Tables
 
