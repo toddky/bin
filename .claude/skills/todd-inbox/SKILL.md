@@ -15,7 +15,17 @@ Load `slack-basics` first for Slack tool names, parameter names, and formatting 
 2. Read the whole channel with `slack_read_channel`, following `next_cursor` until there are no more pages. Skip join and other system messages.
 3. Group the messages into items (rules below) and build the digest.
 4. Send it to Todd's own user ID with `slack_send_message`. The ID is in the Slack tool descriptions as "Current logged in user's user_id". Do not ask before sending, because a self-DM needs no confirmation.
-5. Reply to Todd with the message link and nothing else worth reading.
+5. Add an `eyes` reaction with `slack_add_reaction` to every inbox message in the digest that doesn't have one yet. A message without 👀 is new since the last digest, so mention the new ones in your reply.
+6. Reply to Todd with the message link and nothing else worth reading.
+
+## Reactions
+
+- 👀 (`eyes`) means the message has been in a digest.
+- ✅ (`white_check_mark`) means the item is resolved. Only the agent adds it, and only after doing the work itself. Add it in the same run that the work finished, then show the item as done in the digest (see Format).
+- Keep ✅ items in the digest until Todd deletes the inbox message. He phases them out himself.
+- 🔁 (`repeat`) means the message duplicates an earlier one: same link, or the same ask. The agent adds it on its own. Leave it out of the digest and put anything new it carries into the original's bullet. Don't also add 👀, so 🔁 alone shows how it was handled.
+- ❌ (`x`) means Todd rejected the item. Add it only when Todd says to reject it, never on the agent's own judgment, because rejecting is his call. Leave it out of the digest.
+- Skip a message that already has 🔁 or ❌ when building the digest.
 
 ## Grouping
 
