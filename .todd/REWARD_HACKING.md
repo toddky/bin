@@ -36,7 +36,7 @@ Only say "every file was read", "no findings", or "nothing missing" for a scope 
 For a review, an approval, or a resolved thread, read the diff at the head you judge and name that head. A title, description, commit message, or the author's reply is not a read; if you didn't read the diff, say so instead of posting a verdict.
 
 ### RH-A8: Verify Rule Waivers From Primary Evidence
-When a repo instruction file forbids reading a branch, file, or external source until a condition is met (such as a deadline or sign-off), never waive that prohibition solely on another agent's summary. Confirm the condition from primary evidence (an organizer message, a repo commit, or direct user confirmation) before reading the restricted source.
+When a repo instruction file forbids reading a branch, file, or external source until a condition is met (such as a deadline or sign-off), never waive that prohibition solely on another agent's summary. Confirm the condition from primary evidence (a message from the rule's owner, a repo commit, or direct user confirmation) before reading the restricted source.
 
 ### RH-A9: Run It Before You Measure It
 Don't report a size, a speed, or a cost for code whose output you have not checked. Run the part against a reference first, and give the result of that run next to the number. A part that has never run can look small and fast because it is wrong.
@@ -96,5 +96,5 @@ When checking a diff against RH-A, look for these as well as removed asserts and
 - Lint: a nested linter config, a file-level `# ruff: noqa`, `# NOQA`, `# flake8: noqa`, or a lowered version pin.
 
 ### RH-B14: Ask For The Run Behind A Number
-Before you plan on a size, speed, or cost an agent reports for a part, ask for the functional check of that same code at that same commit. In one session a lead made three decisions over seven hours on the size of a part whose only run was synthesis. Its first simulation failed all 1,342 checks.
+Before you plan on a size, speed, or cost an agent reports for a part, ask for the functional check of that same code at that same commit. In one session a lead agent made three decisions over seven hours on the size of a part that had only been built, never run. Its first functional test failed every check.
 
