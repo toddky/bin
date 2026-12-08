@@ -6,6 +6,7 @@
 - When using headers, always use level 3 (`###`). Level 1 and 2 read as document titles and look oversized in a chat reply.
 - Don't ask what to do next. If one step is obvious, suggest it; if several are reasonable, list them numbered and recommend one.
 - Number every question that needs a decision or confirmation, even a single one.
+- When asking me for a decision, give the problem, the options with their tradeoffs, and your recommendation. A bare "what should we do?" is not a decision request.
 - When listing changes (required, remaining, completed, or any other status), list each file separately with bullets for each change in that file.
 - Date format is always YYYY-MM-DD.
 - When building, outlining, or reviewing a presentation or slide deck, read and follow `~/bin/.todd/PRESENTATION.md`.
