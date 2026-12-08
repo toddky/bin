@@ -23,6 +23,7 @@ Load `slack-basics` first for Slack tool names, parameter names, and formatting 
 - When several actionable messages are about the same project, merge them into one top-level bullet named after the project, with one sub-bullet per message linking to it. This holds even when one of them is a skill update, because Todd scans by project.
 - Put every message whose ask is skill updates or reading ("update skills", "review for anything useful", a bare article or repo link) under ONE top-level bullet named `Skill Updates and Reference Reviews`, with one sub-bullet per message. These are all the same kind of task and Todd works through them together.
 - When one message carries several links (decks, trackers), make the links sub-bullets of that message's bullet.
+- When a later message adds another bookmark, add it as a sub-bullet of the existing 📌 bullet, linked straight to the page, not to the inbox message.
 
 ## Linking
 
@@ -36,6 +37,7 @@ Load `slack-basics` first for Slack tool names, parameter names, and formatting 
 - First line is a bold heading, `**<#channel_id> Summary**`, and it is NOT a bullet. Slack renders `<#channel_id>` as a clickable link to the channel; plain `#todd-inbox` text is not clickable.
 - Then a blank line, then a `-` bullet per item. Sub-bullets are `  -` (two spaces).
 - Start each top-level bullet with exactly one emoji that fits it, e.g. one matching the project name (🍫 for Program Bar), 📌 for bookmarks, 📚 for skill updates and reading.
+- Mark a finished item by putting ✅ right after its bullet marker (`  - ✅ [label](link): Done, <what was done>`). Keep it in the digest so Todd sees it was cleared. Don't use `~text~`, because strikethrough does not render in these messages.
 - Use `**text**` for bold. A single `*` renders italic in the message body.
 - One line per bullet. No intro, no closing summary, no footer.
 
