@@ -66,6 +66,7 @@
 - To find a file in the current repo, use `git ls-files --full-name ':/' | grep -i <filename>` instead of find.
 - If you must search outside the repo, always use `timeout 10 find <path> -name .git -prune -o -name <filename> -print`. If it's too slow, narrow the scope: use a more specific path, add `-maxdepth`, or prune large directories.
 - When checking for symlinks, use `realpath` instead of `ls -la`. It resolves the full chain.
+- Before answering a question about a repo from a checkout, run `git fetch` and `git status -sb`. If the checkout is behind and not yours to update, read the file with `git show origin/<branch>:<file>`.
 
 # Git
 - NEVER run git commit/add/stage unless explicitly asked. A previous request to commit does NOT grant permission to commit again later. A previous request to commit does NOT grant permission to commit again later.
@@ -118,6 +119,7 @@
 - Use `trap 'rm -rf "$tmpdir"' EXIT` for temp dir cleanup, never manual `rm -rf` at the end of a script
 - Check `$?` immediately after a command, since the next `$()` will clobber it
 - After writing or editing a Bash file, run `bash -n <file>` to verify syntax.
+- When you type the same check a third time, put it in a script under a `mktemp -d` directory. Read `~/bin/.todd/BASH.md` first.
 
 # Commands
 - I have custom scripts prefixed with a comma (e.g. `,claude`). The comma is part of the command name, not a typo.
