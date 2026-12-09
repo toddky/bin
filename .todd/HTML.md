@@ -82,7 +82,7 @@ A violation is a column that cannot be hidden from its header, or a hidden colum
 
 The last visible column cannot be hidden. A table may start with some columns hidden when it has more than fit on one screen; the panel is how users find them.
 
-### Where Table State Lives
+### Remember the View
 
 A violation is any part of the view that a copied link does not reproduce: search, filters, sort column and direction, column order, or hidden columns. The rule is followed when:
 
@@ -212,3 +212,13 @@ Put the exact time in the `datetime` attribute of a `<time>` element and repeat 
 ```
 
 Not: a log table whose Time column reads "2 hours ago" on every row, so the order of events within those two hours is lost.
+
+## Item Lists
+
+A violation is a page of many items, such as cards, tiles, or rows, that a reader can't narrow or fit to their screen. The rule is followed when:
+
+- A search box matches every text field shown on the item, such as title, name, owner, and description.
+- The reader can switch to a compact view and choose how many items fit per page, with the rest on numbered pages.
+- The search, view, and page number go in the URL, so a copied link opens the same view, and the browser remembers the reader's last view.
+
+Not: a grid of identical cards with no search and no compact view, so finding one item among fifty means scrolling and reading every title.
