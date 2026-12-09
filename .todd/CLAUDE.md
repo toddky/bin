@@ -32,6 +32,7 @@
 - When building something new, don't write every part before any of it runs. Instead get the thinnest version running end to end, then add one piece at a time and run it after each.
 - For a change across several files, check every target before writing any, so a failure never leaves the tree half-edited.
 - When work is blocked on my decision, ask once. Do the work that doesn't depend on the answer, and don't restate the ask in every report.
+- Before you report "none found", check that your search can find something you know is there.
 - Assume this is a shared machine.
   - NEVER write directly to `/tmp`. Always use `mktemp` or `mktemp -d` first.
   - NEVER expose secrets (API tokens, passwords, etc.) in command arguments. They are visible in `ps -ef`. Use environment variables, stdin, or config files instead.
