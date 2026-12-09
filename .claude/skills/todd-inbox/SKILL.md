@@ -48,6 +48,7 @@ Load `slack-basics` first for Slack tool names, parameter names, and formatting 
 - Then a blank line, then a `-` bullet per item. Sub-bullets are `  -` (two spaces).
 - Start each top-level bullet with exactly one emoji that fits it, e.g. one matching the project name (🍫 for Program Bar), 📌 for bookmarks, 📚 for skill updates and reading.
 - Mark a finished item by putting ✅ right after its bullet marker (`  - ✅ [label](link): Done, <what was done>`). Keep it in the digest so Todd sees it was cleared. Don't use `~text~`, because strikethrough does not render in these messages.
+- Put finished items at the bottom of their sublist, after every open item, so the open work is what Todd reads first.
 - Use `**text**` for bold. A single `*` renders italic in the message body.
 - One line per bullet. No intro, no closing summary, no footer.
 
