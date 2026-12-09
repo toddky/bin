@@ -286,6 +286,31 @@ pane_info="$(tmux display-message -t "$pane_id" -p '...' 2>/dev/null)" || { rm -
 pane_info="$(tmux display-message -t "$pane_id" -p '...' 2>/dev/null)" || continue
 ```
 
+## Measuring Disk Usage With `du`
+
+`du` counts each inode once per invocation. Never pass both a parent directory and its children to the same `du` call: the parent visits every child inode first, so the child arguments print nothing.
+
+```bash
+# Good: measure the parent and its children in separate calls
+du -sh "$target_dir"
+du -sh "$target_dir"/.[!.]* "$target_dir"/* 2>/dev/null | sort -hr
+
+# Bad: the children are silently omitted because "$target_dir" already counted them
+du -sh "$target_dir" "$target_dir"/.[!.]* 2>/dev/null
+```
+
+## Pipelines Read Line By Line
+
+When a pipeline's output is read line by line as it arrives (a background monitor, an alert relay, `tail -F | ...`), every stage must flush each line itself. A stage that writes to a pipe without that holds its lines in a 4 KB buffer until it fills, which can take hours for a quiet log. Don't rely on `stdbuf -oL`: it works through `LD_PRELOAD`, which sandboxes and setuid wrappers drop.
+
+```bash
+# Good: each stage flushes every line
+tail -n 0 -F "$log_file" | grep --line-buffered -E '^ALERT' | awk '{ print substr($0, 1, 900); fflush() }'
+
+# Bad: cut buffers when its output is a pipe, so alerts arrive late or never
+tail -n 0 -F "$log_file" | grep --line-buffered -E '^ALERT' | cut -c1-900
+```
+
 ## Output Formatting
 
 - Prefer native formatting options over post-processing. Use `tmux list-panes -F` format strings instead of piping through `cut`/`awk`/`sed` to rearrange fields.
