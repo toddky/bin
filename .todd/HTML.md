@@ -172,3 +172,24 @@ A violation is a button that disappears while it can't be used, or one that stay
 - The server still checks the permission. A greyed button is a hint, not the protection.
 
 Not: hiding "Create" for signed-out visitors, which leaves them no way to learn that signing in would let them create one.
+
+### Confirming Actions
+
+A violation is a button that changes something outside the page, such as a ticket, a message, or a deletion, in one click with no question. The rule is followed when the click opens a dialog that says exactly what will happen, such as "Move ticket 123 to Done?", and the action runs only after the person confirms.
+
+- The dialog's wording comes from the side that does the action, and the confirm button names it, such as "Delete", never "OK".
+- Cancel has the focus, and Escape, a click outside, the close button, and leaving the page all cancel.
+- The confirm button disables once clicked, so a double click runs the action once.
+- Small edits made one keystroke or one click at a time, such as a table cell or a pixel, don't ask.
+
+Use a `<dialog>` opened with `showModal()`, which already cancels on Escape, and close it on a click outside:
+
+```javascript
+dialog.addEventListener('click', (event) => {
+    if (event.target === dialog) {
+        dialog.close('cancel');
+    }
+});
+```
+
+Not: a "Close ticket" button on a dashboard that calls the issue tracker on click, so a stray click closes a ticket.
