@@ -28,13 +28,16 @@ Have the agent get the thinnest version running end to end, then add one piece a
 ### AI-A5: Say Failure Is Allowed
 Tell the agent up front that "I can't solve this, and here is why" is an acceptable answer. Agents fake a pass more often when the task implies failure is not allowed. Source: RH-B3.
 
+### AI-A6: Give It The Whole Picture
+Don't cut the agent's view down to the one slice you think it needs. Instead give it access to everything the work touches, such as the tracker, the docs, and the other teams' systems, and let it pull what it needs on demand (AI-C5). The podcast cites a company that joined over 30 internal systems into one map its agents can search. Source: [1], item 1.
+
 ## AI-B: Checking the work
 
 ### AI-B1: Review With No Context
 Give the result to a second agent that has none of the conversation, only the task and the output. It reads what you wrote, not what you meant. Source: RH-B6.
 
 ### AI-B2: Same Reviewer Every Round
-When a review takes several rounds, send each revision back to the same reviewer instead of starting a new one. A reviewer that remembers its last findings can close them, so the list shrinks; a new one finds fresh nits every round and never finishes. Source: a review skill shared in a chat thread on AI vocabulary.
+When a review takes several rounds, send each revision back to the same reviewer instead of starting a new one. A reviewer that remembers its last findings can close them, so the list shrinks; a new one finds fresh nits every round and never finishes. Source: [3].
 
 ### AI-B3: Two Passes That Can't See Each Other
 Run a code review and a devil's advocate pass in separate agents at the same time, so neither anchors on the other's view. Source: the todd skill, Review shortcut.
@@ -47,6 +50,12 @@ Skim how the agent got to its answer, not only the answer. It often says it plan
 
 ### AI-B6: Check What It Read
 When an agent says it reviewed or searched everything, compare its list of files read against the real file list. Treat every file missing from its list as unchecked. Source: RH-B11.
+
+### AI-B7: Build The Checks Into The Flow
+Make each agent show proof, such as a test run or a link, and have another agent check it as a step in the flow, not as a review added at the end. Expect the checks to cost as much as the agents: the podcast cites one company that spends over half its agent budget on them. Source: [1], item 5.
+
+### AI-B8: Match Review To Risk
+Don't put a person on every step. Instead put one where a mistake is costly or hard to undo, and name the one person who answers for the result. Source: [1], item 6.
 
 ## AI-C: Making the next run better
 
@@ -65,6 +74,9 @@ When you notice yourself skimming an agent's reply, find the words that made you
 ### AI-C5: Keep Always-Loaded Text Short
 Load a rule into every session only when it changes what the agent does on most tasks. Everything else goes in a skill or a file read on demand, since every always-loaded line costs tokens on every run. Source: `REPO.md`, Principles.
 
+### AI-C6: One Shared Skill Library
+Keep skills and workflows in one library every agent and person uses, and fold each fix back into it (AI-C1), so one team's lesson helps every team. The podcast cites one company with 3,600 shared skills run 30,000 times a day, and another with 350 shared workflows. Source: [1], item 7.
+
 ## AI-D: Bigger work
 
 ### AI-D1: Hand Noisy Work To A Subagent
@@ -79,19 +91,37 @@ Connect agents to the systems they need, such as the issue tracker, CI, and logs
 ### AI-D4: Budget Before A Loop
 Before a loop that starts agents round after round, check what budget is left and estimate each round from the first one. Stop and ask before it would use most of what's left. Source: `CLAUDE.md`, Subagents.
 
+### AI-D5: Let Events Start The Work
+Start an agent when something happens, such as an invoice arriving, a pipeline failing, or an issue being filed, not when someone remembers to type a prompt. Source: [1], item 3.
+
+### AI-D6: A Lead Agent That Hands Out Work
+For work with independent parts, have one lead agent split it, start a subagent per part, and combine the results. The podcast cites Anthropic's internal tests, where a lead agent with subagents scored about 90% higher than one agent alone. Source: [1], item 4.
+
+### AI-D7: Start Agents Per Job, Not A Roster
+Don't keep named agents that live forever as digital coworkers. Instead start the agents a job needs and stop them when it is done. Source: [1], closing point.
+
 ## AI-E: Bringing a team along
 
 ### AI-E1: Start From The End State
-Describe the work as it looks when agents do the repetitive part and people only make the decisions, then work backwards to today. Don't start by asking where AI fits in today's plan. Source: [post on X](https://x.com/shaundevan_/status/2126721791187894648), step 1.
+Describe the work as it looks when agents do the repetitive part and people only make the decisions, then work backwards to today. Don't start by asking where AI fits in today's plan. Source: [2], step 1.
 
 ### AI-E2: One Team First
-Move one team's work at a time. The author of the source post moved over 50 companies this way and says none did it all at once. Source: same post.
+Move one team's work at a time. The author of the source post moved over 50 companies this way and says none did it all at once. Source: [2].
 
 ### AI-E3: Start With The People Already Good At It
-Every team has a few people who already use AI well on their own; the source post puts it at 5 to 10 percent, its own estimate. Train them first and have them help the next team. Source: same post, step 3.
+Every team has a few people who already use AI well on their own; the source post puts it at 5 to 10 percent, its own estimate. Train them first and have them help the next team. Source: [2], step 3.
 
 ### AI-E4: Agree The Number First
-Before building, write down what is in the way: how long the work waits for a person, which system wins when two disagree. Then agree on one number to move (cost, time, or risk) measured today. Source: same post, steps 2 and 4.
+Before building, write down what is in the way: how long the work waits for a person, which system wins when two disagree. Then agree on one number to move (cost, time, or risk) measured today. Source: [2], steps 2 and 4.
 
 ### AI-E5: Build The Shared Parts Once
-Build approvals, permissions, and the record of what each agent did once, and let every later team start on top of them. Source: same post, step 5.
+Build approvals, permissions, and the record of what each agent did once, and let every later team start on top of them. Source: [2], step 5.
+
+### AI-E6: Every Function, Not Just Engineering
+After the first team (AI-E2), bring agents to sales, operations, support, and legal too. Keeping AI inside one team caps what the company gets from it. Source: [1], item 2.
+
+## References
+
+1. AI Daily Brief podcast, "7 Things AI-Native Companies Do Differently". Items are numbered as in the episode.
+2. [Post on X](https://x.com/shaundevan_/status/2126721791187894648) on how an established company moves its work to agents, one department at a time. Steps are numbered as in the post.
+3. A review skill shared in a chat thread on AI vocabulary. It has a fresh-context agent review an explanation, and sends each revision back to that same agent until it has no comments.
