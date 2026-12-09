@@ -33,6 +33,7 @@
 - For a change across several files, check every target before writing any, so a failure never leaves the tree half-edited.
 - When work is blocked on my decision, ask once. Do the work that doesn't depend on the answer, and don't restate the ask in every report.
 - Before you report "none found", check that your search can find something you know is there.
+- Take the time for a log entry, a status line, or a deadline from `date`, not from memory.
 - Assume this is a shared machine.
   - NEVER write directly to `/tmp`. Always use `mktemp` or `mktemp -d` first.
   - NEVER expose secrets (API tokens, passwords, etc.) in command arguments. They are visible in `ps -ef`. Use environment variables, stdin, or config files instead.
@@ -46,6 +47,7 @@
 - Before you relay a subagent's report that it changed something, such as posted, approved, merged, or fixed, check it in the system of record, such as the MR page or the pipeline, and name the commit you checked.
 - A long-lived subagent keeps the rule text it read when it started. When a `.todd` file or a skill it follows changes, tell it to re-read the changed files, and say what changed.
 - Before a loop that spawns subagents round after round, such as a review loop, check how much budget is left and estimate each round's cost from the first round. Stop and ask before the loop would use most of what's left, since running out stops every agent on that key, not just the loop.
+- When an agent is late, don't judge it by its process or connection. Both stay up while it sits idle. Read what it wrote (its branch, newest file, build output), then ask it for status.
 
 # Context
 - When a command could print a lot (logs, test runs, large files), filter, aggregate, or write it to a `mktemp` file and print only the summary.
