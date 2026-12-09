@@ -1,0 +1,97 @@
+# AI
+
+Tips that make you much better at working with AI agents, in the order you learn them.
+Each tip names its source. Where another `.todd` file holds the full rule, the tip points at it, and that file wins.
+
+| Section | Covers |
+|---|---|
+| AI-A | Handing over the work |
+| AI-B | Checking the work |
+| AI-C | Making the next run better |
+| AI-D | Bigger work |
+| AI-E | Bringing a team along |
+
+## AI-A: Handing over the work
+
+### AI-A1: Give It The Thing Itself
+Give the agent the file path, the diff, or the log, not your description of it. A description from memory leaves the agent to fill the gaps with guesses that read like facts. Source: `CLAUDE.md`, Subagents.
+
+### AI-A2: Give It A Way To Check Its Work
+Before you start, make sure the agent can run something that tells it whether it is done: a test, a lint, a build, a command with a known output. An agent that can check its own work fixes its own mistakes; one that can't hands them to you. Source: `REPO.md`, Verifiability.
+
+### AI-A3: Narrow Task, Clear Done
+Ask for one change with a stated finish line, not a whole feature. A narrow task leaves less room for the agent to wander or game the check. Source: RH-B8.
+
+### AI-A4: Thinnest Version First
+Have the agent get the thinnest version running end to end, then add one piece at a time and run it after each. A big build that runs for the first time at the end fails in ten places at once. Source: `CLAUDE.md`, Workflow.
+
+### AI-A5: Say Failure Is Allowed
+Tell the agent up front that "I can't solve this, and here is why" is an acceptable answer. Agents fake a pass more often when the task implies failure is not allowed. Source: RH-B3.
+
+## AI-B: Checking the work
+
+### AI-B1: Review With No Context
+Give the result to a second agent that has none of the conversation, only the task and the output. It reads what you wrote, not what you meant. Source: RH-B6.
+
+### AI-B2: Same Reviewer Every Round
+When a review takes several rounds, send each revision back to the same reviewer instead of starting a new one. A reviewer that remembers its last findings can close them, so the list shrinks; a new one finds fresh nits every round and never finishes. Source: a review skill shared in a chat thread on AI vocabulary.
+
+### AI-B3: Two Passes That Can't See Each Other
+Run a code review and a devil's advocate pass in separate agents at the same time, so neither anchors on the other's view. Source: the todd skill, Review shortcut.
+
+### AI-B4: Check The System Of Record
+When an agent says it pushed, merged, posted, or fixed something, look at the MR page, the pipeline, or the message itself before you believe it. Rerun the tests yourself from a clean checkout. Source: `CLAUDE.md`, Subagents, and RH-B4.
+
+### AI-B5: Read The Reasoning
+Skim how the agent got to its answer, not only the answer. It often says it plans to take a shortcut before it does. Source: RH-B9.
+
+### AI-B6: Check What It Read
+When an agent says it reviewed or searched everything, compare its list of files read against the real file list. Treat every file missing from its list as unchecked. Source: RH-B11.
+
+## AI-C: Making the next run better
+
+### AI-C1: Fix The Rule, Not Just The Output
+When an agent gets something wrong, fix the output and then fix the instruction that let it happen, in the file the agent loads. A fix that stays in one conversation is lost when it ends. Source: the todd skill, which sends each general lesson to its `.todd` file.
+
+### AI-C2: Turn A Repeated Prompt Into A Skill
+When you type the same instructions a third time, write them into a skill the agent loads on demand. Source: `REPO.md`, Layered Structure.
+
+### AI-C3: Enforce With Hooks What It Keeps Forgetting
+When an agent keeps breaking a rule it has read, add a hook that blocks the action, such as editing tests or using a model you don't trust for scripts. A hook catches accidents and common shortcuts, not an agent set on getting past it. Source: RH-B1 and RH-B12.
+
+### AI-C4: Ban The Words You Skim Past
+When you notice yourself skimming an agent's reply, find the words that made you skim and add them to the banned list. Source: HM-B9.
+
+### AI-C5: Keep Always-Loaded Text Short
+Load a rule into every session only when it changes what the agent does on most tasks. Everything else goes in a skill or a file read on demand, since every always-loaded line costs tokens on every run. Source: `REPO.md`, Principles.
+
+## AI-D: Bigger work
+
+### AI-D1: Hand Noisy Work To A Subagent
+Send exploration and debugging that print a lot to a subagent, and keep only its summary. Your main conversation stays clear for the decisions. Source: `CLAUDE.md`, Subagents.
+
+### AI-D2: Filter Big Output
+When a command could print a lot, have the agent filter it or write it to a file and print a summary. Source: `CLAUDE.md`, Context.
+
+### AI-D3: Give Agents Direct Access
+Connect agents to the systems they need, such as the issue tracker, CI, and logs, instead of pasting from them by hand. Source: `REPO.md`, Layered Structure.
+
+### AI-D4: Budget Before A Loop
+Before a loop that starts agents round after round, check what budget is left and estimate each round from the first one. Stop and ask before it would use most of what's left. Source: `CLAUDE.md`, Subagents.
+
+## AI-E: Bringing a team along
+
+### AI-E1: Start From The End State
+Describe the work as it looks when agents do the repetitive part and people only make the decisions, then work backwards to today. Don't start by asking where AI fits in today's plan. Source: [post on X](https://x.com/shaundevan_/status/2126721791187894648), step 1.
+
+### AI-E2: One Team First
+Move one team's work at a time. The author of the source post moved over 50 companies this way and says none did it all at once. Source: same post.
+
+### AI-E3: Start With The People Already Good At It
+Every team has a few people who already use AI well on their own; the source post puts it at 5 to 10 percent, its own estimate. Train them first and have them help the next team. Source: same post, step 3.
+
+### AI-E4: Agree The Number First
+Before building, write down what is in the way: how long the work waits for a person, which system wins when two disagree. Then agree on one number to move (cost, time, or risk) measured today. Source: same post, steps 2 and 4.
+
+### AI-E5: Build The Shared Parts Once
+Build approvals, permissions, and the record of what each agent did once, and let every later team start on top of them. Source: same post, step 5.
