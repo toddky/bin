@@ -1,8 +1,12 @@
-# HTML Table Guidelines
+# HTML Guidelines
 
-Rules for every data table a person reads in a web page: dashboards, reports, admin lists, and tables nested inside an expanded row. A table counts as a data table when its rows come from data rather than being fixed page layout. A fixed legend or a layout grid follows none of these rules. JAVASCRIPT.md covers the script mechanics (escaping, timers, failed loads) and is not repeated here.
+Rules for every web page a person uses: dashboards, reports, admin lists, card grids, settings pages, and dialogs. JAVASCRIPT.md covers the script mechanics (escaping, timers, failed loads) and is not repeated here.
 
-## Every Column Sorts
+## Tables
+
+These rules apply to data tables: dashboards, reports, admin lists, and tables nested inside an expanded row. A table counts as a data table when its rows come from data rather than being fixed page layout. A fixed legend or a layout grid follows none of them.
+
+### Every Column Sorts
 
 A violation is a column whose header does not sort the table when clicked, or a sort that compares numbers or dates as text. The rule is followed when clicking any header sorts by that column, clicking it again reverses the order, and the header shows ▲ or ▼ on the sorted column.
 
@@ -28,7 +32,7 @@ function compareRows(left, right, column, direction) {
 
 Not: `rows.sort((left, right) => String(left.spend) > String(right.spend) ? 1 : -1)`, which puts `$9` above `$10`.
 
-## Every Column Filters With Checkboxes
+### Every Column Filters With Checkboxes
 
 A violation is a column with no filter, or a filter that is a free-text box or a single-choice dropdown instead of a checkbox list. The rule is followed when every header has a filter button that opens a list of that column's values, each with a checkbox and a count, plus a search box, Select all, and Deselect all.
 
@@ -56,7 +60,7 @@ function filterFromChecks(allValues, checkedValues) {
 }
 ```
 
-## One Value Per Column
+### One Value Per Column
 
 A violation is a column that packs two fields into one cell, such as `$4.20 / $100.00 per 1d`, so neither field can be sorted or filtered. The rule is followed when every sortable, filterable column holds one field. A bar or a badge drawn from that one field is fine.
 
@@ -64,11 +68,11 @@ Bad: one `Budget` column showing spend, budget, and window together.
 
 Good: separate `Window spend`, `Budget`, `% of budget`, and `Window` columns, with the less used ones hidden by default.
 
-## Columns Drag To Reorder
+### Columns Drag To Reorder
 
 A violation is a table whose column order cannot be changed by dragging a header. The rule is followed when dragging a header and dropping it on another moves the column there, with a visible marker showing where it will land. The columns panel offers the same reordering by drag and by up and down buttons, so it also works from the keyboard.
 
-## Columns Hide And Come Back
+### Columns Hide And Come Back
 
 A violation is a column that cannot be hidden from its header, or a hidden column that has no way back. The rule is followed when each header has a hide button and a Columns button opens a panel that lists every column, hidden ones included, with:
 
@@ -78,7 +82,7 @@ A violation is a column that cannot be hidden from its header, or a hidden colum
 
 The last visible column cannot be hidden. A table may start with some columns hidden when it has more than fit on one screen; the panel is how users find them.
 
-## Where Table State Lives
+### Where Table State Lives
 
 A violation is any part of the view that a copied link does not reproduce: search, filters, sort column and direction, column order, or hidden columns. The rule is followed when:
 
@@ -89,14 +93,42 @@ A violation is any part of the view that a copied link does not reproduce: searc
 
 Keep the layout short in the URL: list every column id in order and mark hidden ones, such as `cols=spend,alias,team,-window`, and leave it out entirely when it matches the default.
 
-## Large Tables
+### Large Tables
 
 A violation is a table that silently shows only part of the matching rows, or summary numbers computed from the shown rows only. The rule is followed when the table says how many rows match, shows a first batch with a "Show more" button for the rest, and computes every total from all matching rows.
 
-## Controls
+### Controls
 
 A violation is a sort, filter, hide, or drag control that is a bare `<span>` with a click handler, or a popup that cannot be closed without the mouse. The rule is followed when every control is a `<button>` or a labelled `<input>`, and every popup closes on Escape and on a click outside it.
 
-## Verification
+### Verification
 
 Before calling a table change done, open the page in a headless browser and drive it: sort a text, a number, and a date column both ways; filter with Select all and Deselect all under a search; drag a column; hide one and bring it back from the panel; reload and confirm the filters and layout are still there. Screenshot the result and look at it.
+
+## Icons
+
+### Icons, Not Emojis
+
+A violation is an emoji or a text character such as ★, ⚙, or ☰ used as an icon, or icons taken from more than one set on the same page. The rule is followed when every icon comes from one open set, is inlined as SVG with `stroke="currentColor"` so it takes the text color, and has a `title` or `aria-label` saying what it means. The set's license file sits next to the icons.
+
+### Free Sources
+
+- [Lucide](https://lucide.dev) (ISC license): outline icons; the usual first choice.
+- [Heroicons](https://heroicons.com) and [Tabler Icons](https://tabler.io/icons) (both MIT): outline and filled sets.
+- [Iconify](https://icon-sets.iconify.design): a search across about 200 sets, Lucide, Heroicons, and Tabler among them. Each set keeps its own license, shown on its page, so check it and copy the icons from one set only.
+- [Flaticon](https://www.flaticon.com): its free icons require an attribution link on the page and may not be redistributed as a set, so they do not suit an icon directory checked into a repo. Use it only when none of the open sets has the icon.
+
+### On and Off
+
+An on/off icon such as a star is an outline when off and filled when on, in the same color. It never changes to a second icon or a second color.
+
+### Styling
+
+Style icons through a class such as `.icon`. A bare `svg` or `svg circle` selector repaints every icon on the page, such as filling every circle in a globe or a clock with the logo's color.
+
+```css
+.icon { width: 16px; height: 16px; fill: none; stroke: currentColor; }
+.icon.on { fill: currentColor; }
+```
+
+Not: `header svg circle { fill: #8b5cf6; }`, which was meant for the logo and also filled the globe icon on every card.
