@@ -160,3 +160,15 @@ Not: the logo color reused for every title, star, and icon outline, which leaves
 ### Status Colors
 
 Red, yellow, and green mean a state such as failed, warning, or passed, not decoration. They sit outside the 60-30-10 split, appear only where a state is shown, and always come with an icon or a word, so color is never the only signal. Never use saturated yellow or red text on a dark background; put the color on a badge or an icon instead.
+
+## Buttons
+
+### Unavailable Actions
+
+A violation is a button that disappears while it can't be used, or one that stays clickable and then fails with an error. The rule is followed when the button stays in place, greyed out with the `disabled` attribute, and its tooltip says what would make it work, such as "Sign in to create one" or "Only the owner can delete this".
+
+- The tooltip names the missing step or permission, not just "Unavailable".
+- A disabled button keeps its place and size, so the layout doesn't shift when it turns on.
+- The server still checks the permission. A greyed button is a hint, not the protection.
+
+Not: hiding "Create" for signed-out visitors, which leaves them no way to learn that signing in would let them create one.
