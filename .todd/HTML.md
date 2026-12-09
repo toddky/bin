@@ -193,3 +193,22 @@ dialog.addEventListener('click', (event) => {
 ```
 
 Not: a "Close ticket" button on a dashboard that calls the issue tracker on click, so a stray click closes a ticket.
+
+## Times
+
+A violation is a time shown in the wrong form for what the reader needs, or a shortened time that hides the exact moment. The rule is followed when the form matches the use and the exact time is always one hover away.
+
+- **Relative** ("5 minutes ago", "3 days ago") is for when something last changed or ran, such as a card's edited time.
+- **Exact** (`YYYY-MM-DD HH:MM:SS`, with milliseconds when events can land in the same second) is for logs, audit trails, and anything compared across rows or systems.
+- **Dates** are always `YYYY-MM-DD`, never `12/08` or `Dec 8`.
+- **Hover** on any time shorter than exact, whether relative or date-only, shows the full `YYYY-MM-DD HH:MM:SS` and its zone.
+- **Time zone** is named on every exact time, such as `UTC` or `-05:00`, and one page uses one zone throughout.
+- **Live pages** update relative times while open, so "just now" doesn't stay on screen for an hour.
+
+Put the exact time in the `datetime` attribute of a `<time>` element and repeat it in `title`, so hover, sorting, and copying all use the same value:
+
+```html
+<time datetime="2026-12-08T17:00:00Z" title="2026-12-08 17:00:00 UTC">5 hours ago</time>
+```
+
+Not: a log table whose Time column reads "2 hours ago" on every row, so the order of events within those two hours is lost.
