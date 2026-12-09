@@ -222,3 +222,13 @@ A violation is a page of many items, such as cards, tiles, or rows, that a reade
 - The search, view, and page number go in the URL, so a copied link opens the same view, and the browser remembers the reader's last view.
 
 Not: a grid of identical cards with no search and no compact view, so finding one item among fifty means scrolling and reading every title.
+
+## Verification
+
+A violation is calling a page change done without looking at it. The rule is followed when:
+
+- Every state the change touches is rendered in a headless browser at its real size and the screenshot is looked at: hover, open menus, empty lists, and signed out and signed in.
+- Text and icons are checked for contrast against the background, at the sizes they appear.
+- A new logo, color, or style is shown as several candidates side by side, rather than one guess.
+
+Not: shipping a new header color after reading the CSS, without seeing that the title is now unreadable on the dark band.
