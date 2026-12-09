@@ -132,3 +132,31 @@ Style icons through a class such as `.icon`. A bare `svg` or `svg circle` select
 ```
 
 Not: `header svg circle { fill: #8b5cf6; }`, which was meant for the logo and also filled the globe icon on every card.
+
+## Color
+
+### 60-30-10
+
+A violation is a page where the accent color is spread across many elements, such as every title, link, icon, and button, so nothing stands out. The rule is followed when the page uses three color roles in roughly a 60-30-10 split:
+
+- **60%, base:** the background and most surfaces, plus body text in a neutral grey or near white. Most of the page is this.
+- **30%, secondary:** a second, quieter color that groups or labels things, such as card titles, the selected tab, or a header band. Use it sparingly; many pages need little of it.
+- **10%, accent:** the one action the page is for, such as "Create" or "Save". One accented button per view. Everything else that can be clicked, such as a star, a gear, view switches, or Cancel, is neutral and brightens on hover.
+
+Define the three roles once as CSS variables and use only those, so a stray color is easy to spot in review. The values below are an example for a dark page, not required colors.
+
+```css
+:root {
+    --color-base: #0d1117;
+    --color-surface: #161b22;
+    --color-text: #e6edf3;
+    --color-secondary: #c9bfff;
+    --color-accent: #2f81f7;
+}
+```
+
+Not: the logo color reused for every title, star, and icon outline, which leaves the main button no brighter than a card title.
+
+### Status Colors
+
+Red, yellow, and green mean a state such as failed, warning, or passed, not decoration. They sit outside the 60-30-10 split, appear only where a state is shown, and always come with an icon or a word, so color is never the only signal. Never use saturated yellow or red text on a dark background; put the color on a badge or an icon instead.
