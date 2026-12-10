@@ -1168,6 +1168,63 @@ scripts/build_site.sh
 git add site/index.html
 ```
 
+### CR-E18: A Fix Covers Every Place With The Same Shape
+A violation is a fix applied at one call site, writer, or layer while other code with the same shape is left as it was. The rule is followed when the change lists every caller, writer, and reader of that shape and says whether the fix covers each. Why: the bug report names one path, so the same bug survives on the others.
+
+Bad:
+The limit guards the save, but the rewrite builds the same one-batch write and still overflows:
+```python
+def write_save(session):
+    store.write_batch(chunked(session.transcript, MAX_BATCH))
+
+def rewrite_with_calls(session):
+    store.write_batch(session.transcript)
+```
+
+Good:
+Both writers go through one function, and the description names both:
+```python
+def write_transcript(transcript):
+    store.write_batch(chunked(transcript, MAX_BATCH))
+```
+
+### CR-E19: Check Every Reader And Clearer Of A Flag A Fix Touches
+A violation is a fix that adds, keeps, or clears a flag, such as a pending bit, without checking every place that reads, writes, or clears it. The rule is followed when no path leaves the flag set with nothing to clear it, or clears it while its work is still pending. Why: work is dropped when one path clears the flag early, and a flag nothing clears blocks for good.
+
+Bad:
+The replace clears the pending mark when no items are queued, but a queued sync is stored as an attach row, so its mark is lost:
+```python
+def replace(session, items):
+    store.save(session, items)
+    if not store.items_waiting(session):
+        store.clear_pending(session)
+```
+
+Good:
+```python
+def replace(session, items):
+    store.save(session, items)
+    if not store.anything_waiting(session):   # items and attach rows
+        store.clear_pending(session)
+```
+
+### CR-E20: Every Name The Code Reads Has A Writer
+A violation is code that reads an environment variable, setting, header, or file another part of the system writes, with no writer of that exact name. The rule is followed when the writer is named (`file:line`) or a test sets the value the way the real producer does. Why: a misspelled name gives no error, so the check is silently dead.
+
+Bad:
+The deploy script exports `ORBI_SAFE_MODE`, so this check never fires:
+```python
+if os.environ.get("ORBI_SAFEMODE") == "1":
+    refuse_writes()
+```
+
+Good:
+```python
+# Set by deploy/run.sh:42.
+if os.environ.get("ORBI_SAFE_MODE") == "1":
+    refuse_writes()
+```
+
 ## CR-F: Errors and failure handling
 
 ### CR-F1: Guard Clauses
@@ -1746,6 +1803,42 @@ def should_retry(error):
     return error.retryable
 ```
 
+### CR-F29: A Blocking Call In Async Code Holds Up Every Timeout Above It
+A violation is a blocking call, such as a file read, a lock, or `time.sleep`, inside async code that runs under a timeout or cancel. The rule is followed when the call runs on a worker thread (`asyncio.to_thread`, `spawn_blocking`) or is replaced by an async one. Why: a timeout fires only when the event loop gets control back, so one blocking call removes the limit.
+
+Bad:
+The read blocks the loop, so `wait_for` can't cancel it after 30 seconds:
+```python
+async def load(path):
+    return open(path).read()
+
+await asyncio.wait_for(load(path), timeout=30)
+```
+
+Good:
+```python
+async def load(path):
+    return await asyncio.to_thread(Path(path).read_text)
+
+await asyncio.wait_for(load(path), timeout=30)
+```
+
+### CR-F30: A Guard Must Be Able To Fire On Its Real Target
+A violation is a guard, such as a refusal or a validation, whose condition the real input never meets, such as a check of a field the real config never sets. Such a guard blocks merge. The rule is followed when a test feeds the guard a realistic bad case and sees it fire. Why: the guard looks like protection, so nobody checks further.
+
+Bad:
+Real configs nest the mode under `server`, so this refusal never runs:
+```python
+if config.get("mode") == "unsafe":
+    sys.exit("ERROR: unsafe mode is not allowed here")
+```
+
+Good:
+```python
+if config.get("server", {}).get("mode") == "unsafe":
+    sys.exit("ERROR: unsafe mode is not allowed here; set server.mode to safe")
+```
+
 ## CR-G: Arguments and CLI design
 
 ### CR-G1: Arguments At The Top
@@ -2055,7 +2148,7 @@ def test_render_output_is_safe_for_any_comment():
 ```
 
 ### CR-H11: One Test Per Condition
-A violation is a check with several conditions, such as an access rule that allows admins, public items, or listed readers, or several filters spread across functions that together keep one user's data from another, whose tests cover only some of them. The rule is followed when each condition has a test that passes only because of that condition, so removing the condition makes that test fail; code with no multi-condition check follows the rule. Why: a dropped condition still leaves a passing suite, so a refactor can quietly remove access, or grant it, with nobody noticing.
+A violation is a check with several conditions, such as an access rule that allows admins, public items, or listed readers, or several filters spread across functions that together keep one user's data from another, whose tests cover only some of them. The rule is followed when each condition has a test that passes only because of that condition, so removing the condition makes that test fail; code with no multi-condition check follows the rule. A test a reviewer prescribes follows this rule too: before suggesting it, check that it fails when each part of the fix is removed. Why: a dropped condition still leaves a passing suite, so a refactor can quietly remove access, or grant it, with nobody noticing.
 
 Bad:
 Deleting `user.is_admin` or `document.is_public` from the rule leaves this test passing:
@@ -2264,7 +2357,7 @@ if result.returncode != 0 or not lines or not SUMMARY_LINE.match(lines[-1]) or m
 ```
 
 ### CR-H21: Check Behavior With Tests, Not By Searching Source Text
-A violation is a CI check that enforces how code behaves by searching its source text, such as grepping for a forbidden function or for one call before another, where a test, a type, or a lint rule could check the behavior. The rule is followed when a test that runs the code checks the property, or the wrong use fails to compile, such as a type only the safe constructor returns, or a linter's own rule catches it. A text search is fine for things that are only text, such as a banned word in docs or a version string kept in sync; it then has a sample line above every pattern (CR-A3) and a self-test that makes it fail. Why: one call has many spellings in source, so the check either rejects correct code or misses another spelling, and the team trusts it as proof either way.
+A violation is a CI check that enforces how code behaves by searching its source text, such as grepping for a forbidden function or for one call before another, where a test, a type, or a lint rule could check the behavior. The rule is followed when a test that runs the code checks the property, or the wrong use fails to compile, such as a type only the safe constructor returns, or a linter's own rule catches it. A text search is fine for things that are only text, such as a banned word in docs or a version string kept in sync; it then has a sample line above every pattern (CR-A3) and a self-test that makes it fail. A source search that must stay matches a structure, such as a function or test name, not an error message's wording, and a reworded regression must still fail it. Why: one call has many spellings in source, so the check either rejects correct code or misses another spelling, and the team trusts it as proof either way.
 
 Bad:
 `Client.subscribe(client, "orders.*")` skips the permission check, and this search doesn't see it:
@@ -2338,6 +2431,41 @@ Good:
 class FakeClient:
     def get(self, url):
         raise urllib.error.HTTPError(url, 429, "Too Many Requests", hdrs=None, fp=None)
+```
+
+### CR-H25: A Fake Can Fail Where The Real Dependency Can
+A violation is a test of an error, retry, or rollback path whose fake can't fail or refuse the way that path needs. The rule is followed when the fake can take the path and the test asserts the path ran. Why: the test passes, its name says the error path is covered, and that path never ran. CR-H24 covers a fake that answers unlike the real dependency.
+
+Bad:
+The fake never fails, so the retry this test is named for never runs:
+```python
+class FakeStore:
+    def write(self, record):
+        self.records.append(record)
+
+def test_write_retries_on_failure():
+    store = FakeStore()
+    save_with_retry(store, record)
+    assert store.records == [record]
+```
+
+Good:
+```python
+class FlakyStore(FakeStore):
+    def __init__(self, failures):
+        super().__init__()
+        self.failures = failures
+
+    def write(self, record):
+        if self.failures:
+            self.failures -= 1
+            raise StoreUnavailable()
+        super().write(record)
+
+def test_write_retries_on_failure():
+    store = FlakyStore(failures=2)
+    save_with_retry(store, record)
+    assert store.records == [record] and store.failures == 0
 ```
 
 ## CR-I: Security
@@ -2903,6 +3031,41 @@ reason = "the vulnerable parser is never called; the fixed release needs the 2.x
 author = "alice"
 reviewer = "bob"
 expires = "2027-02-28"
+```
+
+### CR-I29: Check A Path Is Inside Its Directory Before Changing What It Names
+A violation is code that deletes, moves, or overwrites a path taken from user input without first resolving it and checking it lies under the directory it is meant for. The rule is followed when the resolved path is checked against that root before the operation. Why: one `..` or symlink deletes the data the command exists to protect.
+
+Bad:
+```python
+def remove_run(name):
+    shutil.rmtree(RUNS_DIR / name)
+```
+
+Good:
+```python
+def remove_run(name):
+    target = (RUNS_DIR / name).resolve()
+    if not target.is_relative_to(RUNS_DIR.resolve()) or target == RUNS_DIR.resolve():
+        sys.exit(f"ERROR: {name!r} is not a run under {RUNS_DIR}; pass a run name from 'runs list'")
+    shutil.rmtree(target)
+```
+
+### CR-I30: A Generated Name Uses A Separator Its Parts Can't Contain
+A violation is a generated name that joins a user-supplied part to other fields with a separator that part may contain, and is later matched by prefix or split. The rule is followed when the separator is a character the part can't contain. Why: one user's prefix matches another's name, so the code acts on the wrong user's data.
+
+Bad:
+A prefix match for user `alice` also finds every run of user `alice-1`:
+```python
+key = f"{user}-{run_id}"
+mine = [name for name in store if name.startswith(f"{user}-")]
+```
+
+Good:
+User names can't contain `/`:
+```python
+key = f"{user}/{run_id}"
+mine = [name for name in store if name.split("/", 1)[0] == user]
 ```
 
 ## CR-J: Files
