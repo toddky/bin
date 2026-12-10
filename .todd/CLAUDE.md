@@ -35,6 +35,8 @@
 - After a pause or reconnect, read all waiting messages before acting on any of them. A later one may cancel an earlier one.
 - Before you report "none found", check that your search can find something you know is there.
 - Take the time for a log entry, a status line, or a deadline from `date`, not from memory.
+- When told to close or delete items "that are finished", check each one against its own record first. Ask about the ones that don't match.
+- When a repeating check has nothing left to watch, tell me once and recommend stopping.
 - Assume this is a shared machine.
   - NEVER write directly to `/tmp`. Always use `mktemp` or `mktemp -d` first.
   - NEVER expose secrets (API tokens, passwords, etc.) in command arguments. They are visible in `ps -ef`. Use environment variables, stdin, or config files instead.
