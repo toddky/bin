@@ -57,6 +57,9 @@ Checks that need edits (items 9 and 13) run in a throwaway copy, never in the us
    A limit held only by a doc line or a prompt, such as "never run X", is a finding even if nothing breaks it today; propose the code that would hold it.
    For each guard the change adds (a refusal, a limit, a safety check), find its override or escape hatch. Check that using it prints a warning to stderr that names the override and what it skipped, every time it takes effect, so the logs show the guard was bypassed on purpose. A silent override is a 🟡 finding. If the guard protects shared infrastructure, it is 🔴.
    For a changed default of a shared function, endpoint, or flag, list every caller and check the change for each.
+   When a fix adds or narrows a check of whether anything is still waiting, such as "any items still queued", list every kind of record or state that counts as waiting, and check that the check covers each one. A check that looks at one kind of row misses work queued as another.
+   When the change narrows a guard, run the past events it handled, such as incidents, logs, or earlier refused cases, through the new version, and say which ones it would now let through.
+   When the change makes an existing unsafe default reachable, such as a new path to a permissive setting, it blocks merge, even though the default is not new. Say that it is not a regression, and name the default.
    If the change only works together with another unmerged change, or a deploy in another repo, name that change, say what breaks if this one lands or deploys first, and ask for something that enforces the order, such as Draft status until the other merges, or a startup check that refuses to run without it.
    For an agent or automated pipeline, check whether each step sees only the tools it needs. An agent with every tool available at every step will sometimes pick the wrong one.
    For an agent's tool set, ask whether each tool beats doing the same thing in the shell. A tool earns its place when it does several steps in one call, returns something text cannot, such as a screenshot, or limits what an agent that reads outside text can do, as a search-only tool does where `find` can run commands. One that only wraps a single command costs prompt space and is one more wrong choice.
@@ -88,6 +91,7 @@ Checks that need edits (items 9 and 13) run in a throwaway copy, never in the us
    Rerun every speed or size figure the change quotes, such as "renders in under 1 s"; a figure nobody reran is a guess.
    A fact taken from a secondary source, such as a blog post, a screenshot, or a forum answer, is a guess until checked against the primary doc.
    A fact shown on a different branch, job, host, or environment is a guess for this one. Check it where the claim applies, such as the change's own pipeline.
+   Before repeating a hazard another reviewer raised, trace it through the real config and code. Repeat it only if it holds there, and cite the lines that show it.
    A finding whose severity rests on a library's default, such as a size limit, timeout, or retry count, is a guess until checked against the code that builds the client, since a wrapper can override the default.
 8. **Testability:** Can it be checked independently, without trusting the author's own summary?
    When you run the change or its tests, read what it prints, not only the exit code. A run that exits 0 while printing errors or warnings is a finding.
@@ -147,7 +151,7 @@ Checks that need edits (items 9 and 13) run in a throwaway copy, never in the us
 
 ## Output
 
-Use this shape. Keep it short; include only objections that changed or nearly changed the verdict. List concerns you checked and found need no action under "No action needed", one line each, so nobody spends time on them again. Mark every change as blocks merge or recommended, so the merge decision does not need inferring.
+Use this shape. Keep it short; include only objections that changed or nearly changed the verdict. List concerns you checked and found need no action under "No action needed", one line each, so nobody spends time on them again. Mark every change as blocks merge or recommended, so the merge decision does not need inferring. In a posted note, 🔴 means blocks merge and 🟡 means recommended.
 
 ```
 ### Verdict: <Keep | Change | Replace | Drop>
