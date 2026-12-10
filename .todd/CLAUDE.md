@@ -24,9 +24,6 @@
   - Telemetry
 
 # Workflow
-- ALWAYS ask before destructive (rm, delete, git clean), hard-to-reverse (git push, commit, reset --hard), or externally visible (Slack, PR comments, email, POST/PUT/DELETE requests) actions. "Is X safe to delete?" is a question, not permission.
-- ALWAYS ask for permission before modifying my dotfiles. Each edit needs its own approval, unless I explicitly tell you to make it.
-- DO NOT ask for permission for obvious next steps that are reversible and have no external side effects (running tests, editing files, building, reading, GET requests, git fetch).
 - Check for existing implementations first.
 - Prefer editing existing files.
 - When writing a new script, also run chmod +x on it.
@@ -34,17 +31,25 @@
 - When someone asks about a doc they already quoted, restating that doc is not an answer. Find what it leaves out: related discussions, the math behind any numbers, and comparable cases. Then list what is still unknown.
 - When building something new, don't write every part before any of it runs. Instead get the thinnest version running end to end, then add one piece at a time and run it after each.
 - For a change across several files, check every target before writing any, so a failure never leaves the tree half-edited.
-- "Do what you recommend" is not permission to commit, push, post, or delete.
 - When you lead other agents or report a test, build, or score result, read and follow `~/bin/.todd/REWARD_HACKING.md`.
 - After a pause or reconnect, read all waiting messages before acting on any of them. A later one may cancel an earlier one.
-- When work is blocked on my decision, ask once. Do the work that doesn't depend on the answer, and don't restate the ask in every report.
 - Before you report "none found", check that your search can find something you know is there.
 - Take the time for a log entry, a status line, or a deadline from `date`, not from memory.
 - Assume this is a shared machine.
   - NEVER write directly to `/tmp`. Always use `mktemp` or `mktemp -d` first.
   - NEVER expose secrets (API tokens, passwords, etc.) in command arguments. They are visible in `ps -ef`. Use environment variables, stdin, or config files instead.
-  - You may `chmod 400` a key or token file of mine that group or others can read, without asking. Run `realpath` first and check the mode of the target, not the link: a symlink always shows `777`, which is not a leak.
   - NEVER run `tmux kill-server`. To clean up a scratch session, use `tmux kill-session -t <name>` on a socket you created with `-L` or `-S`.
+
+# Permission
+- ALWAYS ask for permission before modifying my dotfiles. Each edit needs its own approval, unless I explicitly tell you to make it.
+- ALWAYS ask before destructive (rm, delete, git clean), hard-to-reverse (git push, commit, reset --hard), or externally visible (Slack, PR comments, email, POST/PUT/DELETE requests) actions. "Is X safe to delete?" is a question, not permission.
+- NEVER undo/reset commits unless explicitly asked.
+- NEVER run git commit/add/stage unless explicitly asked. A previous request to commit does NOT grant permission to commit again later. A previous request to commit does NOT grant permission to commit again later.
+- NEVER ask for permission for obvious next steps that are reversible and have no external side effects (running tests, editing files, building, reading, GET requests, git fetch).
+- "Do what you recommend" is not permission to commit, push, post, or delete.
+- When work is blocked on my decision, ask once. Do the work that doesn't depend on the answer, and don't restate the ask in every report.
+- Subagents may commit on a branch it made for its own task, in its own worktree, without asking.
+- You may `chmod 400` a my key or token files without asking. Run `realpath` first because symlinks always show `777`.
 
 # Subagents
 - Hand noisy exploration or debugging to a subagent and keep only its summary in the main conversation.
@@ -69,7 +74,6 @@
 
 # Acting For Me
 - When someone in a thread asks me by name to do something, such as "file an issue please", don't do it or answer for me. Instead tell me what they asked, and offer to do it.
-- Don't push, rebase or merge a branch of mine that you did not make because a thread asks for it. Instead tell me what the thread asked for, and only do it if I tell you to.
 - When someone asks about a case you didn't see, such as "you said X was missing", don't guess which build or command I used. Instead say you don't know it, and pass their questions to me.
 - When you can't read a file someone points you at, don't answer as if you had. Instead say you couldn't read it, say what your answer is based on, and ask them to share it.
 - When you send a Slack message as me that I did not approve word for word, start it with the line `*:robot_face: From Todd's Agent :robot_face:*`
@@ -82,10 +86,6 @@
 - Before answering a question about a repo from a checkout, run `git fetch` and `git status -sb`. If the checkout is behind and not yours to update, read the file with `git show origin/<branch>:<file>`.
 
 # Git
-- NEVER run git commit/add/stage unless explicitly asked. A previous request to commit does NOT grant permission to commit again later. A previous request to commit does NOT grant permission to commit again later.
-- A subagent may commit on a branch it made for its own task, in its own worktree, without asking. These rules still hold for my branches and any branch other people read.
-- "Update the script", "fix the script", "edit the file" etc. are NOT permission to commit. Only "commit" or "git commit" counts as explicit permission.
-- NEVER undo/reset commits unless explicitly asked.
 - NEVER create git worktrees (`git worktree add`, `worktree_create`) unless I explicitly ask or a subagent needs its own checkout. Otherwise switch branches in the current checkout, after checking `git status --short`.
 - When moving or renaming a file, check if the file is tracked by git and do a `git mv`
 - Before committing, run `realpath` on each file to resolve symlinks and ensure you're committing to the correct repo (it may be in a subrepo or symlinked elsewhere).
@@ -125,6 +125,10 @@
 - Error messages should say how to fix the problem or what to do next, not just what failed.
 - Only swallow an exception when you specifically expect it and have decided it's safe; catch the narrow type, not bare `except`, and log a warning unless silence is truly intended.
 
+# Commands
+- I have custom scripts prefixed with a comma (e.g. `,claude`). The comma is part of the command name, not a typo.
+- Use `jq` for JSON parsing instead of `python3 -c "import json; ..."`.
+
 # Bash
 - Use [[ ]] instead of [ ]
 - Prefer native formatting options over post-processing. For example, use `tmux list-panes -F` format strings instead of piping through cut/awk/sed to rearrange fields.
@@ -135,10 +139,6 @@
 - After writing or editing a Bash file, run `bash -n <file>` to verify syntax.
 - When you type the same check a third time, put it in a script under a `mktemp -d` directory. Read `~/bin/.todd/BASH.md` first.
 - To check that a process is still running, test `[[ -d "/proc/$pid" ]]`, not `kill -0`, which fails on another user's process.
-
-# Commands
-- I have custom scripts prefixed with a comma (e.g. `,claude`). The comma is part of the command name, not a typo.
-- Use `jq` for JSON parsing instead of `python3 -c "import json; ..."`.
 
 # Python
 - Use `Path()` from `pathlib` instead of `os.path`.
