@@ -85,6 +85,9 @@ When explaining a result or a tool to readers who cannot check it themselves, st
 ### DOC-D1: Counts Track The Body
 Any sentence that counts, orders, or sums up the entries is part of the body. Changing an entry means fixing every "five of the six", "the first of these", and "all but one" that described the old set. These lines are the easiest part of a document to leave stale, and a wrong one makes the reader doubt the rest.
 
+### DOC-D2: Edit The Source, Not The Generated Page
+When a page is built by a script from other files, such as a dashboard built from task records, edit those files or the script, never the built page. The next build overwrites any edit made to the page. At the top of a built page, name its source files and the command that builds it.
+
 ## DOC-E: Diagrams
 
 A diagram here means a block diagram: a map of the parts of a system and what crosses between them.
