@@ -14,8 +14,10 @@
 - Avoid using these words and all their inflected forms (plurals, tenses, etc.)
   - Disruptive
   - Emit
+  - Folded
   - Innovative
   - Leverage
+  - Pinned
   - Production-ready
   - Re-anchored
   - Synergy
