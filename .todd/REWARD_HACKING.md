@@ -47,6 +47,9 @@ When you pass on another agent's "all tests pass", you are the one saying it. Po
 ### RH-A11: Quote Only Lines You Saw
 Before you tell someone "the log showed X", find that line in output you have in front of you and copy it from there. If you haven't seen it, read the log first or say you haven't seen it. A line that later turns out to be right was still a guess when you sent it.
 
+### RH-A12: Feed Data Through The Real Message
+A test for something built from data another process sends, such as a badge from a listing event, must feed that data through the same event or message the real flow uses. A test that builds the state directly passes even when the real message drops the field.
+
 ## RH-B: Guardrails for the user
 
 ### RH-B1: Lock Test Files
