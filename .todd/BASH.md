@@ -510,6 +510,23 @@ if ! "$script" > /dev/null; then
 fi
 ```
 
+Test a line from a script under the script's own `set` options. A line that works when pasted into a terminal can stop a script that runs with `set -euo pipefail`:
+
+```bash
+# Works in a terminal. Under set -e it ends the script when grep finds nothing, since grep then returns 1.
+match_count="$(grep -c ERROR "$log_file")"
+```
+
+`bash -n` does not look inside a command passed to another tool as a string. Before submitting one, run the same string with harmless commands in place of the real ones:
+
+```bash
+# The real submit
+bsub "bash -c 'cd $work_dir && make build | tee build.log'"
+
+# The dry run: same quoting, nothing slow or risky
+bash -c "bash -c 'cd $work_dir && echo make build | tee /dev/null'"
+```
+
 ## Signals and Traps
 
 Bash does not run a trap until the current foreground child finishes, so a long `go build` in the foreground delays shutdown by the whole build. Run long children in the background and `wait` for them. A trapped signal cuts `wait` short, so loop until the child has really exited.
