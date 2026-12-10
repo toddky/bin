@@ -6,6 +6,7 @@
 !/.claude
 /.claude/*
 !/.claude/skills
+!/.claude/commands
 !/README.md
 !/,*
 

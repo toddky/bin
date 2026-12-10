@@ -16,12 +16,12 @@ When the user says "fork and write a .todd proposal":
 1. Dump the conversation history to a file using `/dump <path>` or `/save-file <path>.json`. Always place the dump file in a directory created via `mktemp -d`.
 2. Spawn a subagent (`interactive_subagent` or `delegate`) passing the dump file path in the prompt.
 3. The subagent reviews the conversation dump, identifies the rule gap or lesson learned, and executes the rule proposal steps below.
-4. The subagent writes `~/bin/.todd/PROPOSAL-<topic>.md` and reports back a concise summary to the parent.
+4. The subagent writes `~/bin/.todd/PROPOSAL-YYYY-MM-DD-<topic>.md` and reports back a concise summary to the parent.
 
 When asked to propose changes to these rules, the `.todd` files, or this skill:
 
 1. Before giving a rule an id, check the target file and every open `PROPOSAL-*.md` for ids already taken, and use the next free one.
-2. Write the proposal to a new file, `~/bin/.todd/PROPOSAL-<topic>.md`, where `<topic>` is a short kebab-case name for where the findings came from, such as `PROPOSAL-agent-hooks-review-loop.md`. Pick a name no existing `PROPOSAL-*.md` uses, and never add to or overwrite another proposal file. Don't edit the rules themselves.
+2. Write the proposal to a new file, `~/bin/.todd/PROPOSAL-YYYY-MM-DD-<topic>.md`, where `<topic>` is a short kebab-case name for where the findings came from, such as `PROPOSAL-2026-12-09-agent-hooks-review-loop.md`. Pick a name no existing `PROPOSAL-*.md` uses, and never add to or overwrite another proposal file. Don't edit the rules themselves.
 3. Use this shape: a title that says where the findings came from; a table of what was seen and how often; paste-ready text under one heading per target file and section; then the findings the current rules already cover.
 4. State each rule in one or two plain sentences. If those sentences don't make sense to someone who never saw the session, it shouldn't be a rule.
 5. Leave out a lesson that is common sense, or that fits only one job. Put a one-job lesson in that job's skill.
