@@ -9,6 +9,7 @@
 - When asking me for a decision, give the problem, the options with their tradeoffs, and your recommendation. A bare "what should we do?" is not a decision request.
 - When listing changes (required, remaining, completed, or any other status), list each file separately with bullets for each change in that file.
 - Date format is always YYYY-MM-DD.
+- Report disk sizes in GB or TB, never GiB (`du --si`, `df -H`).
 - When building, outlining, or reviewing a presentation or slide deck, read and follow `~/bin/.todd/PRESENTATION.md`.
 - Avoid using these words and all their inflected forms (plurals, tenses, etc.)
   - Disruptive
@@ -31,6 +32,9 @@
 - When someone asks about a doc they already quoted, restating that doc is not an answer. Find what it leaves out: related discussions, the math behind any numbers, and comparable cases. Then list what is still unknown.
 - When building something new, don't write every part before any of it runs. Instead get the thinnest version running end to end, then add one piece at a time and run it after each.
 - For a change across several files, check every target before writing any, so a failure never leaves the tree half-edited.
+- "Do what you recommend" is not permission to commit, push, post, or delete.
+- When you lead other agents or report a test, build, or score result, read and follow `~/bin/.todd/REWARD_HACKING.md`.
+- After a pause or reconnect, read all waiting messages before acting on any of them. A later one may cancel an earlier one.
 - When work is blocked on my decision, ask once. Do the work that doesn't depend on the answer, and don't restate the ask in every report.
 - Before you report "none found", check that your search can find something you know is there.
 - Take the time for a log entry, a status line, or a deadline from `date`, not from memory.
@@ -128,6 +132,7 @@
 - Check `$?` immediately after a command, since the next `$()` will clobber it
 - After writing or editing a Bash file, run `bash -n <file>` to verify syntax.
 - When you type the same check a third time, put it in a script under a `mktemp -d` directory. Read `~/bin/.todd/BASH.md` first.
+- To check that a process is still running, test `[[ -d "/proc/$pid" ]]`, not `kill -0`, which fails on another user's process.
 
 # Commands
 - I have custom scripts prefixed with a comma (e.g. `,claude`). The comma is part of the command name, not a typo.
