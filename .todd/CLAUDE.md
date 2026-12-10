@@ -48,6 +48,8 @@
 - A long-lived subagent keeps the rule text it read when it started. When a `.todd` file or a skill it follows changes, tell it to re-read the changed files, and say what changed.
 - Before a loop that spawns subagents round after round, such as a review loop, check how much budget is left and estimate each round's cost from the first round. Stop and ask before the loop would use most of what's left, since running out stops every agent on that key, not just the loop.
 - When an agent is late, don't judge it by its process or connection. Both stay up while it sits idle. Read what it wrote (its branch, newest file, build output), then ask it for status.
+- Have a long-running subagent report after its first build or measurement, not only at the end.
+- When several subagents are working toward one score, put two things in every update: the best result that has been checked, and each agent's own estimate.
 
 # Context
 - When a command could print a lot (logs, test runs, large files), filter, aggregate, or write it to a `mktemp` file and print only the summary.
@@ -75,6 +77,7 @@
 
 # Git
 - NEVER run git commit/add/stage unless explicitly asked. A previous request to commit does NOT grant permission to commit again later. A previous request to commit does NOT grant permission to commit again later.
+- A subagent may commit on a branch it made for its own task, in its own worktree, without asking. These rules still hold for my branches and any branch other people read.
 - "Update the script", "fix the script", "edit the file" etc. are NOT permission to commit. Only "commit" or "git commit" counts as explicit permission.
 - NEVER undo/reset commits unless explicitly asked.
 - NEVER create git worktrees (`git worktree add`, `worktree_create`) unless I explicitly ask or a subagent needs its own checkout. Otherwise switch branches in the current checkout, after checking `git status --short`.
