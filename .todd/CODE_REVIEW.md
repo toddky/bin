@@ -1150,6 +1150,24 @@ The branch carries only its own work, and a rebase picks up each fix to `auth-mr
 git checkout -b add-verifier auth-mr
 ```
 
+### CR-E17: Regenerate Machine-Built Files, Don't Hand-Resolve Them
+A violation is a merge conflict in a generated file, such as compiled HTML, a generated index, or a build tool's output, that was resolved by editing between the conflict markers. The rule is followed when the conflict is resolved in the source files and the generator is run again on the merged sources. Merges with no conflict in a generated file follow the rule. Why: a hand-merged file matches no set of sources, so the next generator run silently replaces it.
+
+Bad:
+```bash
+git merge main
+vim site/index.html   # pick lines from each side of the markers
+git add site/index.html
+```
+
+Good:
+```bash
+git merge main
+git checkout --theirs site/index.html
+scripts/build_site.sh
+git add site/index.html
+```
+
 ## CR-F: Errors and failure handling
 
 ### CR-F1: Guard Clauses
