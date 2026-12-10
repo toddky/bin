@@ -78,7 +78,7 @@
 - When someone in a thread asks me by name to do something, such as "file an issue please", don't do it or answer for me. Instead tell me what they asked, and offer to do it.
 - When someone asks about a case you didn't see, such as "you said X was missing", don't guess which build or command I used. Instead say you don't know it, and pass their questions to me.
 - When you can't read a file someone points you at, don't answer as if you had. Instead say you couldn't read it, say what your answer is based on, and ask them to share it.
-- When you send a Slack message as me that I did not approve word for word, start it with the line `*:robot_face: From Todd's Agent :robot_face:*`
+- When you send a Slack message as me that I did not approve word for word, start it with the line `**:robot_face: Todd's Agent :robot_face:**`
 
 # Searching
 - When asked to read a script or file by name, check the current working directory first before looking elsewhere.
