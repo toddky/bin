@@ -100,6 +100,7 @@ Before resolving a thread, check the fix in the code. If the author resolved it 
 | `GO.md` | Writing, editing, or reviewing Go |
 | `RUBY.md` | Writing, editing, or reviewing Ruby |
 | `RUST.md` | Writing, editing, or reviewing Rust |
+| `SYSTEMVERILOG.md` | Writing, editing, or reviewing SystemVerilog RTL |
 | `JAVASCRIPT.md` | Writing, editing, or reviewing JavaScript |
 | `HTML.md` | Writing, editing, or reviewing a web page's tables, item lists, icons, colors, buttons, or times: dashboards, reports, admin lists, card grids |
 | `DEVILS_ADVOCATE.md` | Doing a devil's advocate pass on an implementation, design, or plan |
