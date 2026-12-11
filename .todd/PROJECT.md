@@ -49,11 +49,11 @@ need a library to read them.
 ## Contract First
 
 Write the doc before the code. `API.md` opens with a summary table of every endpoint, then one
-section per group with the request and response shapes. Each program builds against the doc, not
+section per group with the request and response formats. Each program builds against the doc, not
 against another program's code, so two programs can be built at the same time.
 
 When building against the contract shows it is wrong, change the doc first and tell the people
-who build against it. A shape that changes silently breaks the programs that read it.
+who build against it. A format that changes silently breaks the programs that read it.
 
 ## Tests From The Contract
 

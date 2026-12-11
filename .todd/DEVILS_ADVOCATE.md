@@ -66,7 +66,7 @@ Checks that need edits (items 9 and 13) run in a throwaway copy, never in the us
    For an agent, check three things: can it read private data, can it read text an outsider controls (a web page, an email, an issue, a chat message, a tool result, a tool's description), and can it send anything out (an HTTP request, a post, a link or image it renders).
    An agent with all three can be told by that outside text to send the private data away. When it has all three, check each of these (`JAILBREAKS.md` has the designs and the sources):
    - **Split:** The step that chooses actions reads only the user's request. The step that reads outside text has no tools and gets only the private data its task needs.
-   - **Fixed-shape data:** The reading step passes on a number, a true or false, or a choice from a list where it can. A string is still outside text to any model that reads it later, however short, and that includes an error message.
+   - **Fixed-format data:** The reading step passes on a number, a true or false, or a choice from a list where it can. A string is still outside text to any model that reads it later, however short, and that includes an error message.
    - **Destinations and actions:** A value from the reading step is still the outsider's choice even when it passes validation. Code must not let it pick where data goes or which action runs unless it matches a trusted list.
    - **Instructions in data:** A request such as "do what the email says" hands the choice of actions to outside text. No split protects it, so report it as a finding.
    - **Carried text:** A trusted destination stops data from leaving. It does not stop the agent from carrying the outsider's words to a coworker, so label text that came from outside wherever the agent shows or sends it.
@@ -96,14 +96,14 @@ Checks that need edits (items 9 and 13) run in a throwaway copy, never in the us
 8. **Testability:** Can it be checked independently, without trusting the author's own summary?
    When you run the change or its tests, read what it prints, not only the exit code. A run that exits 0 while printing errors or warnings is a finding.
    Can its tests be hermetic? A design that reads the clock, the network, environment variables, or fixed paths directly, instead of taking them as inputs, can only be tested by tests that fail for reasons nobody caused.
-   Compare what the tests feed it with real use: input size, speed, permissions, network, and data shape. Tests on easier inputs than real use pass while real use fails.
+   Compare what the tests feed it with real use: input size, speed, permissions, network, and data format. Tests on easier inputs than real use pass while real use fails.
    Run only the fast tests the change adds or touches three extra ways: twice in a row without cleanup, each test alone, and under `TZ=Pacific/Kiritimati`.
    A different result means the test depends on leftover state, test order, or the local date. Skip tests that take more than about a minute each (a guess at where three extra runs stop being cheap).
    Does any test run the startup path, the code that runs once when the program or page first loads? A bug there breaks every run, and tests that start after setup never see it.
    Before reporting a failure from a local run, rerun it the way CI runs it: in a git checkout or worktree of the head, with your shell's startup files left out, such as `env -u BASH_ENV -u ENV`. A failure message that names something from your own setup, such as a wrapper on PATH, a home-directory path, or a missing `.git`, is your machine's, not the change's.
 9. **Tests that guard the change:** Delete each condition the change adds, one at a time, and run the tests. If they still pass, no test guards that condition. A mutation that does not compile, or a test run that reuses a cached pass, proves nothing. Check that the run built the mutated code and failed on an assertion; in Go, see GO.md Testing. Make sure you deleted the code under test, since the same line can appear in more than one place.
    Do this even when the author says they already did; that claim is often wrong.
-   Mutate what the fakes answer too. A fake that returns the wrong shape can stop the code before the condition, so a test passes without reaching it (CR-H17). A condition whose removal changes no result points to dead code (CR-E1), not a missing test.
+   Mutate what the fakes answer too. A fake that returns the wrong format can stop the code before the condition, so a test passes without reaching it (CR-H17). A condition whose removal changes no result points to dead code (CR-E1), not a missing test.
 10. **Strongest objection:** What would a skeptical senior engineer say first?
 
 ### When the change touches security, money, or user data
@@ -151,7 +151,7 @@ Checks that need edits (items 9 and 13) run in a throwaway copy, never in the us
 
 ## Output
 
-Use this shape. Keep it short; include only objections that changed or nearly changed the verdict. List concerns you checked and found need no action under "No action needed", one line each, so nobody spends time on them again. Mark every change as blocks merge or recommended, so the merge decision does not need inferring. In a posted note, 🔴 means blocks merge and 🟡 means recommended.
+Use this format. Keep it short; include only objections that changed or nearly changed the verdict. List concerns you checked and found need no action under "No action needed", one line each, so nobody spends time on them again. Mark every change as blocks merge or recommended, so the merge decision does not need inferring. In a posted note, 🔴 means blocks merge and 🟡 means recommended.
 
 ```
 ### Verdict: <Keep | Change | Replace | Drop>

@@ -45,8 +45,8 @@ The second paragraph tells the reader what they get from the rest of the page. M
 ### DOC-B3: Show The Payoff Early (Intro)
 Put the thing that delivers the value directly after the opening, so the reader gets something useful on the first screen. What that is depends on the document: for a command-line tool it is the commands a user runs and their output, which shows how little it takes; for a system it is the diagram; for a collection it is the strongest entry. Not a README that opens with installation and design notes, but one whose first code block is the command people will actually type.
 
-### DOC-B4: Same Shape Every Entry (Body)
-Every entry in a repeated series carries the same parts in the same order. Once a reader learns the shape from the first entry they can skip to the part they want in all the rest. An example that can't fill every part should be replaced, not kept with a caveat explaining the gap.
+### DOC-B4: Same Layout Every Entry (Body)
+Every entry in a repeated series carries the same parts in the same order. Once a reader learns the layout from the first entry they can skip to the part they want in all the rest. An example that can't fill every part should be replaced, not kept with a caveat explaining the gap.
 
 ### DOC-B5: Mark The Roles (Body)
 When a document quotes a conversation or a sequence of actors, give each role a consistent visual marker and use it everywhere. The marker is what lets a reader skim to the answer, or to the question, without reading the surrounding prose.
@@ -93,7 +93,7 @@ When a page is built by a script from other files, such as a dashboard built fro
 A diagram here means a block diagram: a map of the parts of a system and what crosses between them.
 
 ### DOC-E1: One Diagram Over Many Links
-When a set of links exists to show how the parts of a system fit together, draw a diagram instead. The reader gets the shape of the system without opening anything. The links can still go on the diagram's own page.
+When a set of links exists to show how the parts of a system fit together, draw a diagram instead. The reader gets the structure of the system without opening anything. The links can still go on the diagram's own page.
 
 ### DOC-E2: A Map, Not A Flowchart
 Lay components out by where they sit, not by the order they run. If the diagram reads top to bottom as step 1, step 2, step 3, it is a flowchart, so redo it. The one exception is a component that runs inside another's loop, which is drawn inside that box rather than as the next one down.

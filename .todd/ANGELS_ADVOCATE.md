@@ -140,7 +140,7 @@ A hook is a guard when any check in it locks tests, scans for secrets, or protec
 
 ## Output
 
-Use this shape. Keep it short; list only pushes that survived step 8. List ideas you checked and dropped under "Not worth pushing", one line each, so nobody spends time on them again.
+Use this format. Keep it short; list only pushes that survived step 8. List ideas you checked and dropped under "Not worth pushing", one line each, so nobody spends time on them again.
 Fill in "Gates exceeded in the experiment" when an experiment ran over a gate on purpose, in the work under review or in this pass. Work that only misses the goal's target goes on the "Now" line.
 
 ```

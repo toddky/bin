@@ -62,7 +62,7 @@ Sections run in this order:
 13. Sources
 
 ### REQ-B1: Lead With The Table
-The at-a-glance table is the payoff (DOC-B3). A reviewer sees the size and shape of the spec before reading any statement, and can jump to the area they own.
+The at-a-glance table is the payoff (DOC-B3). A reviewer sees the size and layout of the spec before reading any statement, and can jump to the area they own.
 
 ### REQ-B2: Legend Near The Top
 Define every ID prefix in one table near the top. The usual set: `G` goal, `F` fact, `R-AREA-n` requirement group, `R-AREA-nx` statement, `N` not supported, `A` assumption, `D` decision, `Q` question, and `K` knowledge gap. A reader who meets "K-17" with no legend has to search for it.
@@ -118,8 +118,8 @@ State what the system must do, not how to build it. Write a how only when it is 
 
 ## REQ-D: Groups, IDs, And Priorities
 
-### REQ-D1: Group Shape
-Put related statements under one group, in this shape every time (DOC-B4):
+### REQ-D1: Group Layout
+Put related statements under one group, in this layout every time (DOC-B4):
 
 ```markdown
 **R-QUEUE-2: Job retry (P0).** *Why:* a failed job that is never retried blocks the jobs queued behind it. *Source:* F-4, F-7.

@@ -9,7 +9,7 @@ Rules are grouped by letter:
 | SEC-A | Who the caller is and what they may do |
 | SEC-B | Checks at a shared boundary |
 
-Each rule has the same shape as the rules in CODE_REVIEW.md. The first sentence says exactly what counts as a violation. The second says when the rule is followed, including when the code has nothing the rule applies to. Then comes why, and the Bad and Good examples. The examples are Python 3.9 or newer, and each pair was run to show what the rule claims.
+Each rule has the same structure as the rules in CODE_REVIEW.md. The first sentence says exactly what counts as a violation. The second says when the rule is followed, including when the code has nothing the rule applies to. Then comes why, and the Bad and Good examples. The examples are Python 3.9 or newer, and each pair was run to show what the rule claims.
 
 ## SEC-A: Who the caller is and what they may do
 

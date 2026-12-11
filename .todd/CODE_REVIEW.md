@@ -240,7 +240,7 @@ Good:
 Run `sync-reports` from a terminal. It detaches after starting, so output goes to `~/.cache/sync-reports/sync.log`.
 ```
 
-### CR-A15: Document Shape
+### CR-A15: Document Structure
 A violation is a README or doc whose opening line does not say what kind of thing it describes, a section that relies on something explained later, or a heading in place of the usual word readers scan for. The rule is followed when the first line names the kind of thing, each section builds on the ones before it, and headings use the plain words like *Usage*, *Installation*, and *Configuration*. Why: readers decide from the first line whether a page is relevant, and then jump to the heading they expected.
 
 Bad:
@@ -1168,8 +1168,8 @@ scripts/build_site.sh
 git add site/index.html
 ```
 
-### CR-E18: A Fix Covers Every Place With The Same Shape
-A violation is a fix applied at one call site, writer, or layer while other code with the same shape is left as it was. The rule is followed when the change lists every caller, writer, and reader of that shape and says whether the fix covers each. Why: the bug report names one path, so the same bug survives on the others.
+### CR-E18: A Fix Covers Every Place With The Same Pattern
+A violation is a fix applied at one call site, writer, or layer while other code with the same pattern is left as it was. The rule is followed when the change lists every caller, writer, and reader of that pattern and says whether the fix covers each. Why: the bug report names one path, so the same bug survives on the others.
 
 Bad:
 The limit guards the save, but the rewrite builds the same one-batch write and still overflows:
@@ -2275,7 +2275,7 @@ tests/test_report.py
 ```
 
 ### CR-H17: Negative Tests Show They Ran
-A violation is a test that checks something did not happen, such as no email sent or no warning shown, without first checking that the code reached the point where it would have happened. The rule is followed when the test asserts a sign that the path ran, such as a call the fake recorded, before it asserts the absence. Why: a fake that answers in the wrong shape, or a slow setup, stops the code early, and the test passes without testing anything.
+A violation is a test that checks something did not happen, such as no email sent or no warning shown, without first checking that the code reached the point where it would have happened. The rule is followed when the test asserts a sign that the path ran, such as a call the fake recorded, before it asserts the absence. Why: a fake that answers in the wrong format, or a slow setup, stops the code early, and the test passes without testing anything.
 
 Bad:
 The fake returns `{}` where the code expects a list, so the code stops before the branch the test means to cover, and the test passes anyway:

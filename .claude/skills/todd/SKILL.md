@@ -22,7 +22,7 @@ When asked to propose changes to these rules, the `.todd` files, or this skill:
 
 1. Before giving a rule an id, check the target file and every open `PROPOSAL-*.md` for ids already taken, and use the next free one.
 2. Write the proposal to a new file, `~/bin/.todd/PROPOSAL-YYYY-MM-DD-<topic>.md`, where `<topic>` is a short kebab-case name for where the findings came from, such as `PROPOSAL-2026-12-09-agent-hooks-review-loop.md`. Pick a name no existing `PROPOSAL-*.md` uses, and never add to or overwrite another proposal file. Don't edit the rules themselves.
-3. Use this shape: a title that says where the findings came from; a table of what was seen and how often; paste-ready text under one heading per target file and section; then the findings the current rules already cover.
+3. Use this format: a title that says where the findings came from; a table of what was seen and how often; paste-ready text under one heading per target file and section; then the findings the current rules already cover.
 4. State each rule in one or two plain sentences. If those sentences don't make sense to someone who never saw the session, it shouldn't be a rule.
 5. Leave out a lesson that is common sense, or that fits only one job. Put a one-job lesson in that job's skill.
 6. Sort each lesson by where it belongs: an existing rule file, an existing skill, or neither. For a lesson with no home, say whether a new rule file or a new skill is needed, and why. "No new skill needed" is a valid answer; write it down too.
@@ -61,12 +61,12 @@ Run steps 1 to 5 back to back, pausing only for a decision only the user can mak
 
 ## Posting a review on an MR or PR
 
-When asked to post the review, the two passes go up in different shapes.
+When asked to post the review, the two passes go up in different formats.
 
 Code review: one line comment per finding, anchored on the line that has to change.
 Never post code review findings as one summary note. A finding with no line in the diff, such as a missing test file, goes on the nearest changed line it concerns.
 
-Devil's advocate: one note, shaped like this.
+Devil's advocate: one note, formatted like this.
 
 ```
 ## 😈 Devil's Advocate 😈

@@ -24,7 +24,7 @@ Style rules for all Ruby code.
   tmux("send-keys -t #{pane} #{message}")
   ```
 
-- Generic command wrappers return the raw `Open3.capture3` triple untouched. You never know how a downstream caller will use it, so don't pre-digest stdout/stderr/status into a narrower shape:
+- Generic command wrappers return the raw `Open3.capture3` triple untouched. You never know how a downstream caller will use it, so don't pre-digest stdout/stderr/status into a narrower form:
 
   ```ruby
   def git(repo_dir, arguments)
