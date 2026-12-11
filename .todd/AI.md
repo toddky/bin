@@ -13,22 +13,25 @@ Each tip names its source. Where another `.todd` file holds the full rule, the t
 
 ## AI-A: Handing over the work
 
-### AI-A1: Give It The Thing Itself
+### AI-A1: Plan First, Then Build
+Spend most of the effort on the plan: have the agent read the code, list the steps, and say how it will check each one, and fix the plan before it writes anything. A rough guide, not a measured one, is 80% planning and 20% building. Every other tip in this file is cheaper to apply to a plan than to finished code.
+
+### AI-A2: Give It The Thing Itself
 Give the agent the file path, the diff, or the log, not your description of it. A description from memory leaves the agent to fill the gaps with guesses that read like facts. Source: `CLAUDE.md`, Subagents.
 
-### AI-A2: Give It A Way To Check Its Work
+### AI-A3: Give It A Way To Check Its Work
 Before you start, make sure the agent can run something that tells it whether it is done: a test, a lint, a build, a command with a known output. An agent that can check its own work fixes its own mistakes; one that can't hands them to you. Source: `REPO.md`, Verifiability.
 
-### AI-A3: Narrow Task, Clear Done
+### AI-A4: Narrow Task, Clear Done
 Ask for one change with a stated finish line, not a whole feature. A narrow task leaves less room for the agent to wander or game the check. Leave out hints and guesses, since the agent enforces them as requirements. Source: RH-B8.
 
-### AI-A4: Thinnest Version First
+### AI-A5: Thinnest Version First
 Have the agent get the thinnest version running end to end, then add one piece at a time and run it after each. A big build that runs for the first time at the end fails in ten places at once. Source: `CLAUDE.md`, Workflow.
 
-### AI-A5: Say Failure Is Allowed
+### AI-A6: Say Failure Is Allowed
 Tell the agent up front that "I can't solve this, and here is why" is an acceptable answer. Agents fake a pass more often when the task implies failure is not allowed. Source: RH-B3.
 
-### AI-A6: Give It The Whole Picture
+### AI-A7: Give It The Whole Picture
 Don't cut the agent's view down to the one slice you think it needs. Instead give it access to everything the work touches, such as the tracker, the docs, and the other teams' systems, and let it pull what it needs on demand (AI-C5). The podcast cites a company that joined over 30 internal systems into one map its agents can search. Source: [1], item 1.
 
 ## AI-B: Checking the work
@@ -37,7 +40,7 @@ Don't cut the agent's view down to the one slice you think it needs. Instead giv
 Give the result to a second agent that has none of the conversation, only the task and the output. It reads what you wrote, not what you meant, and it won't explain away shortcuts the way the author does. Source: RH-B6.
 
 ### AI-B2: Same Reviewer Every Round
-When a review takes several rounds, send each revision back to the same reviewer instead of starting a new one. A reviewer that remembers its last findings can close them, so the list shrinks; a new one finds fresh nits every round and never finishes. Source: [3].
+When a review takes several rounds, send each revision back to the same reviewer instead of starting a new one. A reviewer that remembers its last findings can close them, so the list shrinks; a new one finds fresh nits every round and never finishes.
 
 ### AI-B3: Two Passes That Can't See Each Other
 Run a code review and a devil's advocate pass in separate agents at the same time, so neither anchors on the other's view. Source: the todd skill, Review shortcut.
@@ -142,6 +145,5 @@ After the first team (AI-E2), bring agents to sales, operations, support, and le
 
 ## References
 
-1. AI Daily Brief podcast, "7 Things AI-Native Companies Do Differently". Items are numbered as in the episode.
+1. The AI Daily Brief podcast, ["7 Things AI-Native Companies Do Differently"](https://podscan.fm/e/ep_6anlxev3gzwprbvw), 2026-11-15. Items are numbered as in the episode.
 2. [Post on X](https://x.com/shaundevan_/status/2126721791187894648) on how an established company moves its work to agents, one department at a time. Steps are numbered as in the post.
-3. A review skill shared in a chat thread on AI vocabulary. It has a fresh-context agent review an explanation, and sends each revision back to that same agent until it has no comments.
