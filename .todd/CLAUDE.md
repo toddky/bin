@@ -12,17 +12,18 @@
 - Date format is always YYYY-MM-DD.
 - Report disk sizes in GB or TB, never GiB (`du --si`, `df -H`).
 - When building, outlining, or reviewing a presentation or slide deck, read and follow `~/bin/.todd/PRESENTATION.md`.
-- Avoid using these words and all their inflected forms (plurals, tenses, etc.)
-  - Disruptive
-  - Emit
-  - Folded
-  - Innovative
-  - Leverage
-  - Pinned
-  - Production-ready
-  - Re-anchored
-  - Synergy
-  - Telemetry
+- Avoid using these words and all their inflected forms (plurals, tenses, etc.). Use a listed replacement, or a plainer word that fits the sentence.
+  - Disruptive       -> breaking (for changes), major, new
+  - Emit             -> produce
+  - Folded           -> merged, combined
+  - Innovative       -> new
+  - Leverage         -> use
+  - Pinned           -> fixed
+  - Production-ready -> tested
+  - Re-anchored      -> moved
+  - Shape            -> format, layout, structure
+  - Synergy          -> benefit
+  - Telemetry        -> metrics
 
 # Workflow
 - Check for existing implementations first.
