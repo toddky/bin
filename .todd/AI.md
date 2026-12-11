@@ -34,6 +34,9 @@ Tell the agent up front that "I can't solve this, and here is why" is an accepta
 ### AI-A7: Give It The Whole Picture
 Don't cut the agent's view down to the one slice you think it needs. Instead give it access to everything the work touches, such as the tracker, the docs, and the other teams' systems, and let it pull what it needs on demand (AI-C5). The podcast cites a company that joined over 30 internal systems into one map its agents can search. Source: [1], item 1.
 
+### AI-A8: Say Why And What Not To Touch
+Tell the agent why the change is wanted and what it must not do, such as files to leave alone, commands not to run, or behavior to keep. With the why, the agent can make the small calls you didn't foresee; with the limits, it won't solve the task by breaking something else.
+
 ## AI-B: Checking the work
 
 ### AI-B1: Review With No Context
