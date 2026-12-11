@@ -1,0 +1,440 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Theme customizer example</title>
+<!--
+  A sample page with a theme customizer. The page reads every look decision from the --theme-* tokens in :root.
+  The customizer (the .tc-* styles, the gear, the panel and the script at the end) is the part to copy.
+  Open with ?tweaks to start with the panel open, ?look=Daylight to start on a preset,
+  or a link from the panel's "Link to this look" button.
+-->
+<style>
+    :root {
+        --theme-page: #15171a; --theme-bg: #1b1e22; --theme-surface: #22262b; --theme-panel: #2a2e34; --theme-line: #353a42;
+        --theme-text: #e6e8eb; --theme-dim: #9aa1ab; --theme-faint: #6b727d;
+        --theme-accent: #5fb3f3; --theme-accent2: #a783f8; --theme-good: #7bc96f; --theme-warn: #f2b84b; --theme-bad: #e5534b;
+        --theme-font: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        --theme-head-font: var(--theme-font);
+        --theme-size: 14px; --theme-weight: 600; --theme-radius: 10px; --theme-pill: 999px; --theme-density: 1;
+        --theme-gap: 14px; --theme-cols: 3; --theme-border: 1px; --theme-shadow: 0.4; --theme-width: 960px;
+        color-scheme: dark;
+    }
+    body { margin: 0; background: var(--theme-page); color: var(--theme-text); font-family: var(--theme-font); font-size: var(--theme-size); line-height: 1.5; }
+    header { padding: calc(14px * var(--theme-density)) 24px; background: var(--theme-bg); border-bottom: var(--theme-border) solid var(--theme-line);
+        font: var(--theme-weight) 1.15em/1.3 var(--theme-head-font); }
+    main { max-width: var(--theme-width); margin: 24px auto; padding: 0 24px; }
+    h1, h2 { font-family: var(--theme-head-font); font-weight: var(--theme-weight); }
+    h2 { color: var(--theme-accent2); font-size: 1.1em; }
+    .cards { display: grid; grid-template-columns: repeat(var(--theme-cols), 1fr); gap: var(--theme-gap); }
+    .card { background: var(--theme-surface); border: var(--theme-border) solid var(--theme-line); border-radius: var(--theme-radius);
+        padding: calc(14px * var(--theme-density)); box-shadow: 0 10px 30px rgba(0, 0, 0, calc(var(--theme-shadow) * 0.6)); }
+    .card b { display: block; font-size: 1.7em; color: var(--theme-accent); font-weight: var(--theme-weight); }
+    .good { color: var(--theme-good); }
+    .bad { color: var(--theme-bad); }
+    .chip { padding: 1px 9px; border-radius: var(--theme-pill); font-size: 0.85em;
+        background: color-mix(in srgb, var(--theme-accent) 16%, var(--theme-bg)); color: var(--theme-accent); }
+    table { width: 100%; margin-top: 20px; border-collapse: collapse; }
+    td, th { padding: calc(8px * var(--theme-density)); border-bottom: var(--theme-border) solid var(--theme-line); text-align: left; }
+    th { color: var(--theme-dim); font-size: 0.85em; text-transform: uppercase; letter-spacing: 0.5px; }
+    button.action { background: var(--theme-accent); color: var(--theme-bg); border: 0; border-radius: calc(var(--theme-radius) * 0.6);
+        padding: calc(6px * var(--theme-density)) 12px; font: inherit; }
+</style>
+<style>
+    /* The customizer keeps its own fixed colors, so it stays readable whatever look the page has. */
+    .tc-gear { position: fixed; right: 18px; bottom: 18px; z-index: 1001; width: 46px; height: 46px; display: grid; place-items: center;
+        border-radius: 50%; border: 1px solid rgba(255, 255, 255, 0.18); background: rgba(40, 44, 52, 0.55); color: #e6e8eb; cursor: pointer;
+        opacity: 0; backdrop-filter: blur(6px); transition: opacity 0.25s, background 0.2s, transform 0.3s; }
+    .tc-gear svg { width: 22px; height: 22px; }
+    .tc-gear.near { opacity: 0.45; }
+    .tc-gear:hover { opacity: 0.8; }
+    .tc-gear.open { opacity: 1; background: #2b6b80; border-color: #66c6e3; transform: rotate(60deg); }
+    .tc-gear:focus-visible { opacity: 1; outline: 2px solid #66c6e3; }
+    .tc-panel { position: fixed; right: 18px; bottom: 76px; z-index: 1000; width: 340px; max-height: calc(100vh - 100px);
+        display: flex; flex-direction: column; background: rgba(24, 26, 31, 0.97); color: #e6e8eb; border: 1px solid #3a3f49;
+        border-radius: 14px; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6); font: 13px/1.4 -apple-system, "Segoe UI", Roboto, sans-serif;
+        transform-origin: bottom right; transition: opacity 0.18s, transform 0.18s; }
+    .tc-panel[hidden] { display: flex; opacity: 0; transform: scale(0.92) translateY(8px); pointer-events: none; }
+    .tc-head { display: flex; align-items: center; gap: 8px; padding: 12px 14px; border-bottom: 1px solid #3a3f49; }
+    .tc-head b { font-size: 14px; flex: 1; }
+    .tc-body { overflow-y: auto; padding: 6px 14px 14px; }
+    .tc-section { margin-top: 12px; }
+    .tc-section > span { display: block; font-size: 10px; letter-spacing: 0.7px; text-transform: uppercase; color: #9aa1ab; margin-bottom: 6px; }
+    .tc-presets { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+    .tc-preset { display: grid; gap: 4px; padding: 6px 4px; border: 1px solid #3a3f49; border-radius: 8px; background: #1f2228; color: #cfd3d8;
+        font-size: 10.5px; cursor: pointer; text-align: center; }
+    .tc-preset:hover { border-color: #66c6e3; }
+    .tc-swatch { display: flex; height: 14px; border-radius: 4px; overflow: hidden; }
+    .tc-swatch i { flex: 1; }
+    .tc-row { display: grid; grid-template-columns: 92px 1fr 44px; align-items: center; gap: 8px; margin: 5px 0; }
+    .tc-row output { color: #9aa1ab; font: 11px ui-monospace, monospace; text-align: right; }
+    .tc-row input[type=range] { width: 100%; accent-color: #66c6e3; }
+    .tc-row select { grid-column: 2 / 4; background: #1f2228; color: #e6e8eb; border: 1px solid #3a3f49; border-radius: 6px; padding: 4px; font: inherit; }
+    .tc-colors { display: grid; grid-template-columns: repeat(2, 1fr); gap: 4px 12px; }
+    .tc-color { display: flex; align-items: center; gap: 8px; color: #cfd3d8; }
+    .tc-color input { width: 26px; height: 22px; padding: 0; border: 1px solid #3a3f49; border-radius: 5px; background: none; cursor: pointer; }
+    .tc-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 10px 14px; border-top: 1px solid #3a3f49; }
+    .tc-button { padding: 6px 8px; border: 1px solid #3a3f49; border-radius: 8px; background: #1f2228; color: #e6e8eb; font: inherit; cursor: pointer; }
+    .tc-button:hover { border-color: #66c6e3; }
+    .tc-close { width: 28px; padding: 4px; }
+    .tc-note { color: #9aa1ab; font-size: 11px; min-height: 14px; padding: 0 14px 10px; }
+</style>
+</head>
+<body>
+<header>Build status</header>
+<main>
+    <h2>Today</h2>
+    <div class="cards">
+        <div class="card"><b>42</b>builds</div>
+        <div class="card"><b class="good">39</b>passed</div>
+        <div class="card"><b class="bad">3</b>failed</div>
+    </div>
+    <table>
+        <tr><th>Build</th><th>Branch</th><th>Result</th><th></th></tr>
+        <tr><td>#1042</td><td><span class="chip">main</span></td><td class="good">passed</td><td><button class="action" type="button">Rerun</button></td></tr>
+        <tr><td>#1041</td><td><span class="chip">feature/login</span></td><td class="bad">failed</td><td><button class="action" type="button">Rerun</button></td></tr>
+    </table>
+</main>
+
+<button type="button" class="tc-gear" id="tc-gear" aria-label="Theme customizer" aria-expanded="false" aria-controls="tc-panel" title="Theme customizer">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>
+</button>
+<div class="tc-panel" id="tc-panel" role="dialog" aria-label="Theme customizer" hidden>
+    <div class="tc-head"><b>Theme customizer</b><button type="button" class="tc-button tc-close" id="tc-close" aria-label="Close">✕</button></div>
+    <div class="tc-body">
+        <div class="tc-section"><span>Presets</span><div class="tc-presets" id="tc-presets"></div></div>
+        <div class="tc-section"><span>Type</span>
+            <div class="tc-row"><label for="tc-font">Body font</label><select id="tc-font" data-token="--theme-font"></select></div>
+            <div class="tc-row"><label for="tc-head-font">Heading font</label><select id="tc-head-font" data-token="--theme-head-font"></select></div>
+            <div class="tc-row"><label for="tc-size">Text size</label><input type="range" id="tc-size" data-token="--theme-size" data-unit="px" min="10" max="20" step="0.5"><output></output></div>
+            <div class="tc-row"><label for="tc-weight">Bold weight</label><input type="range" id="tc-weight" data-token="--theme-weight" min="400" max="900" step="100"><output></output></div>
+        </div>
+        <div class="tc-section"><span>Shape and space</span>
+            <div class="tc-row"><label for="tc-radius">Corners</label><input type="range" id="tc-radius" data-token="--theme-radius" data-unit="px" min="0" max="28" step="1"><output></output></div>
+            <div class="tc-row"><label for="tc-pill">Pill shapes</label><select id="tc-pill" data-token="--theme-pill"><option value="999px">Round</option><option value="var(--theme-radius)">Same as corners</option><option value="0px">Square</option></select></div>
+            <div class="tc-row"><label for="tc-density">Density</label><input type="range" id="tc-density" data-token="--theme-density" min="0.6" max="1.6" step="0.05"><output></output></div>
+            <div class="tc-row"><label for="tc-gap">Gap</label><input type="range" id="tc-gap" data-token="--theme-gap" data-unit="px" min="2" max="32" step="1"><output></output></div>
+            <div class="tc-row"><label for="tc-cols">Columns</label><input type="range" id="tc-cols" data-token="--theme-cols" min="1" max="5" step="1"><output></output></div>
+            <div class="tc-row"><label for="tc-border">Borders</label><input type="range" id="tc-border" data-token="--theme-border" data-unit="px" min="0" max="3" step="0.5"><output></output></div>
+            <div class="tc-row"><label for="tc-shadow">Shadow</label><input type="range" id="tc-shadow" data-token="--theme-shadow" min="0" max="1" step="0.05"><output></output></div>
+            <div class="tc-row"><label for="tc-width">Page width</label><input type="range" id="tc-width" data-token="--theme-width" data-unit="px" min="640" max="1600" step="20"><output></output></div>
+        </div>
+        <div class="tc-section"><span>Colors</span><div class="tc-colors" id="tc-colors"></div></div>
+    </div>
+    <div class="tc-actions">
+        <button type="button" class="tc-button" id="tc-random" title="Random colors, fonts and shapes">🎲 Surprise me</button>
+        <button type="button" class="tc-button" id="tc-link" title="Put this look in the address bar and copy the link">🔗 Link to this look</button>
+        <button type="button" class="tc-button" id="tc-copy" title="Copy the current look as CSS variables">Copy CSS</button>
+        <button type="button" class="tc-button" id="tc-reset">Reset</button>
+    </div>
+    <div class="tc-note" id="tc-note" role="status"></div>
+</div>
+
+<script>
+(() => {
+    const STORAGE_KEY = "theme-customizer:" + location.pathname;
+    // How close to the corner the pointer must come before the gear fades in (about two thumb widths).
+    const NEAR_CORNER_PIXELS = 140;
+
+    const fonts = {
+        "Book": '"Iowan Old Style", "Book Antiqua", Palatino, Georgia, serif',
+        "Condensed": '"Arial Narrow", "Roboto Condensed", sans-serif',
+        "Geometric": 'Futura, "Century Gothic", "Avenir Next", Avenir, sans-serif',
+        "Handwritten": '"Comic Sans MS", "Chalkboard SE", "Comic Neue", cursive',
+        "Helvetica": '"Helvetica Neue", Helvetica, Arial, sans-serif',
+        "Humanist": '"Gill Sans", "Gill Sans MT", Calibri, "Trebuchet MS", sans-serif',
+        "Mono": 'ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace',
+        "Rounded": 'ui-rounded, "SF Pro Rounded", "Nunito", system-ui, sans-serif',
+        "Serif": 'Georgia, "Iowan Old Style", "Palatino Linotype", Palatino, serif',
+        "Slab": 'Rockwell, "Roboto Slab", "Courier New", serif',
+        "System": '-apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif',
+    };
+    const colorTokens = [
+        ["--theme-page", "Page"], ["--theme-bg", "Background"], ["--theme-surface", "Surface"], ["--theme-panel", "Panel"],
+        ["--theme-line", "Lines"], ["--theme-text", "Text"], ["--theme-dim", "Dim text"], ["--theme-faint", "Faint text"],
+        ["--theme-accent", "Accent"], ["--theme-accent2", "Second accent"], ["--theme-good", "Good"], ["--theme-warn", "Warning"],
+        ["--theme-bad", "Bad"],
+    ];
+    const shape = {
+        "--theme-font": fonts.System, "--theme-head-font": fonts.System, "--theme-size": "14px", "--theme-weight": "600",
+        "--theme-radius": "10px", "--theme-pill": "999px", "--theme-density": "1", "--theme-gap": "14px", "--theme-cols": "3",
+        "--theme-border": "1px", "--theme-shadow": "0.4", "--theme-width": "960px",
+    };
+    const presets = {
+        "Default": { "--theme-page": "#15171a", "--theme-bg": "#1b1e22", "--theme-surface": "#22262b", "--theme-panel": "#2a2e34", "--theme-line": "#353a42", "--theme-text": "#e6e8eb", "--theme-dim": "#9aa1ab", "--theme-faint": "#6b727d", "--theme-accent": "#5fb3f3", "--theme-accent2": "#a783f8", "--theme-good": "#7bc96f", "--theme-warn": "#f2b84b", "--theme-bad": "#e5534b" },
+        "Daylight": { "--theme-page": "#eef0f3", "--theme-bg": "#ffffff", "--theme-surface": "#f6f7f9", "--theme-panel": "#eceff3", "--theme-line": "#d9dde3", "--theme-text": "#1d2228", "--theme-dim": "#5b6470", "--theme-faint": "#8b939e", "--theme-accent": "#0b7fab", "--theme-accent2": "#6a4bd8", "--theme-good": "#2f9e44", "--theme-warn": "#c27c0e", "--theme-bad": "#d6336c", "--theme-shadow": "0.15" },
+        "Paper": { "--theme-page": "#efe8da", "--theme-bg": "#fbf7ee", "--theme-surface": "#f4eee1", "--theme-panel": "#ebe3d1", "--theme-line": "#d6cbb3", "--theme-text": "#2c2419", "--theme-dim": "#6e6250", "--theme-faint": "#9c8f78", "--theme-accent": "#a4492b", "--theme-accent2": "#5b4a8b", "--theme-good": "#4f7a2a", "--theme-warn": "#b07a12", "--theme-bad": "#b23a3a", "--theme-font": fonts.Book, "--theme-head-font": fonts.Serif, "--theme-radius": "4px", "--theme-pill": "4px", "--theme-shadow": "0.12" },
+        "Terminal": { "--theme-page": "#050805", "--theme-bg": "#0a0f0a", "--theme-surface": "#0f160f", "--theme-panel": "#121c12", "--theme-line": "#1f3a1f", "--theme-text": "#b8f7b8", "--theme-dim": "#6fbf6f", "--theme-faint": "#3f7a3f", "--theme-accent": "#39ff6a", "--theme-accent2": "#7affd4", "--theme-good": "#39ff6a", "--theme-warn": "#e6ff3a", "--theme-bad": "#ff5f5f", "--theme-font": fonts.Mono, "--theme-head-font": fonts.Mono, "--theme-radius": "0px", "--theme-pill": "0px", "--theme-size": "13px" },
+        "Neon": { "--theme-page": "#0b0716", "--theme-bg": "#120b24", "--theme-surface": "#1a1033", "--theme-panel": "#221544", "--theme-line": "#3b2470", "--theme-text": "#f5ecff", "--theme-dim": "#c0a8e8", "--theme-faint": "#8a70b8", "--theme-accent": "#ff3df2", "--theme-accent2": "#00e5ff", "--theme-good": "#5dff9a", "--theme-warn": "#ffcc00", "--theme-bad": "#ff4d6d", "--theme-radius": "18px", "--theme-shadow": "0.9", "--theme-weight": "800" },
+        "Nord": { "--theme-page": "#242933", "--theme-bg": "#2e3440", "--theme-surface": "#353c4a", "--theme-panel": "#3b4252", "--theme-line": "#4c566a", "--theme-text": "#eceff4", "--theme-dim": "#c4cad6", "--theme-faint": "#8a93a5", "--theme-accent": "#88c0d0", "--theme-accent2": "#b48ead", "--theme-good": "#a3be8c", "--theme-warn": "#ebcb8b", "--theme-bad": "#bf616a", "--theme-font": fonts.Humanist, "--theme-head-font": fonts.Humanist },
+        "Ocean": { "--theme-page": "#0c1b26", "--theme-bg": "#10232f", "--theme-surface": "#152c3a", "--theme-panel": "#1a3446", "--theme-line": "#24465c", "--theme-text": "#e3f1f8", "--theme-dim": "#9dbccb", "--theme-faint": "#6a8a9a", "--theme-accent": "#3ec7c2", "--theme-accent2": "#7fa8ff", "--theme-good": "#5fd39a", "--theme-warn": "#f5c76b", "--theme-bad": "#ff7a7a", "--theme-font": fonts.Rounded, "--theme-head-font": fonts.Rounded, "--theme-radius": "16px" },
+        "Compact": { "--theme-density": "0.7", "--theme-size": "12px", "--theme-gap": "6px", "--theme-cols": "5", "--theme-radius": "6px", "--theme-shadow": "0.2", "--theme-width": "1400px" },
+    };
+    // Presets that change only spacing keep the colors and fonts the user already picked.
+    const layoutOnlyPresets = new Set(["Compact"]);
+    const defaults = { ...shape, ...presets.Default };
+
+    const root = document.documentElement;
+    const gear = document.getElementById("tc-gear");
+    const panel = document.getElementById("tc-panel");
+    const note = document.getElementById("tc-note");
+    let current = { ...defaults };
+
+    function luminance(hexColor) {
+        const value = parseInt(hexColor.slice(1), 16);
+        return (0.299 * (value >> 16 & 255) + 0.587 * (value >> 8 & 255) + 0.114 * (value & 255)) / 255;
+    }
+
+    function syncControls() {
+        for (const control of panel.querySelectorAll("[data-token]")) {
+            const value = current[control.dataset.token];
+            if (control.type === "range") {
+                control.value = parseFloat(value);
+                control.nextElementSibling.textContent = value;
+            } else {
+                control.value = value;
+            }
+        }
+    }
+
+    function apply(values) {
+        current = { ...defaults, ...values };
+        for (const [token, value] of Object.entries(current)) {
+            root.style.setProperty(token, value);
+        }
+        // Native controls and scrollbars follow color-scheme, so a light background gets light ones.
+        root.style.colorScheme = luminance(current["--theme-bg"]) > 0.5 ? "light" : "dark";
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(current));
+        syncControls();
+    }
+
+    function hslToHex(hue, saturation, lightness) {
+        const chroma = (1 - Math.abs(2 * lightness - 1)) * saturation;
+        const second = chroma * (1 - Math.abs((hue / 60) % 2 - 1));
+        const offset = lightness - chroma / 2;
+        const sector = Math.floor(hue / 60) % 6;
+        const channels = [[chroma, second, 0], [second, chroma, 0], [0, chroma, second], [0, second, chroma], [second, 0, chroma], [chroma, 0, second]][sector];
+        return "#" + channels.map((channel) => Math.round((channel + offset) * 255).toString(16).padStart(2, "0")).join("");
+    }
+
+    function randomLook() {
+        const pick = (list) => list[Math.floor(Math.random() * list.length)];
+        const hue = Math.random() * 360;
+        const light = Math.random() < 0.3;
+        // Background steps move away from black (or white) so surfaces stay distinct and text keeps its contrast.
+        const shade = (step) => (light ? 0.97 - step * 0.035 : 0.08 + step * 0.035);
+        const fontNames = Object.keys(fonts);
+        return {
+            "--theme-page": hslToHex(hue, 0.12, light ? 0.9 : 0.06),
+            "--theme-bg": hslToHex(hue, 0.14, shade(0)),
+            "--theme-surface": hslToHex(hue, 0.14, shade(1)),
+            "--theme-panel": hslToHex(hue, 0.15, shade(2)),
+            "--theme-line": hslToHex(hue, 0.14, shade(4.5)),
+            "--theme-text": hslToHex(hue, 0.1, light ? 0.12 : 0.93),
+            "--theme-dim": hslToHex(hue, 0.08, light ? 0.38 : 0.68),
+            "--theme-faint": hslToHex(hue, 0.06, light ? 0.56 : 0.48),
+            "--theme-accent": hslToHex((hue + 180) % 360, 0.75, light ? 0.4 : 0.62),
+            "--theme-accent2": hslToHex((hue + 120) % 360, 0.7, light ? 0.45 : 0.7),
+            "--theme-good": hslToHex(120, 0.55, light ? 0.38 : 0.6),
+            "--theme-warn": hslToHex(40, 0.85, light ? 0.42 : 0.6),
+            "--theme-bad": hslToHex(355, 0.75, light ? 0.48 : 0.64),
+            "--theme-font": fonts[pick(fontNames)],
+            "--theme-head-font": fonts[pick(fontNames)],
+            "--theme-radius": `${pick([0, 4, 8, 12, 16, 22])}px`,
+            "--theme-pill": pick(["999px", "var(--theme-radius)", "0px"]),
+            "--theme-density": String(pick([0.8, 1, 1.15, 1.3])),
+            "--theme-weight": String(pick([500, 600, 700, 800])),
+            "--theme-shadow": String(pick([0.1, 0.4, 0.8])),
+            "--theme-border": `${pick([0, 1, 1, 2])}px`,
+        };
+    }
+
+    // The link holds only what differs from the defaults, with short names a person can edit:
+    // ?accent=ff3df2&font=Mono&radius=0&pill=square
+    const fontTokens = new Set(["--theme-font", "--theme-head-font"]);
+    const pillNames = { "999px": "round", "var(--theme-radius)": "match", "0px": "square" };
+
+    function encodeLook(values) {
+        const params = new URLSearchParams();
+        for (const [token, value] of Object.entries(values)) {
+            if (value === defaults[token]) {
+                continue;
+            }
+            const key = token.replace("--theme-", "");
+            if (fontTokens.has(token)) {
+                params.set(key, Object.keys(fonts).find((name) => fonts[name] === value) || "System");
+            } else if (token === "--theme-pill") {
+                params.set(key, pillNames[value] || value.replace(/px$/, ""));
+            } else {
+                params.set(key, value.replace(/^#/, "").replace(/px$/, ""));
+            }
+        }
+        return params;
+    }
+
+    function decodeLook(params) {
+        const values = {};
+        for (const [key, raw] of params) {
+            const token = `--theme-${key}`;
+            if (!(token in defaults)) {
+                continue;
+            }
+            const pill = Object.keys(pillNames).find((value) => pillNames[value] === raw);
+            if (fontTokens.has(token)) {
+                if (fonts[raw]) {
+                    values[token] = fonts[raw];
+                    continue;
+                }
+            } else if (token === "--theme-pill" && pill) {
+                values[token] = pill;
+                continue;
+            } else if (defaults[token].startsWith("#")) {
+                if (/^[0-9a-f]{6}$/i.test(raw)) {
+                    values[token] = `#${raw.toLowerCase()}`;
+                    continue;
+                }
+            } else if (/^\d+(\.\d+)?$/.test(raw)) {
+                values[token] = /px$/.test(defaults[token]) || token === "--theme-pill" ? `${raw}px` : raw;
+                continue;
+            }
+            console.warn(`theme customizer: ignoring ${key}=${raw} in the link, because it is not a value the panel can set`);
+        }
+        return values;
+    }
+
+    for (const id of ["tc-font", "tc-head-font"]) {
+        const select = document.getElementById(id);
+        for (const [name, stack] of Object.entries(fonts)) {
+            select.add(new Option(name, stack));
+        }
+    }
+
+    const colorBox = document.getElementById("tc-colors");
+    for (const [token, name] of colorTokens) {
+        const label = document.createElement("label");
+        label.className = "tc-color";
+        const input = document.createElement("input");
+        input.type = "color";
+        input.dataset.token = token;
+        label.append(input, name);
+        colorBox.append(label);
+    }
+
+    const presetBox = document.getElementById("tc-presets");
+    for (const [name, values] of Object.entries(presets)) {
+        const look = { ...defaults, ...values };
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "tc-preset";
+        const swatch = document.createElement("span");
+        swatch.className = "tc-swatch";
+        for (const token of ["--theme-bg", "--theme-panel", "--theme-accent", "--theme-accent2", "--theme-good"]) {
+            const stripe = document.createElement("i");
+            stripe.style.background = look[token];
+            swatch.append(stripe);
+        }
+        button.append(swatch, name);
+        button.addEventListener("click", () => {
+            apply(layoutOnlyPresets.has(name) ? { ...current, ...values } : { ...shape, ...values });
+        });
+        presetBox.append(button);
+    }
+
+    panel.addEventListener("input", (event) => {
+        const control = event.target.closest("[data-token]");
+        if (!control) {
+            return;
+        }
+        apply({ ...current, [control.dataset.token]: control.value + (control.dataset.unit || "") });
+    });
+
+    document.getElementById("tc-random").addEventListener("click", () => {
+        apply(randomLook());
+        note.textContent = "Random look. Click again for another.";
+    });
+
+    document.getElementById("tc-reset").addEventListener("click", () => {
+        apply({});
+        note.textContent = "Back to the defaults.";
+    });
+
+    async function copyText(text, doneMessage, blockedMessage) {
+        try {
+            await navigator.clipboard.writeText(text);
+            note.textContent = doneMessage;
+        } catch (error) {
+            console.warn("theme customizer: clipboard write failed", error);
+            note.textContent = blockedMessage;
+        }
+    }
+
+    document.getElementById("tc-copy").addEventListener("click", () => {
+        const css = ":root {\n" + Object.entries(current).map(([token, value]) => `    ${token}: ${value};`).join("\n") + "\n}\n";
+        console.log(css);
+        copyText(css, "Copied this look as CSS variables.", "The browser blocked the clipboard. The CSS is in the console.");
+    });
+
+    document.getElementById("tc-link").addEventListener("click", () => {
+        const params = encodeLook(current);
+        const query = params.toString();
+        const url = location.origin + location.pathname + (query ? `?${query}` : "") + location.hash;
+        history.replaceState(null, "", url);
+        if (!query) {
+            note.textContent = "This is the default look, so the link has no settings.";
+            return;
+        }
+        copyText(url, `Address bar updated and link copied (${[...params.keys()].length} settings).`,
+            "Address bar updated. Copy the link from there.");
+    });
+
+    function setOpen(open) {
+        panel.hidden = !open;
+        gear.classList.toggle("open", open);
+        gear.setAttribute("aria-expanded", String(open));
+        if (!open) {
+            note.textContent = "";
+        }
+    }
+
+    gear.addEventListener("click", () => setOpen(panel.hidden));
+    document.getElementById("tc-close").addEventListener("click", () => setOpen(false));
+    document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape") {
+            setOpen(false);
+        }
+    });
+    document.addEventListener("pointerdown", (event) => {
+        if (!panel.hidden && !panel.contains(event.target) && !gear.contains(event.target)) {
+            setOpen(false);
+        }
+    });
+    document.addEventListener("pointermove", (event) => {
+        const near = window.innerWidth - event.clientX < NEAR_CORNER_PIXELS && window.innerHeight - event.clientY < NEAR_CORNER_PIXELS;
+        gear.classList.toggle("near", near);
+    });
+
+    let saved = {};
+    try {
+        saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+    } catch (error) {
+        console.warn("theme customizer: ignoring a saved look that is not JSON", error);
+    }
+    const params = new URLSearchParams(location.search);
+    const presetName = params.get("look");
+    const linked = decodeLook(params);
+    // A link shows exactly the look it holds, whatever this browser saved last.
+    if (presetName && presets[presetName]) {
+        apply({ ...shape, ...presets[presetName], ...linked });
+    } else if (Object.keys(linked).length) {
+        apply(linked);
+    } else {
+        apply(saved);
+    }
+    if (params.has("tweaks")) {
+        setOpen(true);
+    }
+})();
+</script>
+</body>
+</html>
