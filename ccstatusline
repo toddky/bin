@@ -1,5 +1,6 @@
 #!/bin/bash
-# Claude Code status line with ANSI colors
+# USAGE: ccstatusline < status-line-json
+# DESCRIPTION: Claude Code status line with ANSI colors.
 
 # Color codes
 CYAN='\033[36m'
@@ -23,28 +24,69 @@ current_usage="$(jq -r '.current_usage' <<< "$context_window")"
 MODEL="$(jq -r '.model.display_name // .model.id' <<< "$input")"
 CONTEXT_USED="$(jq -r '.used_percentage // 0' <<< "$context_window")"
 TOKENS_INPUT="$(jq -r '.total_input_tokens // 0' <<< "$context_window")"
-TOKENS_OUTPUT="$(jq -r '.total_output_tokens // 0' <<< "$context_window")"
 TOKENS_CACHED="$(jq -r '.cache_read_input_tokens // 0' <<< "$current_usage")"
 COST="$(jq -r '.cost.total_cost_usd // 0' <<< "$input")"
-API_MS="$(jq -r '.cost.total_api_duration_ms // 0' <<< "$input")"
+TRANSCRIPT_FILE="$(jq -r '.transcript_path // empty' <<< "$input")"
 
 # Shorten large numbers: 1234 -> 1.2k, 2500000 -> 2.5M
-humanize() {
+function humanize() {
     awk -v n="$1" 'BEGIN {
         if (n >= 1000000)  printf "%.1fM", n / 1000000
         else if (n >= 1000) printf "%.1fk", n / 1000
         else printf "%d", n
     }'
 }
-# Tokens/second: output tokens over API time
-if [ "$API_MS" -gt 0 ] 2>/dev/null; then
-    TPS="$(awk -v t="$TOKENS_OUTPUT" -v ms="$API_MS" 'BEGIN { printf "%.1f", t / (ms / 1000) }')"
-else
-    TPS="0.0"
+
+function format_rate() {
+    if [[ "$1" == "-" ]]; then
+        echo "-"
+        return
+    fi
+    printf '%.1f' "$1"
+}
+
+# The status line input has no output totals or per-response durations, so they come from the transcript.
+# Its api-request entries and requestRef links are undocumented and may change in a Claude Code update.
+SESSION_OUTPUT=0
+SESSION_TPS="-"
+LAST_OUTPUT=0
+LAST_TPS="-"
+if [[ -r "$TRANSCRIPT_FILE" ]]; then
+    output_stats="$(grep -F -e '"type":"assistant"' -e '"type":"api-request"' "$TRANSCRIPT_FILE" | jq -rs '
+        def epoch_ms: capture("^(?<whole>[^.Z]+)(\\.(?<frac>[0-9]+))?Z$")
+            | ((.whole + "Z") | fromdateiso8601) * 1000 + (((.frac // "0") + "00")[0:3] | tonumber);
+        def rate($output; $duration_ms): if $duration_ms > 0 then $output / ($duration_ms / 1000) else "-" end;
+        (map(select(.type == "api-request") | {key: .id, value: .timestamp}) | from_entries) as $sent_at
+        | map(select(.type == "assistant" and .isSidechain != true and .requestId != null))
+        | group_by(.requestId)
+        | map(
+            (map(.timestamp) | max) as $finished_at
+            | $sent_at[.[0].requestRef // ""] as $sent
+            | {
+                output: (map(.message.usage.output_tokens // 0) | max),
+                finished_at: $finished_at,
+                duration_ms: (if $sent == null then 0 else ($finished_at | epoch_ms) - ($sent | epoch_ms) end)
+            })
+        | map(select(.duration_ms > 0)) as $timed
+        | (max_by(.finished_at) // {output: 0, duration_ms: 0}) as $last
+        | [
+            (map(.output) | add // 0),
+            rate($timed | map(.output) | add // 0; $timed | map(.duration_ms) | add // 0),
+            $last.output,
+            rate($last.output; $last.duration_ms)
+        ]
+        | map(tostring) | join(" ")
+    ')"
+    if [[ -n "$output_stats" ]]; then
+        read -r SESSION_OUTPUT SESSION_TPS LAST_OUTPUT LAST_TPS <<< "$output_stats"
+    fi
 fi
 
 TOKENS_INPUT="$(humanize "$TOKENS_INPUT")"
-TOKENS_OUTPUT="$(humanize "$TOKENS_OUTPUT")"
+SESSION_OUTPUT="$(humanize "$SESSION_OUTPUT")"
+SESSION_TPS="$(format_rate "$SESSION_TPS")"
+LAST_OUTPUT="$(humanize "$LAST_OUTPUT")"
+LAST_TPS="$(format_rate "$LAST_TPS")"
 
 # Format status line with colors
 printf "${DIM}[${RESET}"
@@ -55,11 +97,13 @@ printf " $SEP"
 printf " ${BOLD}${MAGENTA}%s%%${RESET}" "$CONTEXT_USED"
 printf " $SEP"
 printf " ${BLUE}in${DIM}:${RESET}${BLUE}%s${RESET}" "$TOKENS_INPUT"
-printf " ${GREEN}out${DIM}:${RESET}${GREEN}%s${RESET}" "$TOKENS_OUTPUT"
 printf " $SEP"
-printf " ${YELLOW}%s${RESET}${DIM}tok/s${RESET}" "$TPS"
+printf " ${GREEN}out${DIM}:${RESET}${GREEN}%s${RESET}" "$SESSION_OUTPUT"
+printf " ${YELLOW}%s${RESET}" "$SESSION_TPS"
+printf " $SEP"
+printf " ${GREEN}out${DIM}:${RESET}${GREEN}%s${RESET}" "$LAST_OUTPUT"
+printf " ${YELLOW}%s${RESET}" "$LAST_TPS"
 printf " ${DIM}]${RESET}"
-printf " ${DIM}%s${RESET}" "$(pwd)"
 
 #cat <<< "$input" > example.json
 
