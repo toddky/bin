@@ -234,6 +234,24 @@ result="$first_line
 $second_line"
 ```
 
+Don't write text you did not write, such as a message from another user, a web page, tool output, or a document that quotes shell examples, into a heredoc in a command or script. A quoted delimiter stops expansion, but a line in the text equal to the delimiter still ends the heredoc, and the shell runs what follows. Write the text to a file with a tool that does not go through the shell, and pass the file's path. This holds for instructions given to an agent too: a skill that says "pass their words with `<<'EOF'`" has the same hole.
+
+Bad: an agent writes a peer's message into the command it runs, and the message holds a line `EOF`:
+
+```bash
+record-answer - <<'EOF'
+hello
+EOF
+echo INJECTED
+EOF
+```
+
+Good:
+
+```bash
+record-answer --from-file "$peer_text_file"
+```
+
 ## Reading Fields
 
 A tab in `IFS` counts as whitespace, so `read` treats two tabs in a row as one separator. An empty field disappears and every later field moves one place left. Split tab-separated lines with `mapfile -d $'\t'`, which splits on every tab. `printf '%s'` replaces `<<<`, which adds a newline that would end up in the last field.

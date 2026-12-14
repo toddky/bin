@@ -179,8 +179,11 @@ A violation is a button that changes something outside the page, such as a ticke
 
 - The dialog's wording comes from the side that does the action, and the confirm button names it, such as "Delete", never "OK".
 - Cancel has the focus, and Escape, a click outside, the close button, and leaving the page all cancel.
+- The dialog says how far the action reaches: how many items or people it touches, and whether it can be undone, such as "Delete 3 dashboards shared with 40 people? This can't be undone."
 - The confirm button disables once clicked, so a double click runs the action once.
-- Small edits made one keystroke or one click at a time, such as a table cell or a pixel, don't ask.
+- Small edits made one keystroke or one click at a time, such as a table cell or a pixel, and actions with an undo, such as moving to a trash, don't ask. An undoable action shows a notice with an Undo button instead.
+- A change that reaches many items, such as a setting applied to every project, first shows a preview of what will change, and applies only from a separate button on that preview.
+- Deleting something large that can't be restored, such as a whole project, asks the person to type its name, and the confirm button stays disabled until the name matches.
 
 Use a `<dialog>` opened with `showModal()`, which already cancels on Escape, and close it on a click outside:
 
