@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+# USAGE: bwrap-ai [bwrap-options...] [--] <command> [args...]
+# DESCRIPTION: Run an AI agent in the bwrap-base sandbox with the admin-managed CLAUDE.md hidden
+
+# ==============================================================================
+# ARGUMENTS
+# ==============================================================================
+if (( $# == 0 )); then
+	echo "Usage: bwrap-ai [bwrap-options...] [--] <command> [args...]" 1>&2
+	exit 1
+fi
+
+# ==============================================================================
+# BUILD SANDBOX
+# ==============================================================================
+bwrap_args=()
+
+# Claude Code loads this in every session and claudeMdExcludes can't skip it; managed-settings.json stays visible.
+# Bind an empty file: --ro-bind mounts nodev, so a /dev/null bound with it can't be opened.
+managed_claude_md=/etc/claude-code/CLAUDE.md
+if [[ -f "$managed_claude_md" ]]; then
+	exec {empty_fd}</dev/null
+	bwrap_args+=(--ro-bind-data "$empty_fd" "$managed_claude_md")
+fi
+
+# ==============================================================================
+# RUN
+# ==============================================================================
+# Caller args come last so their binds and flags apply on top of these.
+exec bwrap-base "${bwrap_args[@]}" "$@"
