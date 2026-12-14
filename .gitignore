@@ -3,6 +3,7 @@
 !/.gitignore
 !/.todd
 !/.agents
+!/.githooks
 !/.claude
 /.claude/*
 !/.claude/skills
