@@ -39,7 +39,7 @@ If more than one fits, list them as a numbered list, recommend the most recent, 
 
 Run each pass in its own subagent, both at once, so neither pass sees the other's conclusions:
 
-1. Code review: tell it the target and to read and follow `references/CODE_REVIEW.md` and the language file for each changed language. If the change touches a web page's text, layout, tables, item lists, icons, colors, buttons, or times, tell it to read and follow `references/HTML.md` too. If one user's action in the change can reach another user, as in a service with accounts, roles, or rooms or a tool whose users share files, tell it to read and follow `references/SECURITY.md` too.
+1. Code review: tell it the target and to read and follow `references/CODE_REVIEW.md` and the language file for each changed language. If the change touches a web page's text, layout, tables, item lists, icons, colors, buttons, or times, tell it to read and follow `references/HTML.md` too. If one user's action in the change can reach another user, as in a service with accounts, roles, or rooms or a tool whose users share files, tell it to read and follow `references/SECURITY.md` too. If the change has a description, tell it to check that each factual claim in it names a source, per `references/MESSAGES.md` MSG-D1.
 2. Devil's advocate: tell it the target and to read and follow `references/DEVILS_ADVOCATE.md`.
 
 Give each subagent the full path to `references/` and the goal of the change, not your own opinion of it.
@@ -116,6 +116,7 @@ Before resolving a thread, check the fix in the code. If the author resolved it 
 | `REFERENCES.md` | Building something an outside repo already does |
 | `AI.md` | Starting out with AI agents, handing work to an agent, setting up a review loop, or helping a team adopt agents |
 | `ORCHESTRATION.md` | Picking or setting up a way to run several agents on one piece of work: subagents, long-lived agent processes, a lead agent with a question queue, or a ticket board for agents |
+| `LEAD_AGENT.md` | Leading other agents: splitting the lead's job across an inbox, a comms helper and a scribe |
 | `REWARD_HACKING.md` | Building an AI agent flow (prompts, agent loops, evals), or checking an agent's work for shortcuts that fake a passing result |
 | `JAILBREAKS.md` | Building or reviewing an AI agent flow that reads outside text (web pages, email, issues, chat, tool results), holds private data or credentials, or can send anything out. Check the flow against each attack it lists |
 | `SECURITY.md` | Writing, reviewing, or auditing anything where one user's action can reach another user: a service with accounts, roles, or rooms, or a tool whose users share files, a directory, or a queue. Also when asked to find vulnerabilities; start at "Running an audit". The security rules for any program, including a single script, are CR-I in `CODE_REVIEW.md` |

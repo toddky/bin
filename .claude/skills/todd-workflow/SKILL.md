@@ -5,7 +5,8 @@ description: Todd's layout for running teams of agents in tmux, one session per 
 
 # todd-workflow: one tmux session of agents per workstream
 
-Each workstream gets a tmux session with a lead agent, a note taker, and one window per task.
+Each workstream gets a tmux session with a lead agent, an inbox agent, and one window per task.
+The lead's two other helpers, comms and scribe, run as its subagents. `~/bin/.todd/LEAD_AGENT.md` says what each helper does.
 Every task works in its own git worktree, so agents never share a checkout.
 All of it lives under `~/work`, and everything an agent needs to resume after a reboot is in files.
 
@@ -17,6 +18,7 @@ All of it lives under `~/work`, and everything an agent needs to resume after a 
 │   │   └── main/                            # default-branch worktree, read-only reference
 │   └── workflow -> ~/workflow               # Todd's private workflow repo
 ├── AGENTS -> REPOS/workflow/agents          # only files to commit, tracked in the workflow repo
+│   ├── RULES.md                             # rules every agent reads at start
 │   └── shop/                                # session agent-shop
 │       ├── STATUS.md                        # session header and task table
 │       └── 2026-11-16-fix-login/            # task fix-login, window task-fix-login
@@ -41,7 +43,9 @@ A session has one WORD, a single word with no hyphens. A task has a TASK name, w
 | Task window | `task-TASK` | `task-fix-login` |
 | Manual window | any name not starting with `task-` | `build` |
 | Lead agent | `agent-WORD-lead` | `agent-shop-lead` |
-| Note taker | `agent-WORD-note` | `agent-shop-note` |
+| Inbox | `agent-WORD-inbox` | `agent-shop-inbox` |
+| Comms (lead's subagent) | `agent-WORD-comms` | `agent-shop-comms` |
+| Scribe (lead's subagent) | `agent-WORD-scribe` | `agent-shop-scribe` |
 | Main writer | `agent-WORD-TASK` | `agent-shop-fix-login` |
 | Extra writer | `agent-WORD-TASK.N` | `agent-shop-fix-login.2` |
 | Reviewer | `agent-WORD-TASK.review` | `agent-shop-fix-login.review` |
@@ -51,7 +55,7 @@ A session has one WORD, a single word with no hyphens. A task has a TASK name, w
 
 - WORD has no hyphens, so the first two hyphens of an agent name always split off `agent` and WORD, and the rest is the TASK.
 - Helpers use a dot, because TASK may contain hyphens and a hyphen suffix would read as part of it.
-- `lead` and `note` are reserved and never a TASK.
+- `lead`, `inbox`, `comms` and `scribe` are reserved and never a TASK.
 - Only the task dir and its worktree dir carry a date. The window, branch and agent names exist only while the task is live, so a reused TASK name cannot collide with an old one.
 - If an old `WORD/TASK` branch is still on the remote, pick a new TASK name.
 
@@ -61,7 +65,7 @@ Each agent runs in its own pane. The pane title is the agent's name, and so is i
 
 | Window | Panes |
 |---|---|
-| `lead` | `agent-WORD-lead` on the left, `agent-WORD-note` on the right, plus an optional `shell` pane (see "Run things outside the sandbox") |
+| `lead` | `agent-WORD-lead` on the left, `agent-WORD-inbox` on the right, plus an optional `shell` pane (see "Run things outside the sandbox") |
 | `task-TASK` | `agent-WORD-TASK` first, then any `.N` writers and the `.review` agent, plus an optional `shell` pane |
 | manual | anything; agents never send work to a pane whose title is not an agent name |
 
@@ -95,12 +99,14 @@ word=shop
 home_dir=~/work/AGENTS/$word
 mkdir -p "$home_dir"
 lead=$(tmux new-session -d -s "agent-$word" -n lead -c "$home_dir" -P -F '#{pane_id}')
-note=$(tmux split-window -h -t "$lead" -c "$home_dir" -P -F '#{pane_id}')
+inbox=$(tmux split-window -h -t "$lead" -c "$home_dir" -P -F '#{pane_id}')
 tmux select-pane -t "$lead" -T "agent-$word-lead"
-tmux select-pane -t "$note" -T "agent-$word-note"
+tmux select-pane -t "$inbox" -T "agent-$word-inbox"
 ```
 
 Then start an agent in each pane, name it after the pane title, and write the session header in `STATUS.md`.
+The lead then starts `agent-WORD-comms` and `agent-WORD-scribe` as its own subagents.
+The inbox needs its own pane because a worker cannot message a subagent by name; comms and scribe only take work from the lead, so they don't.
 
 ## Start a task
 
@@ -136,6 +142,8 @@ tmux kill-window -t "agent-$word:task-$task"
 - After moving `REPOS/` or `WORKTREES/`, run `git -C ~/work/REPOS/<repo> worktree repair <each worktree path>`.
 
 ## Files every session keeps
+
+RULES.md, in `AGENTS/`, holds the standing rules for every agent in every session. The coordinator owns it and commits it. When it changes, the coordinator tells each lead to re-read it, and each lead tells its agents. A rule for one session only goes in a short Rules section at the top of that session's STATUS.md; where the two disagree, RULES.md wins.
 
 STATUS.md, in `AGENTS/WORD/`, is the lead's file. It starts with a session header and ends with the task table.
 
@@ -178,18 +186,20 @@ DONE.md, in the task dir, is written once when the MR merges. It holds what chan
 
 ## Who does what
 
-- The lead plans, starts task windows, tracks MRs, and tells Todd when an MR is ready for review. It keeps STATUS.md current.
-- The note taker reads STATUS.md, TASK.md and DONE.md and turns them into Todd's notes. The lead does not relay every decision to it.
+- The lead plans, starts task windows, approves plans and budgets, and tells Todd when an MR is ready for review. It keeps STATUS.md current.
+- Workers send every report to `agent-WORD-inbox`, not to the lead. The inbox checks results, runs the standing rules in STATUS.md, and sends the lead what needs a decision plus a digest (`LEAD_AGENT.md` LA-B).
+- `agent-WORD-comms` drafts, posts and reads back every Jira ticket, Jira comment and Slack message, and watches the threads the session waits on (LA-C).
+- `agent-WORD-scribe` turns STATUS.md, TASK.md, DONE.md and the inbox's checked results into Todd's notes (LA-D).
 - The main writer owns its task's branch: it commits, pushes, opens the MR, keeps TASK.md current, and writes DONE.md.
 - Extra writers edit different files in the same worktree and leave committing to the main writer.
 - The reviewer reviews the main writer's changes before the MR goes to Todd.
-- No agent merges, approves, or sets auto-merge. Todd merges, or a human reviewer does.
-- Every MR opens as a Draft assigned to Todd, with no reviewers. A main writer pushes its task branch and opens that draft without asking. Marking it ready, adding reviewers, and merging are Todd's.
+- Every MR opens as a Draft assigned to Todd, with no reviewers. A main writer pushes its task branch and opens that draft without asking.
+- Who may mark an MR ready, add reviewers, approve or merge is set in `AGENTS/RULES.md` and each session's STATUS.md.
 
 ## Commit agent files
 
 Every session shares one checkout of `~/workflow`, so only one agent runs git there: the coordinator, the chat Todd talks to that briefs the session leads.
-Every other agent edits only the files it owns and leaves them uncommitted: the lead owns `agents/WORD/STATUS.md` and its plans, and a main writer owns its task's `TASK.md` and `DONE.md`.
+Every other agent edits only the files it owns and leaves them uncommitted: the lead owns `agents/WORD/STATUS.md` and its plans, each helper owns its state file (`INBOX.md`, `COMMS.md`, `SCRIBE.md` in `agents/WORD/`), and a main writer owns its task's `TASK.md` and `DONE.md`.
 No other agent runs any git command in `~/workflow`: no `add`, `commit`, `stash`, `pull` or `push`.
 The coordinator commits at milestones and whenever Todd asks, and pushes `~/workflow` without asking.
 With several committers, an interrupted `git pull --rebase --autostash` once stashed another agent's uncommitted `TASK.md` and left it stranded in `.git/rebase-merge/`.
@@ -215,7 +225,8 @@ When a command fails only because of the sandbox (read-only mounts, setuid binar
 
 1. For each dir in `~/work/AGENTS/`, recreate the `agent-WORD` session and its `lead` window as in "Start a session".
 2. For each open task in STATUS.md, open a `task-TASK` window in the worktree its TASK.md names, and title the pane.
-3. Start the agents. Each one reads its own file first: the lead and note taker read STATUS.md, and each main writer reads its TASK.md.
+3. Start the agents. Each one reads `AGENTS/RULES.md` first, then its own file: the lead reads STATUS.md, the inbox reads STATUS.md and `INBOX.md`, and each main writer reads its TASK.md.
+4. The lead restarts comms and scribe as subagents, each told to read its state file (`COMMS.md`, `SCRIBE.md`) first.
 
 ## Gotchas
 
