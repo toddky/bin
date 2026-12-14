@@ -1,6 +1,6 @@
 ---
 name: todd
-description: Todd's coding, review, and writing rules. Load before a code review, a devil's advocate pass, or checking an agent's work for reward hacking; before building or changing an AI agent flow (prompts, agent loops, evals, test harnesses an agent runs against); before writing or editing Bash, Python, Go, Ruby, or JavaScript; and before writing a document, requirements, repo layout, or any text other people will read (commit messages, Slack, PR comments). Also load when the user asks for a "todd review" or says to run todd on an MR, PR, branch, or diff, which means a code review plus a devil's advocate pass. Also load when the user asks to "fork and write a .todd proposal" or before proposing changes to these rules, the `.todd` files, or this skill.
+description: Todd's coding, review, and writing rules. Load before a code review, a devil's advocate pass, or checking an agent's work for reward hacking, or a security audit or a search for vulnerabilities; before building or changing an AI agent flow (prompts, agent loops, evals, test harnesses an agent runs against); before writing or editing Bash, Python, Go, Ruby, or JavaScript; and before writing a document, requirements, repo layout, or any text other people will read (commit messages, Slack, PR comments). Also load when the user asks for a "todd review" or says to run todd on an MR, PR, branch, or diff, which means a code review plus a devil's advocate pass. Also load when the user asks to "fork and write a .todd proposal" or before proposing changes to these rules, the `.todd` files, or this skill.
 ---
 
 # Todd's rules
@@ -38,7 +38,7 @@ If more than one fits, list them as a numbered list, recommend the most recent, 
 
 Run each pass in its own subagent, both at once, so neither pass sees the other's conclusions:
 
-1. Code review: tell it the target and to read and follow `references/CODE_REVIEW.md` and the language file for each changed language. If the change touches a web page's text, layout, tables, item lists, icons, colors, buttons, or times, tell it to read and follow `references/HTML.md` too. If the change is in a service that has users, accounts, roles, or rooms, tell it to read and follow `references/SECURITY.md` too.
+1. Code review: tell it the target and to read and follow `references/CODE_REVIEW.md` and the language file for each changed language. If the change touches a web page's text, layout, tables, item lists, icons, colors, buttons, or times, tell it to read and follow `references/HTML.md` too. If one user's action in the change can reach another user, as in a service with accounts, roles, or rooms or a tool whose users share files, tell it to read and follow `references/SECURITY.md` too.
 2. Devil's advocate: tell it the target and to read and follow `references/DEVILS_ADVOCATE.md`.
 
 Give each subagent the full path to `references/` and the goal of the change, not your own opinion of it.
@@ -116,7 +116,7 @@ Before resolving a thread, check the fix in the code. If the author resolved it 
 | `AI.md` | Starting out with AI agents, handing work to an agent, setting up a review loop, or helping a team adopt agents |
 | `REWARD_HACKING.md` | Building an AI agent flow (prompts, agent loops, evals), or checking an agent's work for shortcuts that fake a passing result |
 | `JAILBREAKS.md` | Building or reviewing an AI agent flow that reads outside text (web pages, email, issues, chat, tool results), holds private data or credentials, or can send anything out. Check the flow against each attack it lists |
-| `SECURITY.md` | Writing, reviewing, or auditing a service that has users, accounts, roles, or rooms. The security rules for any program, including a single script, are CR-I in `CODE_REVIEW.md` |
+| `SECURITY.md` | Writing, reviewing, or auditing anything where one user's action can reach another user: a service with accounts, roles, or rooms, or a tool whose users share files, a directory, or a queue. Also when asked to find vulnerabilities; start at "Running an audit". The security rules for any program, including a single script, are CR-I in `CODE_REVIEW.md` |
 | `PASSWORDS.md` | Writing or reviewing code that sets, stores, checks, or ships a password: logins, resets, default accounts, seed data, test fixtures, example configs |
 
 `CODE_REVIEW.md` holds the cross-language rules, and each language file holds only that language's mechanics. Read both, even when the task names one language.

@@ -1,6 +1,6 @@
 # Security Rules For Services With Users
 
-Read this file when the code is a service that has users, accounts, roles, or rooms, or when you do a security audit of one. The security rules that apply to any program, including a single script, are in CODE_REVIEW.md under CR-I.
+Read this file when one user's action can reach another user: a service with accounts, roles, or rooms, or a tool whose users share files, a directory, or a queue. Read it also when you do a security audit of one, and start at "Running an audit". The security rules that apply to any program, including a single script, are in CODE_REVIEW.md under CR-I.
 
 Rules are grouped by letter:
 
@@ -10,6 +10,20 @@ Rules are grouped by letter:
 | SEC-B | Checks at a shared boundary |
 
 Each rule has the same structure as the rules in CODE_REVIEW.md. The first sentence says exactly what counts as a violation. The second says when the rule is followed, including when the code has nothing the rule applies to. Then comes why, and the Bad and Good examples. The examples are Python 3.9 or newer, and each pair was run to show what the rule claims.
+
+## Running an audit
+
+Follow these steps in order. Read the code path by path, not file by file.
+
+1. List every way in, grouped by what the caller must hold: nothing, a session key, a certificate, an admin secret. Include the proxy's own listeners, events pushed from third-party services, answers from services the code calls, the internal port as seen from the host and sibling containers, and the build and deploy commands.
+2. Note which calls hand out a credential, and to whom. A key that an open call gives to anyone makes every call behind that key open too.
+3. For each way in, follow the input to everything it reaches: each parser, each store, each connection it holds open, each call to another service. At each one, check CR-I and the SEC rules.
+4. For each store the input reaches, ask when an entry leaves, what key it is filed under, and what lock guards it.
+5. For each parser a stranger can reach, look up the toolchain and library version in the advisory database. Run the language's scanner if it is installed; if it is not, search the advisories and say the scanner did not run.
+6. Read the docs. Check each security claim they make against the code, and read each documented command as code.
+7. Chain the findings. Ask what each one gives the attacker that another finding needs, and rate the chain, not the parts.
+8. For each claim about how an outside service behaves, test it or mark it untested. Never state it as fact from memory.
+9. Report in this order: what is reachable, the findings by severity, what was checked and found sound, and what is still unknown.
 
 ## SEC-A: Who the caller is and what they may do
 
@@ -180,6 +194,57 @@ def approval_card(call):
     if len(text) > MAX_CARD_CHARS:
         raise TooLongToApprove(f"approve {call.name}: {len(text)} characters won't fit the card's {MAX_CARD_CHARS}; split it")
     return {"text": text, "approves": sha256(call)}
+```
+
+### SEC-A9: Short Codes Get A Failure Limit
+A violation is a code short enough to guess, such as a 6-digit code sent by chat or email, that can be tried again after a wrong guess with no limit, or whose limit is keyed on something the caller chooses, such as the spelling of the username. The rule is followed when a small number of wrong guesses destroys the code, the count is keyed on the normalized account, asking for a new code is rate limited per account, and a test sends that many wrong guesses and then the right code and expects a refusal. Code whose secrets are all 128 bits or longer follows the rule. Why: a million codes at 300 guesses a second is about an hour of work, and the only sign the owner sees is a few "your code" messages.
+
+Bad:
+```python
+def confirm(username, code):
+    pending = pending_codes.get(username)
+    if pending is None or not hmac.compare_digest(pending.code, code):
+        raise Forbidden("enrollment failed")
+    del pending_codes[username]
+    return issue_credential(username)
+```
+
+Good:
+```python
+# 5 is a guess: enough for typos, and 5 in a million is a 0.0005% chance per code.
+MAX_WRONG_GUESSES = 5
+
+def confirm(username, code):
+    account_key = username.strip().lower()
+    pending = pending_codes.get(account_key)
+    if pending is None:
+        raise Forbidden("enrollment failed")
+    if not hmac.compare_digest(pending.code, code):
+        pending.wrong_guesses += 1
+        if pending.wrong_guesses >= MAX_WRONG_GUESSES:
+            del pending_codes[account_key]
+        raise Forbidden("enrollment failed")
+    del pending_codes[account_key]
+    return issue_credential(account_key)
+```
+
+### SEC-A10: Removing A User Ends Everything The Grant Issued
+A violation is a removal, such as taking a user off an allowlist, that stops new grants but leaves what earlier grants issued still working: a certificate until it expires, a session key with no expiry, or a stream that checked access once when it opened. The rule is followed when every call that uses an issued credential checks the list again, each open stream is closed on removal or rechecks on a timer, and a test removes the user and expects the next call and the open stream to both fail. A service that issues nothing lasting follows the rule. Why: the admin removes someone who left, the list shows them gone, and their open stream keeps delivering private messages until the next restart.
+
+Bad:
+```python
+def stream_events(caller, watch_id):
+    check_allowlisted(caller.username)
+    for event in bus.subscribe(watch_id):
+        yield event
+```
+
+Good:
+```python
+def stream_events(caller, watch_id):
+    for event in bus.subscribe(watch_id):
+        check_allowlisted(caller.username)
+        yield event
 ```
 
 ## SEC-B: Checks at a shared boundary
