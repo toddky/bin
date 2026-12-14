@@ -6,7 +6,7 @@
 - **Localization.** Put context as close as possible to where it's used. Move it up to a parent/root file only if it applies broadly.
 - **Verifiability.** Agents need a way to check their own work: tests, lint/type checks, pre-commit hooks.
 - **Interoperability.** Keep instructions in plain files any agent can read.
-- **Default-no.** Load nothing into every session unless it changes behavior for most tasks. Every always-loaded line earns its place.
+- **Default-no.** Load nothing into every session unless it changes behavior for most tasks. Every always-loaded line must change what the agent does.
 
 ## Layered Structure
 

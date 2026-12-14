@@ -88,6 +88,9 @@ Any sentence that counts, orders, or sums up the entries is part of the body. Ch
 ### DOC-D2: Edit The Source, Not The Generated Page
 When a page is built by a script from other files, such as a dashboard built from task records, edit those files or the script, never the built page. The next build overwrites any edit made to the page. At the top of a built page, name its source files and the command that builds it.
 
+### DOC-D3: Review With A Cold Reader
+Before you hand over an explanation, give the full text to a reviewer that has none of the conversation's context. Ask it to report anything it can't follow, leaps in reasoning, repetition, jargon, and terms used before they're defined. Revise, then send the new text back to that same reviewer, so it can confirm its earlier findings closed instead of starting over. Stop when it reports no further comments, or when it repeats a comment from an earlier round, and say what was still open. The reviewer judges wording, not facts, so check every sentence you changed against its source before you send it back.
+
 ## DOC-E: Diagrams
 
 A diagram here means a block diagram: a map of the parts of a system and what crosses between them.

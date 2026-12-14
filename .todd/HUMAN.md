@@ -79,7 +79,7 @@ Don't hedge with "it appears that", "it seems like", or "it would seem". Instead
 Avoid the "correct X and Y" parallel-noun construction, such as "Can you confirm X has the correct Y and Z". The same goes for a trailing "and" clause that adds emphasis but no information: not "Rerun the test and see whether the failure comes back", but "Rerun the test".
 
 ### HM-B9: No AI Vocabulary
-Don't use the words that mark text as AI-written: backstory, comprehensive, crucial, delve, enduring, foster, garner, interplay, intricate, pivotal, powerful, robust, seamlessly, showcase, simply, tapestry, testament, underscore, vibrant, wedged, and "landscape" for anything that isn't land. Use the plain word: not "this underscores a crucial gap", but "this shows a gap", and not "the reader is wedged", but "the reader is stuck".
+Don't use the words that mark text as AI-written: affordance, backstory, comprehensive, crucial, delve, enduring, foster, garner, interplay, intricate, pessimal, pivotal, powerful, provenance, robust, seamlessly, showcase, simply, tapestry, testament, underscore, vibrant, and "landscape" for anything that isn't land. Use the plain word: not "this underscores a crucial gap", but "this shows a gap", and not "check the provenance of the binary", but "check where the binary came from".
 
 ### HM-B10: Say Is
 Say "is" or "has". Not "the script serves as the entry point" or "the dashboard boasts three views", but "the script is the entry point" and "the dashboard has three views".
@@ -110,6 +110,15 @@ When a sentence won't come out plain, don't polish the wording. Instead find the
 
 ### HM-B19: Say What Is
 Don't describe what didn't happen. Instead state what did. Not "the test did not pass" or "the change is not without risk", but "the test failed" and "the change can drop queued jobs". Keep "not" for denying something the reader believes, and for the don't in an instruction (HM-A11).
+
+### HM-B20: No Stock Idioms
+Don't use the stock phrases agents reach for: closed-form, earns its keep (or its place, or its space), escape hatch, load-bearing, load-carrying, one-toucher, smoking gun. Say the plain thing. Not "the retry is load-bearing", but "the job fails without the retry". Not "the log line is the smoking gun", but "the log line shows the disk filled first". Not "an escape hatch", but "a flag that skips the check".
+
+### HM-B21: Literal Meanings Only
+Use these words only in their literal meaning: cell, census, charge, disposition, fixture, strike, transcribe, wart, wedge. Not "a census of the configs", but "a count of the configs". Not "every row is a cell", but "every row". Not "the reader is wedged", but "the reader is stuck". A "test fixture" and a "spreadsheet cell" are literal and fine.
+
+### HM-B22: Say The Same
+Don't write "byte-identical" or "bit-exact" for things that are just the same. Write "identical" or "the same". Use the stronger word only when you compared the bytes or bits and that comparison is the point, as in "the two builds are byte-identical, so the build is reproducible".
 
 ## HM-C: What to leave out
 
