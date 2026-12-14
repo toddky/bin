@@ -223,6 +223,31 @@ A violation is a page of many items, such as cards, tiles, or rows, that a reade
 
 Not: a grid of identical cards with no search and no compact view, so finding one item among fifty means scrolling and reading every title.
 
+## Page Text
+
+### Text Is About The Reader's Task
+
+A violation is page text that describes how the page was built, what the server is doing, or a field name from the code, such as "Built with Hugo", "Processed locally in your browser", "Your upload is in the queue", or a button reading "Save as relation: known". The rule is followed when every label, heading, and help line says what the reader can see or do, in the reader's words, and build details stay in the README or an About page.
+
+Not: a dashboard subtitle reading "Real-time React + SQLite analytics engine" above a table of budgets.
+
+## Layout
+
+### Every Element Has A Job
+
+A violation is an element that tells the reader nothing, such as a small uppercase label above a heading that already says what the section is, a gradient or blurred shape behind the content, or a badge on a state that never changes. The rule is followed when every label, color, border, and animation shows state or order of importance.
+
+- A badge such as "Live", "Synced", or "Verified" appears only for a state that is not the default, such as Disconnected, Error, or Syncing (3 left).
+- Animation means work is in progress, and stops when it is done.
+
+Not: an "01 // OVERVIEW" label above an "Overview" heading, next to a pulsing green dot that is always on.
+
+### Space Before Boxes
+
+A violation is content split up with a bordered box around every group, or boxes nested inside boxes. The rule is followed when groups are separated by spacing, headings, and type size first, and a card border is used only for items the reader handles one at a time, such as a grid of things to open or pick.
+
+Not: a settings page where each field sits in its own card, inside a section card, inside a page card.
+
 ## Verification
 
 A violation is calling a page change done without looking at it. The rule is followed when:
