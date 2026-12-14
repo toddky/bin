@@ -37,6 +37,12 @@ Don't cut the agent's view down to the one slice you think it needs. Instead giv
 ### AI-A8: Say Why And What Not To Touch
 Tell the agent why the change is wanted and what it must not do, such as files to leave alone, commands not to run, or behavior to keep. With the why, the agent can make the small calls you didn't foresee; with the limits, it won't solve the task by breaking something else.
 
+### AI-A9: Try The Options Before You Pick
+When the plan has two or three ways to do a step, have subagents build each one on its own branch and report what it changed and what it broke, then choose. A plan made only from reading the code finds out too late that the option that looked smallest leaves most of the cases unsupported.
+
+### AI-A10: Ask For A Picture, Not A Wall Of Text
+Agents write much faster than people read, so a long plan gets skimmed and its open questions get answered with whatever was recommended. Ask for the plan's hard parts as something you can look at or try, such as a diagram, a state machine, or a live preview of the options, and expect to guide the first few.
+
 ## AI-B: Checking the work
 
 ### AI-B1: Review With No Context
@@ -145,6 +151,9 @@ Build approvals, permissions, and the record of what each agent did once, and le
 
 ### AI-E6: Every Function, Not Just Engineering
 After the first team (AI-E2), bring agents to sales, operations, support, and legal too. Keeping AI inside one team caps what the company gets from it. Source: [1], item 2.
+
+### AI-E7: Plan Where The Team Can See It
+Keep the plan in a shared document the team can read and comment on, with each decision and its date written down, not in one person's private session. Coworkers catch wrong assumptions in a plan more cheaply than in a finished change.
 
 ## References
 
