@@ -39,6 +39,7 @@ Checks that need edits (items 9 and 13) run in a throwaway copy, never in the us
    - **Replace:** an alternative wins. Say which and why, and what it costs to switch.
    - **Drop:** the change is not needed, or something that exists already covers the goal. Name the evidence, or the existing thing and how to use it.
 8. Answer every open question from step 3. If one cannot be answered with evidence, say what would settle it.
+9. For a security review, run one more pass in a fresh subagent after the findings are in. Give it the code, the findings so far, and a list of named areas to attack with experiments, and tell it not to report anything already listed. Repeat until a pass finds nothing new. A reread by the first reviewer doesn't count as a pass, since it has the same blind spots. Before reporting, rerun each finding's steps and correct any claim that doesn't reproduce.
 
 ## Checklist
 
@@ -72,6 +73,9 @@ Checks that need edits (items 9 and 13) run in a throwaway copy, never in the us
    - **Carried text:** A trusted destination stops data from leaving. It does not stop the agent from carrying the outsider's words to a coworker, so label text that came from outside wherever the agent shows or sends it.
    - **What does not count:** A screen that asks a model or a pattern list whether text looks like an attack, or a prompt line telling the agent to ignore such instructions.
    - **Approval:** Where the work can't be split, require a person to approve each outgoing action to a destination that is not on the trusted list. Don't ask about every action, because a person asked every time stops reading the prompts.
+   - **Before the gate:** If a person must accept a sender before the agent reads that sender's text, list every field the sender fills in before acceptance, such as their name, a reason, or a subject. Each one that reaches the model or the screen is outside text from a stranger, so show a fixed line with the sender's account name and nothing else.
+   - **Side copies:** Where the agent is shown a redacted, cut, or marked copy of outside text, check that nothing it is shown names the path of the raw copy.
+   - **Forwarding:** If the agent can send to other agents, check whether text it received can become text it sends. One injected session then reaches every peer of that session.
 4. **Failure modes:** Empty or huge input, concurrent runs, shared machine, missing dependency, partial failure. Does it fail loud with a useful message?
    For a change that writes several files or records, check that it validates all of them before writing any. If it can stop halfway, name the state it leaves behind and how someone recovers.
    Name the exact input or condition that triggers each failure. If a read-only command can show it, run it; a demonstrated failure beats an argument.
@@ -82,6 +86,9 @@ Checks that need edits (items 9 and 13) run in a throwaway copy, never in the us
    Run it under `LC_ALL=C` with a non-ASCII name or input.
    If it prints outside text, such as tool output, logs, file names, or chat messages, to a terminal or TUI, check that it removes or escapes control characters first. Feed it unterminated escape sequences and confirm the screen stays usable afterward.
    If it reads an important file, such as a config, a credential, or a script it runs, from a directory other users can write to, ask whether it should read from there at all.
+   For any check based on who owns a file, ask how that file could arrive already owned by the user: an archive, a clone, a copy, a sync, or a restore. Unpack one and run the tool.
+   For state in a directory several users write to, name the owner of each subdirectory. The owner can rename or delete other users' entries in it, and in a sticky directory that is whoever created it first.
+   For a file or directory made readable by a group, count the group's members on the real host (`getent group <name>`) and check which group a new directory gets under a setgid parent. Put the count in the finding.
    If a script starts a server and then sends it a password or token, check what it confirms first. Another user can take the port before the server binds it and receive the secret. Answering on the port proves nothing; the script must confirm its own process holds the port.
 5. **Existing code:** Does the repo, a library, a tool flag, or one of the user's scripts already do this?
    Check the tool's own config options and docs, and upstream issues and merge requests; someone may have solved it already or decided against it.
