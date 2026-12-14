@@ -117,6 +117,7 @@ Before resolving a thread, check the fix in the code. If the author resolved it 
 | `REWARD_HACKING.md` | Building an AI agent flow (prompts, agent loops, evals), or checking an agent's work for shortcuts that fake a passing result |
 | `JAILBREAKS.md` | Building or reviewing an AI agent flow that reads outside text (web pages, email, issues, chat, tool results), holds private data or credentials, or can send anything out. Check the flow against each attack it lists |
 | `SECURITY.md` | Writing, reviewing, or auditing a service that has users, accounts, roles, or rooms. The security rules for any program, including a single script, are CR-I in `CODE_REVIEW.md` |
+| `PASSWORDS.md` | Writing or reviewing code that sets, stores, checks, or ships a password: logins, resets, default accounts, seed data, test fixtures, example configs |
 
 `CODE_REVIEW.md` holds the cross-language rules, and each language file holds only that language's mechanics. Read both, even when the task names one language.
 
