@@ -52,7 +52,7 @@ Report the code review findings first, then the devil's advocate verdict. Report
 "Keep going until /todd passes", "until you pass /todd", or "yes" to a question about fixing review findings means a loop, not one round:
 
 1. Fix every finding from both passes: blocking and recommended, 🔴 and 🟡 alike. A finding is not optional because a reviewer called it recommended.
-2. Commit, push, and wait for the pipeline to pass.
+2. Commit, push, and wait for the pipeline to pass. Before the next round, rerun every measurement and test run the change's claims rest on, such as timings, a full test suite, or a comparison of outputs, on the commit the reviewers will see. If one can't be rerun, name the commit it ran on, in the merge request description and in the notes you give the reviewers.
 3. Run both passes again in fresh subagents. Tell them the previous round's findings, so they can confirm each one, and the findings the repo settles (its formatter, a stated constraint), so they are not raised again.
 4. Repeat until the code review lists no findings and the devil's advocate verdict is Keep with no 🔴 or 🟡 items, or until step 5 stops the loop.
 5. Stop and bring the user a decision, rather than run another round, when any of these holds: two rounds in a row found only new spellings of kinds already reported (DEVILS_ADVOCATE item 14); the loop has run 5 rounds (a guess: in one 9-round loop, every round after the 4th found only new spellings); or the spend so far is near the budget. Report the findings per round, what each round fixed, and the options: stop here with the remaining risk stated in the description, change the scope, or keep going.

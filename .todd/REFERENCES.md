@@ -1,11 +1,11 @@
 # References
 
 Outside repos worth reading before building something similar. Read the linked files; do not install anything.
-Links are pinned to the commit current on the date added, so they keep working if the repo moves on.
+Links point at the commit current on the date added, so they keep working if the repo moves on.
 
 ## Nutlope/hallmark
 
-Agent skill for building web pages that don't look AI-generated. Added 2026-11-04, pinned to `de4999e`.
+Agent skill for building web pages that don't look AI-generated. Added 2026-11-04, at commit `de4999e`.
 Look at it when building or reviewing a web page, writing a skill that checks its own output, or splitting checks into must-pass and advisory tiers.
 
 | File | What to read it for |

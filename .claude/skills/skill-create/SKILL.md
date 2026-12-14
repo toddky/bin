@@ -178,6 +178,7 @@ Run the baseline before the skill exists, so you can tell what the skill changes
 1. Write one or two realistic task prompts the skill should handle. One should trigger it by keyword alone, without naming the skill. Add one prompt that is close to the skill's subject but should not trigger it. For each prompt, write down what a correct result looks like before running it.
 2. Run each prompt in a fresh subagent and note what it gets wrong or improvises.
 3. If the baseline run had no problems, the skill may not be needed. Tell the user before creating it.
+4. When the model changes, run the baseline again with and without the skill. If the baseline no longer has the problem, tell the user the skill may be ready to retire.
 
 ### Create
 
