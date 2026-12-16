@@ -28,6 +28,7 @@ When asked to propose changes to these rules, the `.todd` files, or this skill:
 6. Sort each lesson by where it belongs: an existing rule file, an existing skill, or neither. For a lesson with no home, say whether a new rule file or a new skill is needed, and why. "No new skill needed" is a valid answer; write it down too.
 7. Put a new rule file or skill under its own heading, "New file: <name>" or "New skill: <topic>", after the changes to existing files. Give the full text of a new file, or the description line and an outline of a new skill. Don't create either one. Say how many projects and runs the evidence came from, and propose only as wide as that.
 8. Leave out internal repo names, MR numbers, hostnames, paths, and people's names, since `~/bin` is public.
+9. Whenever you list proposed changes, in the proposal file or in a reply, order them from most to least important, and say in a few words why the first one leads. Judge importance by how often the problem would come up and how much it costs when it does. The user picks from the top and stops when the rest aren't worth it, so a list in file order hides the best change.
 
 ## Review shortcut
 

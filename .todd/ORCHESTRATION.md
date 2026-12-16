@@ -51,6 +51,9 @@ Agents that share one API key share its rate limit and its budget. Ten agents at
 ### ORC-B4: Read The License And What It Sends Home
 Before you run an orchestrator on company code, check its license and whether it sends usage data, since it sees every prompt and every file the agents touch. For example, AgentBeacon is AGPL-3.0 [3], Paperclip is MIT with telemetry on by default [4], and products built on the Agent SDK must sign in with an API key, not a claude.ai login [1].
 
+### ORC-B5: Check It Can Pause And Steer
+Before you pick an orchestrator, check two things: it can pause an agent until a person approves, and you can send a running agent a correction partway through its task. ORC-C2 and ORC-C7 need the pause, and fixing a wrong direction early needs the correction. A tool that lacks either ends up with workarounds built on top of it. Source: [6].
+
 ## ORC-C: Rules For Any Approach
 
 ### ORC-C1: One Owner Per Task
@@ -82,6 +85,9 @@ Mark each assumption by what it costs to undo if it turns out wrong:
 
 On 🟢, the agent decides and keeps going. On 🟡, it decides, keeps going, and logs what would have to be redone. On 🔴, it keeps going only on work that is still reversible, and anything ORC-C2 holds stays held. Each entry says what breaks if the assumption is wrong. The log lists 🔴 first, then 🟡, then 🟢. When the agent can't tell the level, it picks the higher one, because a wrong 🟢 hides a real risk and a wrong 🔴 costs a minute of reading.
 
+### ORC-C8: Report The Cleanup, Check When It's Missing
+Have each agent remove its own worktrees and temp files as its last step, and name the removed paths in its final report. When the report doesn't name them, or the agent crashed, timed out, or hit a spend stop before it reported, the agent that started it checks those paths and removes what is left. An agent that is stopped never runs its last step, so silence doesn't mean it cleaned up. Source: [5].
+
 ## References
 
 1. Claude Code docs, [Agent SDK overview](https://code.claude.com/docs/en/agent-sdk/overview).
@@ -89,3 +95,4 @@ On 🟢, the agent decides and keeps going. On 🟡, it decides, keeps going, an
 3. [AgentBeacon](https://github.com/adrq/agentbeacon), README.
 4. [Paperclip](https://github.com/paperclipai/paperclip), README.
 5. Michał Prządka, ["I Am a Factory Worker Now"](https://www.michalprzadka.com/blog/factory-worker), 2026-12-06.
+6. Alexander Osmonov, ["What every Agent Harness is missing"](https://glass.ramp.com/news/what-every-agent-harness-is-missing), Ramp, 2026-12-09.
