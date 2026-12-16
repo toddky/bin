@@ -1,7 +1,7 @@
 # Orchestration
 
 Ways to run more than one AI agent on the same piece of work, how they compare, and the rules that hold whichever one you pick.
-`AI.md` covers when to split work at all (AI-D). This file covers what runs the agents once you have.
+`AI.md` section AI-D covers when to split work, how to budget a loop, and when to stop a stuck agent. This file doesn't repeat those, and covers what runs the agents once you have split the work.
 
 | Section | Covers |
 |---|---|
@@ -11,36 +11,39 @@ Ways to run more than one AI agent on the same piece of work, how they compare, 
 
 ## ORC-A: The Approaches
 
-The four approaches below go from least to most setup. Each one keeps everything the one before it has, and adds something to run and look after.
+The five approaches below go from least to most setup. Each one keeps everything the one before it has, and adds something to run and look after.
 
-| | Subagents in one session | Long-lived agent processes | Lead agent with a question queue | Ticket board for agents |
-|---|---|---|---|---|
-| Example | Claude Agent SDK [1] | A control plane on a message bus | AgentBeacon [3] | Paperclip [4] |
-| What runs | One parent loop that starts child loops | One OS process per agent, kept alive between tasks | A local server that starts CLI agents | A server and web UI that wake agents for tickets |
-| How work is given out | The parent calls a subagent by name or description | A shared goal split into one slice per agent, plus commands to one agent, a tag, or all | A lead agent splits the task and delegates | Tickets with one assignee each, under goals and projects |
-| Where the human comes in | The parent conversation | One entry agent, and an approval for each edit to an existing file | One queue of questions with labeled choices | Approval stages, pause, reassign |
-| State kept | Session transcripts | A git workspace, a memory store, and a progress log per agent | A database and a shared wiki per project | A database with an activity log and budgets |
-| Lives past one session | No | Yes | Yes | Yes |
+| | Subagents in one session | Script loop | Long-lived agent processes | Lead agent with a question queue | Ticket board for agents |
+|---|---|---|---|---|---|
+| Example | Claude Agent SDK [1] | Your own script (AI-D8) | A control plane on a message bus | AgentBeacon [3] | Paperclip [4] |
+| What runs | One parent loop that starts child loops | Plain code that starts a fresh agent for each step | One OS process per agent, kept alive between tasks | A local server that starts CLI agents | A server and web UI that wake agents for tickets |
+| How work is given out | The parent calls a subagent by name or description | The script hands each step its input in files | A shared goal split into one slice per agent, plus commands to one agent, a tag, or all | A lead agent splits the task and delegates | Tickets with one assignee each, under goals and projects |
+| Where the human comes in | The parent conversation | Wherever the script stops and asks | One entry agent, and an approval for each edit to an existing file | One queue of questions with labeled choices | Approval stages, pause, reassign |
+| State kept | Session transcripts | The files each step writes | A git workspace, a memory store, and a progress log per agent | A database and a shared wiki per project | A database with an activity log and budgets |
+| Lives past one session | No | In files only | Yes | Yes | Yes |
 
 ### ORC-A1: Subagents In One Session
-A parent agent starts child agents, each in its own conversation, and only the child's final message comes back to the parent. The Claude Agent SDK is "a library that runs the Claude Code binary", so you get Claude Code's tools and loop from Python or TypeScript. It caps nesting depth (3 by default) and can stop on a spend limit. Nothing runs after the parent exits, so there is nothing to keep up. Source: [1], [2].
+A parent agent starts child agents, each in its own conversation, and only the child's final message comes back to the parent (AI-D1). The Claude Agent SDK is "a library that runs the Claude Code binary", so you get Claude Code's tools and loop from Python or TypeScript. It caps nesting depth (3 by default) and can stop on a spend limit. Nothing runs after the parent exits, so there is nothing to keep up. Source: [1], [2].
 
-### ORC-A2: Long-Lived Agent Processes
-Each agent is its own OS process with its own git checkout and memory, and stays up after its task, waiting for the next one. A supervisor starts and restarts them, and agents and the operator talk over a message bus. The human talks to one entry agent, which splits a shared goal into one slice per agent and asks the others for answers. Use this when each agent owns a repo or a tool and should keep what it learned between tasks. Each agent also holds memory while it waits, so count the RAM per agent before you start ten.
+### ORC-A2: Script Loop
+Plain code owns the loop: the order of steps, retries, timeouts, and what counts as done. Each step starts a fresh agent and passes its result on in files (AI-D8). Use this when the steps are known before the run starts, because code follows a fixed order every time and an agent choosing the order does not.
 
-### ORC-A3: Lead Agent With A Question Queue
+### ORC-A3: Long-Lived Agent Processes
+Each agent is its own OS process with its own git checkout and memory, and stays up after its task, waiting for the next one. A supervisor starts and restarts them, and agents and the operator talk over a message bus. The human talks to one entry agent, which splits a shared goal into one slice per agent and asks the others for answers. This breaks AI-D7 (start agents per job, not a roster) on purpose, so use it only when each agent owns a repo or a tool and must keep what it learned between tasks. Each agent also holds memory while it waits, so count the RAM per agent before you start ten.
+
+### ORC-A4: Lead Agent With A Question Queue
 You give a task to a lead agent, which breaks it down and hands parts to other agents. Agents ask questions as "structured questions with labeled options", and each level of the hierarchy "only escalates genuine ambiguities upward", so you answer from one queue instead of watching every agent. AgentBeacon drives Claude Code, Codex CLI, and other CLI agents, and calls itself an "early release". Its README does not say how one agent's files are kept apart from another's. Source: [3].
 
-### ORC-A4: Ticket Board For Agents
+### ORC-A5: Ticket Board For Agents
 Agents are staff on an org chart, and work is tickets with "a single assignee and execution locks", under goals and projects. Budgets exist per company, agent, project, and goal, with "warning thresholds and hard stops". Hires and finished work go through approval stages. Paperclip sends usage data by default; set `PAPERCLIP_TELEMETRY_DISABLED=1` to turn it off. Use this when several people hand work to agents and need to see who has what. Source: [4].
 
 ## ORC-B: Picking One
 
 ### ORC-B1: Start With Subagents
-Use subagents in one session (ORC-A1) until a run needs something it can't give: an agent that remembers between sessions, work that runs while you are away, or more than one person giving out work. Each step to the right in the ORC-A table adds a server, a database, or a process to keep running, and none of that makes one agent's output better.
+Use subagents in one session (ORC-A1), or a script loop (ORC-A2) when the steps are fixed, until a run needs something it can't give: an agent that remembers between sessions, work that runs while you are away, or more than one person giving out work. Each step to the right in the ORC-A table adds a server, a database, or a process to keep running, and none of that makes one agent's output better.
 
 ### ORC-B2: Pick By What Must Outlive The Session
-Name what has to be there tomorrow before you pick. If only the code has to last, git holds it and subagents are enough. If an agent's notes on a repo have to last, give each agent its own process and memory (ORC-A2). If the assignments and the record of who approved what have to last, use tickets (ORC-A4).
+Name what has to be there tomorrow before you pick. If only the code has to last, git holds it and subagents are enough. If an agent's notes on a repo have to last, give each agent its own process and memory (ORC-A3). If the assignments and the record of who approved what have to last, use tickets (ORC-A5).
 
 ### ORC-B3: Count The Shared Limits
 Agents that share one API key share its rate limit and its budget. Ten agents at once can hit the tokens-per-minute cap and fail on rate-limit errors that one agent never sees. Before you add agents, check the key's limit, and start fewer agents or space out their work.
@@ -57,7 +60,7 @@ Give each task exactly one assigned agent, and lock it while that agent works. T
 Let an agent create new files on its own, but hold each change to a file that already existed, and each delete, until a person allows it. Run reviewers with read-only access. No agent runs in a mode that skips confirmations, so the orchestrator decides each write, not the agent.
 
 ### ORC-C3: Progress Counts Only With Evidence
-Count a step as done only when the agent's report quotes the exit criterion, the command it ran, and that command's output. Anything else counts as zero. When an agent reports the same count three times in a row, mark it stalled and tell a person, because it is looping, not working. See `REWARD_HACKING.md`.
+Count a step as done only when the agent's report quotes the exit criterion, the command it ran, and that command's output. Anything else counts as zero, so an agent can't report progress it didn't make. To stop an agent that makes none, see AI-D9. See also `REWARD_HACKING.md`.
 
 ### ORC-C4: Questions Come With Choices
 When an agent needs a person, have it ask with labeled options and a free-text field, and let each level answer what it can before passing the question up. A person can answer a choice in seconds from a queue, and an open question from each of ten agents buries them. Source: [3].
@@ -65,11 +68,8 @@ When an agent needs a person, have it ask with labeled options and a free-text f
 ### ORC-C5: Break Waits Between Agents
 When agent A waits on agent B and B then asks A, return the second ask at once as deferred instead of letting both wait. Two agents waiting on each other hang until a timeout, and the timeout looks like a slow model, not a deadlock.
 
-### ORC-C6: Budget With A Hard Stop, And Expect It To Be Late
-Set a spend limit that stops the agent, not only one that warns. The stop acts on spend already recorded, so work in flight can run past it [4]. Set the limit below what you can afford to lose. For a loop of rounds, estimate the cost from the first round (AI-D, `CLAUDE.md` Subagents).
-
-### ORC-C7: Only The Result Comes Back
-Have each agent return its result, not its transcript. Each subagent works in its own conversation and only its last message reaches the parent [2], which keeps the parent's context for decisions. Ask for the result in a fixed format, so the parent can combine them without reading each one.
+### ORC-C6: A Spend Stop Comes Late
+Set a spend limit that stops the agents, not only one that warns, and set it below what you can afford to lose. The stop acts on spend already recorded, so work in flight runs past it [4]. To size the budget for a loop, see AI-D4.
 
 ## References
 
