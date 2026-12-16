@@ -114,6 +114,7 @@ Before resolving a thread, check the fix in the code. If the author resolved it 
 | `REPO.md` | Making a repo easier for agents to work in |
 | `REFERENCES.md` | Building something an outside repo already does |
 | `AI.md` | Starting out with AI agents, handing work to an agent, setting up a review loop, or helping a team adopt agents |
+| `ORCHESTRATION.md` | Picking or setting up a way to run several agents on one piece of work: subagents, long-lived agent processes, a lead agent with a question queue, or a ticket board for agents |
 | `REWARD_HACKING.md` | Building an AI agent flow (prompts, agent loops, evals), or checking an agent's work for shortcuts that fake a passing result |
 | `JAILBREAKS.md` | Building or reviewing an AI agent flow that reads outside text (web pages, email, issues, chat, tool results), holds private data or credentials, or can send anything out. Check the flow against each attack it lists |
 | `SECURITY.md` | Writing, reviewing, or auditing anything where one user's action can reach another user: a service with accounts, roles, or rooms, or a tool whose users share files, a directory, or a queue. Also when asked to find vulnerabilities; start at "Running an audit". The security rules for any program, including a single script, are CR-I in `CODE_REVIEW.md` |
