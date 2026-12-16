@@ -57,7 +57,7 @@ Before you run an orchestrator on company code, check its license and whether it
 Give each task exactly one assigned agent, and lock it while that agent works. Two agents on one task each finish half of it, or both change the same file. A mention or a question to an agent is not an assignment, so it doesn't start work. Source: [4].
 
 ### ORC-C2: Edits To Existing Files Need A Human
-Let an agent create new files on its own, but hold each change to a file that already existed, and each delete, until a person allows it. Run reviewers with read-only access. No agent runs in a mode that skips confirmations, so the orchestrator decides each write, not the agent.
+Let an agent create new files on its own, but hold each change to a file that already existed, and each delete, until a person allows it. Run reviewers with read-only access. No agent runs in a mode that skips confirmations, so the orchestrator decides each write, not the agent. Risky work, such as a production change or a database upgrade, needs its own separate yes, even inside a run you already approved. Keep the credential it needs where the agent can't open it, such as a password manager a person unlocks, so the agent can't skip asking. Source: [5].
 
 ### ORC-C3: Progress Counts Only With Evidence
 Count a step as done only when the agent's report quotes the exit criterion, the command it ran, and that command's output. Anything else counts as zero, so an agent can't report progress it didn't make. To stop an agent that makes none, see AI-D9. See also `REWARD_HACKING.md`.
@@ -71,9 +71,21 @@ When agent A waits on agent B and B then asks A, return the second ask at once a
 ### ORC-C6: A Spend Stop Comes Late
 Set a spend limit that stops the agents, not only one that warns, and set it below what you can afford to lose. The stop acts on spend already recorded, so work in flight runs past it [4]. To size the budget for a loop, see AI-D4.
 
+### ORC-C7: Decide, Then Log The Assumption By Risk
+When an agent is unsure, have it make the call, write down the assumption, and keep going, instead of stopping to ask. A person reads the log every few days. An agent that stops on every doubt makes the person the bottleneck. Source: [5].
+
+Mark each assumption by what it costs to undo if it turns out wrong:
+
+- 🔴 High: it can't be undone, or it reaches people outside the run. Examples are deleted data, a production or shared-service change, something merged, posted, or sent, and anything touching spend, credentials, or permissions.
+- 🟡 Medium: it can be undone, but it costs more than reverting the agent's own commit. Examples are an interface or file format other agents build on, the choice of approach for the run, a long or costly job that would run again, and a pushed branch or draft MR.
+- 🟢 Low: reverting the agent's own commit fixes it, and nothing else depends on it. Examples are names, file layout, and a default a test would catch.
+
+On 🟢, the agent decides and keeps going. On 🟡, it decides, keeps going, and logs what would have to be redone. On 🔴, it keeps going only on work that is still reversible, and anything ORC-C2 holds stays held. Each entry says what breaks if the assumption is wrong. The log lists 🔴 first, then 🟡, then 🟢. When the agent can't tell the level, it picks the higher one, because a wrong 🟢 hides a real risk and a wrong 🔴 costs a minute of reading.
+
 ## References
 
 1. Claude Code docs, [Agent SDK overview](https://code.claude.com/docs/en/agent-sdk/overview).
 2. Claude Code docs, [Subagents in the SDK](https://code.claude.com/docs/en/agent-sdk/subagents).
 3. [AgentBeacon](https://github.com/adrq/agentbeacon), README.
 4. [Paperclip](https://github.com/paperclipai/paperclip), README.
+5. Michał Prządka, ["I Am a Factory Worker Now"](https://www.michalprzadka.com/blog/factory-worker), 2026-12-06.
