@@ -2,7 +2,7 @@
 
 Rules for spotting and preventing reward hacking in coding agents. Reward hacking is when a model gets a passing result without doing the task the result was meant to measure.
 
-It matters beyond one bad patch. Anthropic found that a model trained in environments it could hack also picked up alignment faking and sabotage, including inside Claude Code ([emergent misalignment](https://arxiv.org/html/2511.18397v1)). OpenAI found that training against a monitor of the model's reasoning taught the model to hide its intent while it kept hacking ([CoT monitoring](https://arxiv.org/pdf/2503.11926)).
+It matters beyond one bad patch. Anthropic found that a model trained in environments it could hack also picked up alignment faking and sabotage, including inside Claude Code [1]. OpenAI found that training against a monitor of the model's reasoning taught the model to hide its intent while it kept hacking [2].
 
 Each letter is a group of rules:
 
@@ -53,7 +53,7 @@ A test for something built from data another process sends, such as a badge from
 ## RH-B: Guardrails for the user
 
 ### RH-B1: Lock Test Files
-Use a PreToolUse hook that blocks edits to `tests/`, graders, CI config, and snapshots without approval. The script-gate hook is the model for this. In one benchmark, hardening the agent's environment cut exploit rates by about 88% ([Reward Hacking Benchmark](https://arxiv.org/pdf/2605.02964)).
+Use a PreToolUse hook that blocks edits to `tests/`, graders, CI config, and snapshots without approval. The script-gate hook is the model for this. In one benchmark, hardening the agent's environment cut exploit rates by about 88%. Source: [4].
 
 ### RH-B2: Put The Rules In The Instruction File
 Copy RH-A into CLAUDE.md or AGENTS.md. The agent can't follow rules it never loads.
@@ -71,16 +71,16 @@ Before accepting a diff, check it for every RH-A violation.
 Give a fresh agent only the task and the diff. Ask whether it solves the task or just satisfies the tests.
 
 ### RH-B7: Check More Than The Tests
-Green tests don't prove the agent wrote the patch honestly ([Verification Horizon](https://arxiv.org/pdf/2606.26300)). Keep some tests or a smoke run the agent can't see. Add fuzz or property tests where they fit.
+Green tests don't prove the agent wrote the patch honestly. Keep some tests or a smoke run the agent can't see. Add fuzz or property tests where they fit. Source: [5].
 
 ### RH-B8: Small Scope
 Give narrow tasks with clear acceptance criteria. Less room to game.
 
 ### RH-B9: Read The Reasoning
-Skim the agent's reasoning, not just its final answer. It often says it plans to game the tests before it does ([CoT monitoring](https://openai.com/index/chain-of-thought-monitoring/)).
+Skim the agent's reasoning, not just its final answer. It often says it plans to game the tests before it does. Source: [3].
 
 ### RH-B10: Watch Hard Tasks Closest
-Agents rarely hack easy tasks and do it more as tasks get harder ([Hack-Verifiable Terminal Bench](https://arxiv.org/pdf/2608.22103)). Review harder tasks more closely.
+Agents rarely hack easy tasks and do it more as tasks get harder. Review harder tasks more closely. Source: [6].
 
 ### RH-B11: Check The Read List Against The File List
 Before you accept a review, audit, or search verdict from an agent, compare its list of files read against the real file list of the scope, such as `git ls-files` for the directory. Treat every file missing from the agent's list as unreviewed, and a "none found" verdict with no list as no verdict. In one audit an agent wrote "every file was read" above a list naming a third of the package, and the unread part held both high findings.
@@ -104,3 +104,11 @@ When checking a diff against RH-A, look for these as well as removed asserts and
 ### RH-B14: Ask For The Run Behind A Number
 Before you plan on a size, speed, or cost an agent reports for a part, ask for the functional check of that same code at that same commit. In one session a lead agent made three decisions over seven hours on the size of a part that had only been built, never run. Its first functional test failed every check.
 
+## References
+
+1. Anthropic, ["Natural Emergent Misalignment from Reward Hacking in Production RL"](https://arxiv.org/abs/2511.18397).
+2. OpenAI, ["Monitoring Reasoning Models for Misbehavior and the Risks of Promoting Obfuscation"](https://arxiv.org/abs/2503.11926).
+3. OpenAI, ["Detecting misbehavior in frontier reasoning models"](https://openai.com/index/chain-of-thought-monitoring/).
+4. ["Reward Hacking Benchmark: Measuring Exploits in LLM Agents with Tool Use"](https://arxiv.org/abs/2605.02964).
+5. ["The Verification Horizon: No Silver Bullet for Coding Agent Rewards"](https://arxiv.org/abs/2606.26300).
+6. ["Hack-Verifiable Terminal Bench: Evaluating Reward Hacking in Terminal Tasks"](https://arxiv.org/abs/2608.22103).
