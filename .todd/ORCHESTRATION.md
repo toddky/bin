@@ -23,7 +23,7 @@ The five approaches below go from least to most setup. Each one keeps everything
 | Lives past one session | No | In files only | Yes | Yes | Yes |
 
 ### ORC-A1: Subagents In One Session
-A parent agent starts child agents, each in its own conversation, and only the child's final message comes back to the parent (AI-D1). The Claude Agent SDK is "a library that runs the Claude Code binary", so you get Claude Code's tools and loop from Python or TypeScript. It caps nesting depth (3 by default) and can stop on a spend limit. Nothing runs after the parent exits, so there is nothing to keep up. Source: [1], [2].
+A parent agent starts child agents, each in its own conversation, and only the child's final message comes back to the parent (AI-D1). A library can run this from your own code, with a cap on how deep subagents nest and a spend limit that stops the run. Nothing runs after the parent exits, so there is nothing to keep up. Source: [1], [2].
 
 ### ORC-A2: Script Loop
 Plain code owns the loop: the order of steps, retries, timeouts, and what counts as done. Each step starts a fresh agent and passes its result on in files (AI-D8). Use this when the steps are known before the run starts, because code follows a fixed order every time and an agent choosing the order does not.
@@ -32,10 +32,10 @@ Plain code owns the loop: the order of steps, retries, timeouts, and what counts
 Each agent is its own OS process with its own git checkout and memory, and stays up after its task, waiting for the next one. A supervisor starts and restarts them, and agents and the operator talk over a message bus. The human talks to one entry agent, which splits a shared goal into one slice per agent and asks the others for answers. This breaks AI-D7 (start agents per job, not a roster) on purpose, so use it only when each agent owns a repo or a tool and must keep what it learned between tasks. Each agent also holds memory while it waits, so count the RAM per agent before you start ten.
 
 ### ORC-A4: Lead Agent With A Question Queue
-You give a task to a lead agent, which breaks it down and hands parts to other agents. Agents ask questions as "structured questions with labeled options", and each level of the hierarchy "only escalates genuine ambiguities upward", so you answer from one queue instead of watching every agent. AgentBeacon drives Claude Code, Codex CLI, and other CLI agents, and calls itself an "early release". Its README does not say how one agent's files are kept apart from another's. Source: [3].
+You give a task to a lead agent, which breaks it down and hands parts to other agents. Agents ask questions as "structured questions with labeled options", and each level of the hierarchy "only escalates genuine ambiguities upward", so you answer from one queue instead of watching every agent. Check how such a tool keeps one agent's files apart from another's, since the docs may not say. Source: [3].
 
 ### ORC-A5: Ticket Board For Agents
-Agents are staff on an org chart, and work is tickets with "a single assignee and execution locks", under goals and projects. Budgets exist per company, agent, project, and goal, with "warning thresholds and hard stops". Hires and finished work go through approval stages. Paperclip sends usage data by default; set `PAPERCLIP_TELEMETRY_DISABLED=1` to turn it off. Use this when several people hand work to agents and need to see who has what. Source: [4].
+Agents are staff on an org chart, and work is tickets with "a single assignee and execution locks", under goals and projects. Budgets exist per company, agent, project, and goal, with "warning thresholds and hard stops". Hires and finished work go through approval stages. Check whether it sends usage data, and turn that off for company work (ORC-B4). Use this when several people hand work to agents and need to see who has what. Source: [4].
 
 ## ORC-B: Picking One
 
@@ -43,13 +43,13 @@ Agents are staff on an org chart, and work is tickets with "a single assignee an
 Use subagents in one session (ORC-A1), or a script loop (ORC-A2) when the steps are fixed, until a run needs something it can't give: an agent that remembers between sessions, work that runs while you are away, or more than one person giving out work. Each step to the right in the ORC-A table adds a server, a database, or a process to keep running, and none of that makes one agent's output better.
 
 ### ORC-B2: Pick By What Must Outlive The Session
-Name what has to be there tomorrow before you pick. If only the code has to last, git holds it and subagents are enough. If an agent's notes on a repo have to last, give each agent its own process and memory (ORC-A3). If the assignments and the record of who approved what have to last, use tickets (ORC-A5).
+Name what has to be there tomorrow before you pick. If only the code has to last, git holds it and subagents are enough. If an agent's notes on a repo have to last, give each agent its own process and memory (ORC-A3). If the assignments and the record of who approved what have to last, use tickets (ORC-A5). Whichever you pick, when more than one person approves agent work, check that it logs each approval with who gave it and when. Without that log, nobody can later tell whether a bad change was approved or slipped through. Source: [4].
 
 ### ORC-B3: Count The Shared Limits
 Agents that share one API key share its rate limit and its budget. Ten agents at once can hit the tokens-per-minute cap and fail on rate-limit errors that one agent never sees. Before you add agents, check the key's limit, and start fewer agents or space out their work.
 
 ### ORC-B4: Read The License And What It Sends Home
-Before you run an orchestrator on company code, check its license and whether it sends usage data, since it sees every prompt and every file the agents touch. For example, AgentBeacon is AGPL-3.0 [3], Paperclip is MIT with telemetry on by default [4], and products built on the Agent SDK must sign in with an API key, not a claude.ai login [1].
+Before you run an orchestrator on company code, check its license and whether it sends usage data, since it sees every prompt and every file the agents touch. Also check how it must sign in to the model provider, since some providers allow only an API key for tools built on their SDK. Source: [1], [3], [4].
 
 ### ORC-B5: Check It Can Pause And Steer
 Before you pick an orchestrator, check two things: it can pause an agent until a person approves, and you can send a running agent a correction partway through its task. ORC-C2 and ORC-C7 need the pause, and fixing a wrong direction early needs the correction. A tool that lacks either ends up with workarounds built on top of it. Source: [6].
