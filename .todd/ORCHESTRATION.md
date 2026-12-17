@@ -1,15 +1,67 @@
 # Orchestration
 
-Ways to run more than one AI agent on the same piece of work, how they compare, and the rules that hold whichever one you pick.
-`AI.md` section AI-D covers when to split work, how to budget a loop, and when to stop a stuck agent. This file doesn't repeat those, and covers what runs the agents once you have split the work.
+Ways to have more than one AI agent work on the same task: the patterns for dividing and checking the work, what runs the agents, and the rules that hold whichever you pick.
+`AI.md` section AI-D covers when to split work, how to budget a loop, and when to stop a stuck agent. This file doesn't repeat those.
 
 | Section | Covers |
 |---|---|
-| ORC-A | The approaches |
-| ORC-B | Picking one |
-| ORC-C | Rules for any approach |
+| ORC-A | Patterns: how the agents divide and check the work |
+| ORC-B | Picking a pattern and a setup |
+| ORC-C | What runs the agents |
+| ORC-D | Rules for any setup |
 
-## ORC-A: The Approaches
+## ORC-A: Patterns
+
+A pattern says what each agent does and how their results combine. Any pattern can run on any setup in ORC-C, and one task often uses more than one pattern, such as lanes whose work each goes through a verifier.
+
+| Pattern | Agents | Use it when | Costs |
+|---|---|---|---|
+| Builder and verifier | One builds, one checks | Almost always | One extra agent per round |
+| Split into lanes | One per independent part | The parts don't touch the same files | A merge at the end |
+| Best of N | N independent attempts at the same task | A check can rank the results | N times the tokens |
+| Council, blind vote | Several different models | A judgment call no test can settle | Several models, and a tie goes to a person |
+| Team of reviewers | One per kind of finding | A change worth more than one look | More findings to sort |
+| Cascade | A cheap model first, a strong one if it fails | Most tasks are routine and a check runs | A wasted cheap attempt on hard tasks |
+
+### ORC-A1: Builder And Verifier
+One agent builds, and a second agent that didn't write the work checks it against the goal and runs the checks. The verifier can't edit, so it can't fix a problem quietly instead of reporting it. The builder fixes what the verifier reports, and the same verifier checks again (AI-B2), until it passes or the loop hits its stop limit (AI-D9). An agent checking its own work shares the blind spots that made the mistake. The verifier can also be an attacker: instead of reading the work, it tries to break it with failing tests, bad inputs, or exploits. Its finding is then a run that fails, which the builder can't argue with.
+
+### ORC-A2: Split Into Lanes
+Divide the task into parts that don't touch the same files, give each part its own agent and checkout, and run them at once. Merge at the end, and run the checks on the merged result, because each lane passing alone doesn't mean they work together. If two lanes need the same file, the split is wrong, so redraw it or run those parts one after the other. Many lanes at once is often called a swarm (AI-D6).
+
+### ORC-A3: Best Of N
+Give the same task to N agents that work independently and can't see each other's attempts, and keep the result that does best on a check that runs, such as the tests or a benchmark. Pick by the check, not by which answer reads best, since a judge that reads the answers favors the most confident one. Use it when attempts vary a lot and the check is cheap. Close to AI-A9, which builds each option to choose between them.
+
+### ORC-A4: Council Of Models, Blind Vote
+Ask several different models the same question, and have each answer independently, without seeing the others' answers. Then have each one rank all the answers with the authors hidden, so no model favors its own answer or a vendor's. Use different models, because copies of one model share the same blind spots and agree on the same mistake. Use it for a judgment call no test settles, such as a design choice or a root cause. When the vote splits, take the question to a person, since a majority of models isn't evidence.
+
+### ORC-A5: Team Of Reviewers
+Run several reviewers at once, each looking for one kind of finding, such as correctness, security, or whether the change should exist at all, and none seeing the others' reports. When two reviewers contradict each other on a fact, run the command or read the line that settles it before you report either claim. This is the two-pass `/todd` review, a code review and a devil's advocate pass.
+
+### ORC-A6: Cascade
+Give the task to a cheap model first, run the check, and send it to a stronger model only when the check fails. Most routine tasks pass on the first try, so the strong model's cost goes only to the hard ones. Pass the failed attempt and its check output along, so the stronger model starts from the failure. Use it only with a check that runs, because without one the cheap model's wrong answer goes straight through.
+
+## ORC-B: Picking One
+
+### ORC-B1: Pick The Pattern By What Can Check The Work
+Start with builder and verifier (ORC-A1), and add a pattern only for a need it leaves open. When a test or benchmark can rank results, add best of N if attempts vary a lot, or a cascade if most tasks are routine. When no test settles the question, use a council or a team of reviewers. Split into lanes only when the parts share no files, and keep a verifier in each lane.
+
+### ORC-B2: Start With Subagents
+Use subagents in one session (ORC-C1), or a script loop (ORC-C2) when the steps are fixed, until a run needs something it can't give: an agent that remembers between sessions, work that runs while you are away, or more than one person giving out work. Each step to the right in the ORC-C table adds a server, a database, or a process to keep running, and none of that makes one agent's output better.
+
+### ORC-B3: Pick By What Must Outlive The Session
+Name what has to be there tomorrow before you pick. If only the code has to last, git holds it and subagents are enough. If an agent's notes on a repo have to last, give each agent its own process and memory (ORC-C3). If the assignments and the record of who approved what have to last, use tickets (ORC-C5). Whichever you pick, when more than one person approves agent work, check that it logs each approval with who gave it and when. Without that log, nobody can later tell whether a bad change was approved or slipped through. Source: [4].
+
+### ORC-B4: Count The Shared Limits
+Agents that share one API key share its rate limit and its budget. Ten agents at once can hit the tokens-per-minute cap and fail on rate-limit errors that one agent never sees. Before you add agents, check the key's limit, and start fewer agents or space out their work.
+
+### ORC-B5: Read The License And What It Sends Home
+Before you run an orchestrator on company code, check its license and whether it sends usage data, since it sees every prompt and every file the agents touch. Also check how it must sign in to the model provider, since some providers allow only an API key for tools built on their SDK. Source: [1], [3], [4].
+
+### ORC-B6: Check It Can Pause And Steer
+Before you pick an orchestrator, check two things: it can pause an agent until a person approves, and you can send a running agent a correction partway through its task. ORC-D2 and ORC-D7 need the pause, and fixing a wrong direction early needs the correction. A tool that lacks either ends up with workarounds built on top of it. Source: [6].
+
+## ORC-C: What Runs The Agents
 
 The five approaches below go from least to most setup. Each one keeps everything the one before it has, and adds something to run and look after.
 
@@ -22,59 +74,42 @@ The five approaches below go from least to most setup. Each one keeps everything
 | State kept | Session transcripts | The files each step writes | A git workspace, a memory store, and a progress log per agent | A database and a shared wiki per project | A database with an activity log and budgets |
 | Lives past one session | No | In files only | Yes | Yes | Yes |
 
-### ORC-A1: Subagents In One Session
+### ORC-C1: Subagents In One Session
 A parent agent starts child agents, each in its own conversation, and only the child's final message comes back to the parent (AI-D1). A library can run this from your own code, with a cap on how deep subagents nest and a spend limit that stops the run. Nothing runs after the parent exits, so there is nothing to keep up. Source: [1], [2].
 
-### ORC-A2: Script Loop
+### ORC-C2: Script Loop
 Plain code owns the loop: the order of steps, retries, timeouts, and what counts as done. Each step starts a fresh agent and passes its result on in files (AI-D8). Use this when the steps are known before the run starts, because code follows a fixed order every time and an agent choosing the order does not.
 
-### ORC-A3: Long-Lived Agent Processes
+### ORC-C3: Long-Lived Agent Processes
 Each agent is its own OS process with its own git checkout and memory, and stays up after its task, waiting for the next one. A supervisor starts and restarts them, and agents and the operator talk over a message bus. The human talks to one entry agent, which splits a shared goal into one slice per agent and asks the others for answers. This breaks AI-D7 (start agents per job, not a roster) on purpose, so use it only when each agent owns a repo or a tool and must keep what it learned between tasks. Each agent also holds memory while it waits, so count the RAM per agent before you start ten.
 
-### ORC-A4: Lead Agent With A Question Queue
+### ORC-C4: Lead Agent With A Question Queue
 You give a task to a lead agent, which breaks it down and hands parts to other agents. Agents ask questions as "structured questions with labeled options", and each level of the hierarchy "only escalates genuine ambiguities upward", so you answer from one queue instead of watching every agent. Check how such a tool keeps one agent's files apart from another's, since the docs may not say. Source: [3].
 
-### ORC-A5: Ticket Board For Agents
-Agents are staff on an org chart, and work is tickets with "a single assignee and execution locks", under goals and projects. Budgets exist per company, agent, project, and goal, with "warning thresholds and hard stops". Hires and finished work go through approval stages. Check whether it sends usage data, and turn that off for company work (ORC-B4). Use this when several people hand work to agents and need to see who has what. Source: [4].
+### ORC-C5: Ticket Board For Agents
+Agents are staff on an org chart, and work is tickets with "a single assignee and execution locks", under goals and projects. Budgets exist per company, agent, project, and goal, with "warning thresholds and hard stops". Hires and finished work go through approval stages. Check whether it sends usage data, and turn that off for company work (ORC-B5). Use this when several people hand work to agents and need to see who has what. Source: [4].
 
-## ORC-B: Picking One
+## ORC-D: Rules For Any Setup
 
-### ORC-B1: Start With Subagents
-Use subagents in one session (ORC-A1), or a script loop (ORC-A2) when the steps are fixed, until a run needs something it can't give: an agent that remembers between sessions, work that runs while you are away, or more than one person giving out work. Each step to the right in the ORC-A table adds a server, a database, or a process to keep running, and none of that makes one agent's output better.
-
-### ORC-B2: Pick By What Must Outlive The Session
-Name what has to be there tomorrow before you pick. If only the code has to last, git holds it and subagents are enough. If an agent's notes on a repo have to last, give each agent its own process and memory (ORC-A3). If the assignments and the record of who approved what have to last, use tickets (ORC-A5). Whichever you pick, when more than one person approves agent work, check that it logs each approval with who gave it and when. Without that log, nobody can later tell whether a bad change was approved or slipped through. Source: [4].
-
-### ORC-B3: Count The Shared Limits
-Agents that share one API key share its rate limit and its budget. Ten agents at once can hit the tokens-per-minute cap and fail on rate-limit errors that one agent never sees. Before you add agents, check the key's limit, and start fewer agents or space out their work.
-
-### ORC-B4: Read The License And What It Sends Home
-Before you run an orchestrator on company code, check its license and whether it sends usage data, since it sees every prompt and every file the agents touch. Also check how it must sign in to the model provider, since some providers allow only an API key for tools built on their SDK. Source: [1], [3], [4].
-
-### ORC-B5: Check It Can Pause And Steer
-Before you pick an orchestrator, check two things: it can pause an agent until a person approves, and you can send a running agent a correction partway through its task. ORC-C2 and ORC-C7 need the pause, and fixing a wrong direction early needs the correction. A tool that lacks either ends up with workarounds built on top of it. Source: [6].
-
-## ORC-C: Rules For Any Approach
-
-### ORC-C1: One Owner Per Task
+### ORC-D1: One Owner Per Task
 Give each task exactly one assigned agent, and lock it while that agent works. Two agents on one task each finish half of it, or both change the same file. A mention or a question to an agent is not an assignment, so it doesn't start work. Source: [4].
 
-### ORC-C2: Edits To Existing Files Need A Human
+### ORC-D2: Edits To Existing Files Need A Human
 Let an agent create new files on its own, but hold each change to a file that already existed, and each delete, until a person allows it. Run reviewers with read-only access. No agent runs in a mode that skips confirmations, so the orchestrator decides each write, not the agent. Risky work, such as a production change or a database upgrade, needs its own separate yes, even inside a run you already approved. Keep the credential it needs where the agent can't open it, such as a password manager a person unlocks, so the agent can't skip asking. Source: [5].
 
-### ORC-C3: Progress Counts Only With Evidence
+### ORC-D3: Progress Counts Only With Evidence
 Count a step as done only when the agent's report quotes the exit criterion, the command it ran, and that command's output. Anything else counts as zero, so an agent can't report progress it didn't make. To stop an agent that makes none, see AI-D9. See also `REWARD_HACKING.md`.
 
-### ORC-C4: Questions Come With Choices
+### ORC-D4: Questions Come With Choices
 When an agent needs a person, have it ask with labeled options and a free-text field, and let each level answer what it can before passing the question up. A person can answer a choice in seconds from a queue, and an open question from each of ten agents buries them. Source: [3].
 
-### ORC-C5: Break Waits Between Agents
+### ORC-D5: Break Waits Between Agents
 When agent A waits on agent B and B then asks A, return the second ask at once as deferred instead of letting both wait. Two agents waiting on each other hang until a timeout, and the timeout looks like a slow model, not a deadlock.
 
-### ORC-C6: A Spend Stop Comes Late
+### ORC-D6: A Spend Stop Comes Late
 Set a spend limit that stops the agents, not only one that warns, and set it below what you can afford to lose. The stop acts on spend already recorded, so work in flight runs past it [4]. To size the budget for a loop, see AI-D4.
 
-### ORC-C7: Decide, Then Log The Assumption By Risk
+### ORC-D7: Decide, Then Log The Assumption By Risk
 When an agent is unsure, have it make the call, write down the assumption, and keep going, instead of stopping to ask. A person reads the log every few days. An agent that stops on every doubt makes the person the bottleneck. Source: [5].
 
 Mark each assumption by what it costs to undo if it turns out wrong:
@@ -83,9 +118,9 @@ Mark each assumption by what it costs to undo if it turns out wrong:
 - 🟡 Medium: it can be undone, but it costs more than reverting the agent's own commit. Examples are an interface or file format other agents build on, the choice of approach for the run, a long or costly job that would run again, and a pushed branch or draft MR.
 - 🟢 Low: reverting the agent's own commit fixes it, and nothing else depends on it. Examples are names, file layout, and a default a test would catch.
 
-On 🟢, the agent decides and keeps going. On 🟡, it decides, keeps going, and logs what would have to be redone. On 🔴, it keeps going only on work that is still reversible, and anything ORC-C2 holds stays held. Each entry says what breaks if the assumption is wrong. The log lists 🔴 first, then 🟡, then 🟢. When the agent can't tell the level, it picks the higher one, because a wrong 🟢 hides a real risk and a wrong 🔴 costs a minute of reading.
+On 🟢, the agent decides and keeps going. On 🟡, it decides, keeps going, and logs what would have to be redone. On 🔴, it keeps going only on work that is still reversible, and anything ORC-D2 holds stays held. Each entry says what breaks if the assumption is wrong. The log lists 🔴 first, then 🟡, then 🟢. When the agent can't tell the level, it picks the higher one, because a wrong 🟢 hides a real risk and a wrong 🔴 costs a minute of reading.
 
-### ORC-C8: Report The Cleanup, Check When It's Missing
+### ORC-D8: Report The Cleanup, Check When It's Missing
 Have each agent remove its own worktrees and temp files as its last step, and name the removed paths in its final report. When the report doesn't name them, or the agent crashed, timed out, or hit a spend stop before it reported, the agent that started it checks those paths and removes what is left. An agent that is stopped never runs its last step, so silence doesn't mean it cleaned up. Source: [5].
 
 ## References
