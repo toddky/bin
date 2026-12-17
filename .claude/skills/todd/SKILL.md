@@ -109,6 +109,7 @@ Before resolving a thread, check the fix in the code. If the author resolved it 
 | `HUMAN.md` | Writing anything people read |
 | `MESSAGES.md` | Writing Slack, email, MR/PR comments or descriptions, Jira comments or descriptions, or commit messages (with `HUMAN.md`) |
 | `DOCUMENT.md` | Writing notes, design docs, or published pages |
+| `MARKDOWN.md` | Writing or editing a Markdown file: its headings, lists, code blocks, or source citations |
 | `REQUIREMENTS.md` | Gathering or writing a requirements document |
 | `PRESENTATION.md` | Building, outlining, or reviewing a presentation or slide deck |
 | `PROJECT.md` | Laying out a new repo or moving files around in one |
