@@ -9,6 +9,7 @@ Rules for text sent to people: Slack, email, MR and PR comments and descriptions
 | MSG-A | Structure |
 | MSG-B | What to leave out |
 | MSG-C | Mentions |
+| MSG-D | Evidence |
 
 ## MSG-A: Structure
 
@@ -42,3 +43,8 @@ Secondary recipients go at the bottom on their own line as `cc @username`. Never
 
 ### MSG-C3: First Names In Prose
 Slack renders `@` mentions with the user's full display name, and you can't shorten it to a first name inside a real mention. In prose that isn't a mention, use the first name only.
+
+## MSG-D: Evidence
+
+### MSG-D1: Cite The Source Of Each Claim
+In an MR, PR or Jira description, each factual claim names where a reader can check it: a file and line, a log or CI job, a doc page, or the command that shows it. Mark a claim you couldn't check as unverified, or leave it out.
