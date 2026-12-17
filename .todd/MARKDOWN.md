@@ -47,7 +47,7 @@ Use `-` for a list whose order doesn't matter. Use `1.` when the steps run in or
 Put commands, code, and file contents in a fenced block, and name the language after the opening fence, such as `bash` or `markdown`. Put a command, path, flag, or id inside a sentence in backticks. The reader can then copy it exactly, and nothing in it is read as Markdown.
 
 ### MD-C2: Cite Sources By Number
-When a file cites outside sources, end the claim with `Source: [n].`, or put `[n]` after the claim inside a sentence. List the sources in a `## References` section at the end, numbered in the order they first appear, each with its author, a linked title, and a date. Give a source only to a claim that needs one; a rule that is plain sense needs none. Not a link in the middle of a rule, which hides where the rule ends and the evidence begins.
+When a file cites outside sources, end the claim with `Source: [n].`, or put `[n]` after the claim inside a sentence. List the sources in a `## References` section at the end, numbered in the order they first appear. Give each one its author, a linked title, and a date. Give a source only to a claim that needs one; a rule that is plain sense needs none. Don't put a link in the middle of a rule, because it hides where the rule ends and the evidence begins.
 
 ### MD-C3: No Raw HTML
 Write plain Markdown, with no HTML tags. Chat tools, terminals, and some renderers show the tags as text.
