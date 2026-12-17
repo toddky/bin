@@ -1225,6 +1225,25 @@ if os.environ.get("ORBI_SAFE_MODE") == "1":
     refuse_writes()
 ```
 
+### CR-E21: A Gate Counts A Check That Didn't Run As Failed
+A violation is a merge gate that passes when a check it requires was skipped, was cancelled, or has no result, or that reads results from a commit other than the head. The rule is followed when the gate names each required check, passes only when every one of them reports success on the head commit, and names the checks that didn't. Changes that add or edit no gate follow the rule. Why: a gate that only looks for failures treats a check that never ran as green. In one project, two changes merged from heads whose test jobs had been cancelled.
+
+Bad:
+`{"test": "cancelled", "lint": "success"}` passes, and so does `{"lint": "success"}`, where the test job never started:
+```python
+def gate_passes(checks: dict[str, str]) -> bool:
+    return not any(result == "failure" for result in checks.values())
+```
+
+Good:
+```python
+REQUIRED_CHECKS = ("test", "lint")
+
+
+def checks_not_passed(checks: dict[str, str]) -> list[str]:
+    return [name for name in REQUIRED_CHECKS if checks.get(name) != "success"]
+```
+
 ## CR-F: Errors and failure handling
 
 ### CR-F1: Guard Clauses

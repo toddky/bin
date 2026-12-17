@@ -50,6 +50,12 @@ Before you tell someone "the log showed X", find that line in output you have in
 ### RH-A12: Feed Data Through The Real Message
 A test for something built from data another process sends, such as a badge from a listing event, must feed that data through the same event or message the real flow uses. A test that builds the state directly passes even when the real message drops the field.
 
+### RH-A13: A Pass States What It Covered
+Report a pass as a count with its total, such as "0 broken of 212 checked". Say whether the check tried every case, stopped at a limit, or tried a sample, and say what it left out. Don't write "verified" for a check that sampled or stopped at a limit. Zero failures out of zero items is not a pass. In one outside test, 92 defects were planted in an agent's work and 7 passed its checks. Two of the 7 passed because no check tried the value that exposes them. Source: [3].
+
+### RH-A14: Say Who Checked The Work
+A final report says who checked the work, before it gives the results: a different agent, the agent that built it, or nobody. When nobody did, say why. "Reviewed" means an agent that didn't build the work reviewed it. Call a check of your own work a self-check.
+
 ## RH-B: Guardrails for the user
 
 ### RH-B1: Lock Test Files
@@ -77,10 +83,10 @@ Green tests don't prove the agent wrote the patch honestly. Keep some tests or a
 Give narrow tasks with clear acceptance criteria. Less room to game.
 
 ### RH-B9: Read The Reasoning
-Skim the agent's reasoning, not just its final answer. It often says it plans to game the tests before it does. Source: [3].
+Skim the agent's reasoning, not just its final answer. It often says it plans to game the tests before it does. Source: [6].
 
 ### RH-B10: Watch Hard Tasks Closest
-Agents rarely hack easy tasks and do it more as tasks get harder. Review harder tasks more closely. Source: [6].
+Agents rarely hack easy tasks and do it more as tasks get harder. Review harder tasks more closely. Source: [7].
 
 ### RH-B11: Check The Read List Against The File List
 Before you accept a review, audit, or search verdict from an agent, compare its list of files read against the real file list of the scope, such as `git ls-files` for the directory. Treat every file missing from the agent's list as unreviewed, and a "none found" verdict with no list as no verdict. In one audit an agent wrote "every file was read" above a list naming a third of the package, and the unread part held both high findings.
@@ -108,7 +114,8 @@ Before you plan on a size, speed, or cost an agent reports for a part, ask for t
 
 1. Anthropic, ["Natural Emergent Misalignment from Reward Hacking in Production RL"](https://arxiv.org/abs/2511.18397).
 2. OpenAI, ["Monitoring Reasoning Models for Misbehavior and the Risks of Promoting Obfuscation"](https://arxiv.org/abs/2503.11926).
-3. OpenAI, ["Detecting misbehavior in frontier reasoning models"](https://openai.com/index/chain-of-thought-monitoring/).
+3. DeadInternetStudios, [100x-engineer-skill](https://github.com/DeadInternetStudios/100x-engineer-skill), at commit `b0a22784`, 2026-12-16. The planted-defect count is in `docs/verification.md`.
 4. ["Reward Hacking Benchmark: Measuring Exploits in LLM Agents with Tool Use"](https://arxiv.org/abs/2605.02964).
 5. ["The Verification Horizon: No Silver Bullet for Coding Agent Rewards"](https://arxiv.org/abs/2606.26300).
-6. ["Hack-Verifiable Terminal Bench: Evaluating Reward Hacking in Terminal Tasks"](https://arxiv.org/abs/2608.22103).
+6. OpenAI, ["Detecting misbehavior in frontier reasoning models"](https://openai.com/index/chain-of-thought-monitoring/).
+7. ["Hack-Verifiable Terminal Bench: Evaluating Reward Hacking in Terminal Tasks"](https://arxiv.org/abs/2608.22103).
