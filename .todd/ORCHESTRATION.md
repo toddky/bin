@@ -22,9 +22,10 @@ A pattern says what each agent does and how their results combine. Patterns nest
 | Council, blind vote | Several different models | A judgment call no test can settle | Several models, and a tie goes to a person |
 | Team of reviewers | One per kind of finding | A change worth more than one look | More findings to sort |
 | Cascade | A cheap model first, a strong one if it fails | Most tasks are routine and a check runs | A wasted cheap attempt on hard tasks |
+| Researchers and one writer | Several read-only agents, one that writes | The answer needs more reading than one agent can hold | Many times the tokens of one agent |
 
 ### ORC-A1: Builder And Verifier
-One agent builds, and a second agent that didn't write the work checks it against the goal and runs the checks. The verifier can't edit, so it can't fix a problem quietly instead of reporting it. The builder fixes what the verifier reports, and the same verifier checks again (AI-B2), until it passes or the loop hits its stop limit (AI-D9). An agent checking its own work shares the blind spots that made the mistake. The verifier can also be an attacker: instead of reading the work, it tries to break it with failing tests, bad inputs, or exploits. Its finding is then a run that fails, which the builder can't argue with. Source: [7], evaluator-optimizer.
+One agent builds, and a second agent that didn't write the work checks it against the goal and runs the checks. The verifier can't edit, so it can't fix a problem quietly instead of reporting it. The builder fixes what the verifier reports, and the same verifier checks again (AI-B2), until it passes or the loop hits its stop limit (AI-D9). An agent checking its own work shares the blind spots that made the mistake. The verifier can also be an attacker: instead of reading the work, it tries to break it with failing tests, bad inputs, or exploits. Its finding is then a run that fails, which the builder can't argue with. Start the verifier with none of the builder's conversation: give it the goal and the diff, because a verifier that inherits the builder's reasoning tends to agree with it. A worker that continues the lead's work is the opposite case, and gets the lead's context so it doesn't have to find the same evidence again. Source: [7], evaluator-optimizer; [10]; [12].
 
 ### ORC-A2: Split Into Lanes
 Divide the task into parts that don't touch the same files, give each part its own checkout, and run them at once. A lane can be one agent or a whole pattern: a builder and verifier in one lane, best of N in the lane whose approach is unclear, and a single agent in a lane that is routine. Merge at the end, and run the checks on the merged result, because each lane passing alone doesn't mean they work together. If two lanes need the same file, the split is wrong, so redraw it or run those parts one after the other. Many lanes at once is often called a swarm (AI-D6). Source: [7], sectioning.
@@ -41,6 +42,9 @@ Run several reviewers at once, each looking for one kind of finding, such as cor
 ### ORC-A6: Cascade
 Give the task to a cheap model first, run the check, and send it to a stronger model only when the check fails. Most routine tasks pass on the first try, so the strong model's cost goes only to the hard ones. Pass the failed attempt and its check output along, so the stronger model starts from the failure. Use it only with a check that runs, because without one the cheap model's wrong answer goes straight through.
 
+### ORC-A7: Researchers And One Writer
+Give each of several agents one question to answer by reading: a part of the code, a set of logs, a topic on the web. None of them edits anything. Each returns a short summary of what it found and where, and one agent that holds the plan combines the summaries and does all the writing. Reading splits cleanly, because two agents that read the same thing cost only tokens, and two agents that write the same thing conflict. Give each researcher a full brief (ORC-D9), since with a vague one they search for the same things. Source: [8], [11].
+
 ## ORC-B: Building A Team
 
 A team is the set of patterns a task runs through, in order, with one agent per role. Build it from the task, not from the tools you have.
@@ -51,10 +55,11 @@ A team is the set of patterns a task runs through, in order, with one agent per 
 | Clear goal, several parts | A feature that touches several modules | Lanes, each with a builder and verifier, then the checks on the merged result, then a team of reviewers |
 | Open approach, and a check can rank it | A speedup, a hard bug, a flaky test | Best of N on the approach, then builder and verifier on the winner |
 | Open approach, and no test settles it | A design, an interface, a root cause | A council on the plan before anyone builds, then the team for the task the plan turns into |
+| A question, not a change | An investigation, a survey of the code, a comparison of options | Researchers and one writer |
 | Risky | Production, security, data migration, anything posted or sent | Whatever the task above needs, plus an attacker as the verifier and a person's yes (ORC-D2) |
 
 ### ORC-B1: Size The Team To The Task
-Give a routine task a builder and a verifier, and stop there. Add agents as the task gets harder or the approach gets less clear. In one published system, the guidance was 1 agent for simple fact-finding, 2 to 4 subagents for a direct comparison, and more than 10 for complex research. That system used about 15 times the tokens of a chat, so a team pays off only when the task is worth that. Source: [8].
+Give a routine task a builder and a verifier, and stop there. Add agents as the task gets harder or the approach gets less clear. In one published system, the guidance was 1 agent for simple fact-finding, 2 to 4 subagents for a direct comparison, and more than 10 for complex research. That system used about 15 times the tokens of a chat, so a team pays off only when the task is worth that. A team also fails in ways one agent doesn't: a study of 1,642 runs across 7 open-source multi-agent frameworks found a "41% to 86.7% failure rate", and found the failures "often stem from system design issues". Those were older frameworks, so read the numbers as a warning, not as a rate to expect. Source: [8], [13].
 
 ### ORC-B2: Put The Extra Agents Up Front On Hard Tasks
 On a hard task, spend the extra agents on the plan or the approach, with a council or best of N, before anyone builds. A wrong approach wastes every step after it, and no verifier at the end can fix it, only reject it. On a simple task the approach is obvious and a test catches the mistakes, so a builder and a verifier are enough.
@@ -67,14 +72,18 @@ Each pattern has an up-front form:
 - Council, blind vote: several models each propose a design or a root cause, then rank the proposals with the authors hidden.
 - Team of reviewers: reviewers read the plan, each for one thing, such as security, cost, or whether it needs to exist at all.
 - Cascade: a cheap model drafts the plan, and a strong model redoes it only when the verifier rejects the draft.
+- Researchers and one writer: researchers each answer one open question about the code or the problem, and one agent writes the plan from their findings.
 
-### ORC-B3: Don't Split Work That Shares Context
-Keep a task with one agent when its parts depend on each other step by step or all need the same context. Agents pass each other summaries, and the detail the next part needed is what the summary drops. Most coding tasks have fewer truly parallel parts than research does, so expect fewer lanes than parts. Source: [8].
+### ORC-B3: Many Readers, One Writer
+Use extra agents to read, research, and review, and keep the edits with one agent. Every edit carries decisions nobody wrote down, such as a name, a style, or a format, and two agents writing in parallel make those decisions differently. In one example, a game was split between two agents, and one built a background in the style of a different game while the other built a character that matched neither. Run writers in parallel only as lanes (ORC-A2) that share no files and no open decisions. Source: [9], [10], [11].
 
-### ORC-B4: Write The Team Into The Plan
+### ORC-B4: Don't Split Work That Shares Context
+Keep a task with one agent when its parts depend on each other step by step or all need the same context. Agents pass each other summaries, and the detail the next part needed is what the summary drops. Most coding tasks have fewer truly parallel parts than research does, so expect fewer lanes than parts. Before you split, settle every decision the parts share, such as an interface, a name, or a file format, and write it where every agent reads it at the start. Handing each agent the original task isn't enough, because the lead has already read things and made choices that change what each part means. A test for a real lane: you can brief it in a short paragraph plus file paths, and it never needs to know what another agent is deciding. Source: [8], [9].
+
+### ORC-B5: Write The Team Into The Plan
 Before the run starts, write down the patterns in order, the role of each agent, what each hands to the next, and the stop limit and budget for each loop. A person can then check the team against the task in a minute, and a run that drifts from it shows up as a difference from the plan. Show it as a picture, not a paragraph (AI-A10).
 
-### ORC-B5: Grow The Team Only After A Miss
+### ORC-B6: Grow The Team Only After A Miss
 Add a pattern to a team only when a run has missed something that pattern would have caught, and name the miss. Ask "did this problem bite us already, or are you doing this just in case?" A pattern added in case costs tokens on every run and finds nothing. Source: [5].
 
 ## ORC-C: What Runs The Agents
@@ -154,6 +163,9 @@ On 🟢, the agent decides and keeps going. On 🟡, it decides, keeps going, an
 ### ORC-D8: Report The Cleanup, Check When It's Missing
 Have each agent remove its own worktrees and temp files as its last step, and name the removed paths in its final report. When the report doesn't name them, or the agent crashed, timed out, or hit a spend stop before it reported, the agent that started it checks those paths and removes what is left. An agent that is stopped never runs its last step, so silence doesn't mean it cleaned up. Source: [5].
 
+### ORC-D9: A Brief Has Four Parts
+When one agent hands work to another, the brief states the objective, the format of the result, the tools and sources to use, and the boundaries: what not to touch, the budget, and when to stop. Without these, agents repeat each other's work or leave gaps. In one case a lead sent three agents the same one-line topic, and two of them did the same searches. The rules for what goes in each part are AI-A2, AI-A4, and AI-A8. Source: [8].
+
 ## References
 
 1. Claude Code docs, [Agent SDK overview](https://code.claude.com/docs/en/agent-sdk/overview).
@@ -164,3 +176,8 @@ Have each agent remove its own worktrees and temp files as its last step, and na
 6. Alexander Osmonov, ["What every Agent Harness is missing"](https://glass.ramp.com/news/what-every-agent-harness-is-missing), Ramp, 2026-12-09.
 7. Erik Schluntz and Barry Zhang, Anthropic, ["Building Effective Agents"](https://www.anthropic.com/engineering/building-effective-agents), 2024-12-19. Pattern names are as in the article.
 8. Anthropic, ["How we built our multi-agent research system"](https://www.anthropic.com/engineering/multi-agent-research-system), 2025-06-13.
+9. Walden Yan, Cognition, ["Don't Build Multi-Agents"](https://cognition.com/blog/dont-build-multi-agents), 2025-06-12.
+10. Walden Yan, Cognition, ["Multi-Agents: What's Actually Working"](https://cognition.com/blog/multi-agents-working), 2026-04-22.
+11. Harrison Chase, LangChain, ["How and when to build multi-agent systems"](https://www.langchain.com/blog/how-and-when-to-build-multi-agent-systems), 2025-06-16.
+12. Thushanth Bengre and Chester Curme, LangChain, ["Organizing Context in a Multi-Agent Harness"](https://langchain.com/blog/organizing-context-in-a-multi-agent-harness), 2026-09-08.
+13. Mert Cemri and others, UC Berkeley, ["Why Do Multi-Agent LLM Systems Fail?"](https://arxiv.org/abs/2503.13657), version 3, 2025-10-26.
