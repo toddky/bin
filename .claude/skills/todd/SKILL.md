@@ -54,8 +54,8 @@ Report the code review findings first, then the devil's advocate verdict. Report
 
 1. Fix every finding from both passes: blocking and recommended, 🔴 and 🟡 alike. A finding is not optional because a reviewer called it recommended.
 2. Commit, push, and wait for the pipeline to pass. Before the next round, rerun every measurement and test run the change's claims rest on, such as timings, a full test suite, or a comparison of outputs, on the commit the reviewers will see. If one can't be rerun, name the commit it ran on, in the merge request description and in the notes you give the reviewers.
-3. Run both passes again in fresh subagents. Tell them the previous round's findings, so they can confirm each one, and the findings the repo settles (its formatter, a stated constraint), so they are not raised again.
-4. Repeat until the code review lists no findings and the devil's advocate verdict is Keep with no 🔴 or 🟡 items, or until step 5 stops the loop.
+3. Run both passes again with the same two reviewers: send each one the new commit, so it confirms its own earlier findings closed and looks for new ones. Tell them the findings the repo settles (its formatter, a stated constraint), so they are not raised again. Start a fresh reviewer in a reviewer's place only when its subagent is gone, its context is full, or the change was rewritten. Give a fresh reviewer the previous round's findings. See ORC-A1 in `references/ORCHESTRATION.md` for the tradeoff.
+4. Repeat until the code review lists no findings and the devil's advocate verdict is Keep with no 🔴 or 🟡 items, or until step 5 stops the loop. Then run both passes once more in fresh subagents that have seen none of the earlier rounds. If the fresh pass finds something, fix it and go back to step 2.
 5. Stop and bring the user a decision, rather than run another round, when any of these holds: two rounds in a row found only new spellings of kinds already reported (DEVILS_ADVOCATE item 14); the loop has run 5 rounds (a guess: in one 9-round loop, every round after the 4th found only new spellings); or the spend so far is near the budget. Report the findings per round, what each round fixed, and the options: stop here with the remaining risk stated in the description, change the scope, or keep going.
 
 Run steps 1 to 5 back to back, pausing only for a decision only the user can make, such as a force-push, then report the rounds, what each fixed, and anything left for the user.
@@ -116,7 +116,7 @@ Before resolving a thread, check the fix in the code. If the author resolved it 
 | `REPO.md` | Making a repo easier for agents to work in |
 | `REFERENCES.md` | Building something an outside repo already does |
 | `AI.md` | Starting out with AI agents, handing work to an agent, setting up a review loop, or helping a team adopt agents |
-| `ORCHESTRATION.md` | Picking or setting up a way to run several agents on one piece of work: subagents, long-lived agent processes, a lead agent with a question queue, or a ticket board for agents |
+| `ORCHESTRATION.md` | Running several agents on one task: picking patterns (builder and verifier, lanes, best of N, a council of models, reviewers, a cascade, researchers), building a team to fit the task, picking what runs the agents, or setting the rules they follow |
 | `LEAD_AGENT.md` | Leading other agents: splitting the lead's job across an inbox, a comms helper and a scribe |
 | `REWARD_HACKING.md` | Building an AI agent flow (prompts, agent loops, evals), or checking an agent's work for shortcuts that fake a passing result |
 | `JAILBREAKS.md` | Building or reviewing an AI agent flow that reads outside text (web pages, email, issues, chat, tool results), holds private data or credentials, or can send anything out. Check the flow against each attack it lists |
