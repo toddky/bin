@@ -20,7 +20,7 @@ Rules for gathering and writing a spec. A spec is the requirements document a pi
 Gathering is most of the work. A requirement written from a guess costs more later than a gap written down now.
 
 ### SPEC-A1: Start From The Concrete Case
-Before writing any requirement, name the real case they must handle. It can be the failure that started the work, the test that must pass, or the user's own example. Check the finished document against that case (SPEC-E4). A spec that covers the category but not the case misses the point.
+Before writing any requirement, name the real case the requirements must handle. It can be the failure that started the work, the test that must pass, or the user's own example. Check the finished document against that case (SPEC-E4). A spec that covers the category but not the case misses the point.
 
 ### SPEC-A2: Facts Before Requirements
 Collect the facts the requirements depend on into a numbered table (`F-1`, `F-2`, ...). Give each fact its evidence: a file and line, a command and its output, or a document and page. Requirements cite facts by ID. A requirement with no fact behind it is an opinion, and a reviewer cannot check it.
@@ -70,21 +70,31 @@ Define every ID prefix in one table near the top. The usual set: `G` goal, `F` f
 ### SPEC-B3: Non-Goals Are Requirements Too
 List what the work will not do as explicitly as what it will. Unstated non-goals come back as review comments and scope creep.
 
-### SPEC-B4: Define The Words The Spec Leans On
+### SPEC-B4: Define The Words The Spec Depends On
 When the requirements depend on a term such as "reference run", "cold start", or "the platform", define it in the summary. One undefined word can make a whole area untestable.
 
 ### SPEC-B5: Name The Systems
 List every system that statements are about, with one line each, such as the service, its build, a code generator, and the deploy pipeline. Each statement then names which one owes the behavior (SPEC-C3).
 
 ### SPEC-B6: Scale Down For Small Work
-A spec for a small change keeps four parts: the plain-language summary, the requirements, what is not supported, and the knowledge gaps. Add the other sections only when the work has facts to cite, decisions to record, or phases to gate. A five-statement change wrapped in thirteen sections hides its five statements.
+A spec is small when it has 10 statements or fewer. The 10 is a guess at where the full layout starts to cost more than it saves. A small spec keeps four parts: the plain-language summary, the requirements, what is not supported, and the knowledge gaps. The summary states the concrete case (SPEC-A1) and one measurable goal (SPEC-B7).
+
+A small spec skips these:
+
+- The at-a-glance table and the ID legend (SPEC-B1, SPEC-B2).
+- The facts table. Give the evidence in each group's Source line instead (SPEC-A2, SPEC-D5).
+- The search for prior attempts, and the split of research across owners (SPEC-A7, SPEC-A8).
+- The test table. Name the test at the end of each statement instead (SPEC-E3).
+- Phases and gates (SPEC-G3).
+
+Every other rule still applies, such as the statement forms in SPEC-C and the checks in SPEC-E. A five-statement change spread over thirteen sections hides its five statements.
 
 ### SPEC-B7: Goals Are Measurable Outcomes
-Write each goal as an outcome with a number or a check that shows it was met, and name no technology in it. Not "G-2: fast search", but "G-2: a user finds a job by name in under 2 seconds". A goal with no measure can't fail, so nobody can say the work is done. A goal that names a technology is a design choice, and belongs in the design section with its reason. Source: [2].
+Write each goal as an outcome with a number or a check that shows it was met, and name no technology in it. Not "G-2: fast search", but "G-2: a user finds a job by name in under 2 seconds". A goal with no measure can't fail, so nobody can say the work is done. A goal that names a technology is a design choice, and belongs in the design section with its reason. Source: [1].
 
 ## SPEC-C: Writing Statements (EARS)
 
-Write each requirement as one statement in EARS (Easy Approach to Requirements Syntax) form. EARS was developed at Rolls-Royce while analysing the airworthiness regulations for a jet engine's control system, and was first published in 2009. Source: [1].
+Write each requirement as one statement in one of the forms below. The forms are based on EARS (Easy Approach to Requirements Syntax), which was developed at Rolls-Royce and first published in 2009 [2]. This file changes two things from EARS: the keywords are in capitals, and a complex statement puts WHERE first.
 
 | Form | Template | Use |
 |---|---|---|
@@ -93,7 +103,7 @@ Write each requirement as one statement in EARS (Easy Approach to Requirements S
 | State-driven | WHILE `<state>`, the `<system>` shall `<response>`. | True while in a state |
 | Unwanted behavior | IF `<condition>`, THEN the `<system>` shall `<response>`. | Faults, violations, misuse |
 | Optional feature | WHERE `<feature is enabled>`, the `<system>` shall `<response>`. | Configurable behavior |
-| Complex | WHERE ... WHILE ... WHEN ... | Several conditions at once |
+| Complex | WHERE ... WHILE ... WHEN ..., the `<system>` shall `<response>`. | Several conditions at once. For a fault, use IF ... THEN in place of WHEN |
 
 ### SPEC-C1: One Obligation Per Statement
 A statement holds one thing a test can pass or fail. If it has "and" between two behaviors that could be tested separately, split it. Not "the scheduler shall retry a failed job and alert after five failures", but one statement for the retry and one for the alert.
@@ -126,13 +136,13 @@ Put related statements under one group, in this layout every time (DOC-B4):
 
 ```markdown
 **R-QUEUE-2: Job retry (P0).** *Why:* a failed job that is never retried blocks the jobs queued behind it. *Source:* F-4, F-7.
-- **R-QUEUE-2a.** WHEN a job fails with a transient error, the scheduler shall requeue it after 30 seconds.
-- **R-QUEUE-2b.** IF a job has failed 5 times, THEN the scheduler shall move it to the dead-letter queue.
+- **R-QUEUE-2a.** WHEN a job fails with a timeout or a connection error, the scheduler shall requeue it after 30 seconds (the default, from F-4).
+- **R-QUEUE-2b.** IF a job has failed 5 times (the default, from F-7), THEN the scheduler shall move it to the dead-letter queue and log its job ID at error level.
 - **R-QUEUE-2c.** WHEN the scheduler moves a job to the dead-letter queue, the scheduler shall record the job's last error with it.
 ```
 
 ### SPEC-D2: Stable IDs
-An ID is `R-<AREA>-<n>` for a group and `R-<AREA>-<n><letter>` for a statement. Never renumber: reviews, tests, and tickets cite the IDs. A new statement takes the next letter, a new group the next number, and a deleted one leaves its number unused.
+An ID is `R-<AREA>-<n>` for a group and `R-<AREA>-<n><letter>` for a statement. Write AREA in capital letters only, with no digits or hyphens, so one search pattern matches every ID. Never renumber: reviews, tests, and tickets cite the IDs. A new statement takes the next letter, a new group the next number, and a deleted one leaves its number unused.
 
 ### SPEC-D3: Priorities
 Use three levels and define them in the document. P0 means the work is meaningless without it, P1 means it is needed to be useful, and P2 means later. Set the priority on the group; a statement that differs says so in its own label.
@@ -144,7 +154,7 @@ Give each group one sentence on why it exists, preferably tied to a fact or a bu
 Point each group at the facts (F-n), gaps (K-n), or evidence behind it. Reviewers check the source, not the author.
 
 ### SPEC-D6: Each Priority Level Ships Alone
-The P0 groups alone must describe something that runs and can be tested, with no P1 or P2 group built. For each priority level, write one sentence on how to test it with only that level and the ones above it in place. If P0 can't run without a P1 group, that group is P0, or the split between them is wrong. This is what lets the thinnest version be built and checked first. Source: [2].
+The P0 groups alone must describe something that runs and can be tested, with no P1 or P2 group built. For each priority level, write one sentence on how to test it with only that level and the ones above it in place. If P0 can't run without a P1 group, that group is P0, or the split between them is wrong. This is what lets the thinnest version be built and checked first. Adapted from [1], which makes each user story testable alone.
 
 ## SPEC-E: Completeness Checks
 
@@ -164,19 +174,19 @@ Check every area against this list:
 - A version mismatch between the system and the data it was built from
 
 ### SPEC-E3: Every Statement Maps To A Test
-Keep a table from statement ID to the test, check, or review item that proves it. Every rule-style statement also needs a negative test that breaks the rule and checks that the violation is reported.
+Keep a table from statement ID to the test, check, or review item that proves it. Every statement that forbids or limits something also needs a negative test, which breaks the rule and checks that the violation is reported.
 
 ### SPEC-E4: Run The Concrete Case
 Walk the case from SPEC-A1 through the finished requirements, step by step. Every step must be covered by a statement, a non-goal, or a gap.
 
 ### SPEC-E5: Devil's Advocate Before Review
-Run `DEVILS_ADVOCATE.md` on the draft and fold in its Change items before sending it to reviewers. The cheapest objection is the one you raised yourself.
+Run `DEVILS_ADVOCATE.md` on the draft and apply its Change items before sending it to reviewers. The cheapest objection is the one you raised yourself.
 
 ### SPEC-E6: Two Engineers, One Implementation
 For each statement, ask whether two engineers working apart would build the same thing. If they could differ, name the word or missing case that lets them, and fix it. Not "the service shall count active users", but "the service shall count each user with at least one login in the last 30 days".
 
 ### SPEC-E7: Check The Plan And Tasks Against The Spec
-When a plan or a task list is written from the spec, check them against each other in both directions. Every task names the statement ID it builds, and every statement has at least one task. A task with no statement is work nobody asked for. A statement with no task doesn't get built, and nobody notices until acceptance. Run the check again after each edit to either one. Source: [2].
+When a plan or a task list is written from the spec, check them against each other in both directions. Every task names the statement ID it builds, and every statement has at least one task. A task with no statement is work nobody asked for. A statement with no task doesn't get built, and nobody notices until acceptance. Run the check again after each edit to either one. Source: [1], the `analyze` command.
 
 ## SPEC-F: Not Supported
 
@@ -189,10 +199,13 @@ Write the things the system will not do as a table. After the ID, give three col
 Give each unknown an ID (`K-n`) and say why it matters. Say how to settle it (a command, a run, a person to ask) and which requirements it blocks. When that table runs past four text-heavy columns, split it into an overview (ID, gap, blocks) and a detail table (ID, why, how to settle).
 
 ### SPEC-G2: Assumptions, Decisions, And Questions
-Keep three short lists. Assumptions (`A-n`) are what the spec takes as true until someone confirms it. Decisions (`D-n`) are already made, each with its reason. Questions (`Q-n`) need an answer from a named person or group, each with a recommended answer so the reply can be one word.
+Keep three short lists. Assumptions (`A-n`) are what the spec takes as true until someone confirms it. Use an assumption for something you accept without checking, and a GUESS with a knowledge gap (SPEC-A3) for something you plan to check. Decisions (`D-n`) are already made, each with its reason. Questions (`Q-n`) need an answer from a named person or group, each with a recommended answer so the reply can be one word.
 
-### SPEC-G3: The First Gate Settles The Killers
+### SPEC-G3: The First Gate Settles What Could End The Project
 Order the phases so the first gate answers the gaps that could end the project. Typical ones are capacity, licensing, and whether the reference behavior can be recorded at all. Each phase names its exit gate and the gaps it settles.
+
+### SPEC-G4: Don't Hand A Builder An Open Gap
+Before the spec goes to a builder, person or agent, mark each statement that an open gap or a guess blocks. Write the mark as "blocked by K-3", or take the statement out until the gap is settled. A builder treats every statement as settled, and an agent builds a guess as if it were a requirement (AI-A4). Hand the spec over only after the plan built from it is agreed (AI-A1).
 
 ## SPEC-H: Revising And Publishing
 
@@ -200,24 +213,28 @@ Order the phases so the first gate answers the gaps that could end the project. 
 The at-a-glance table, the priority totals, and any "N statements" in the text are part of the body (DOC-D1). Regenerate them after every edit rather than editing them by hand.
 
 ### SPEC-H2: No Dangling References
-Every requirement ID the document mentions must be defined in it. Check after each edit:
+Every requirement, fact, and gap ID the document mentions must be defined in it. Check after each edit:
 
 ```bash
 doc=SPEC.md
-comm -23 \
-  <(grep -o -E 'R-[A-Z]+-[0-9]+[a-z]?' "$doc" | sort -u) \
-  <(grep -o -E '^\*\*R-[A-Z]+-[0-9]+|^- \*\*R-[A-Z]+-[0-9]+[a-z]' "$doc" | sed 's/^[-* ]*//' | sort -u)
+if [[ ! -f "$doc" ]]; then
+  echo "ERROR: $doc not found. Set doc to the path of the spec." >&2
+else
+  comm -23 \
+    <(grep -o -E '\b(R-[A-Z]+-[0-9]+[a-z]?|[FK]-[0-9]+)\b' "$doc" | sort -u) \
+    <(grep -o -E '^[[:space:]]*([-*] )?\*\*R-[A-Z]+-[0-9]+[a-z]?|^\| *(\*\*)?[FK]-[0-9]+' "$doc" | sed -E 's/^[-*| ]*//' | sort -u)
+fi
 ```
 
-The command prints each ID that is mentioned but never defined, and nothing when every reference is defined.
+The command prints each ID that is mentioned but never defined, and nothing when every reference is defined. It counts a requirement as defined where its bold ID starts a line or a list item. It counts a fact or a gap as defined where its ID starts a table row.
 
 ### SPEC-H3: Edit Markers Stay In The Draft
 Markers such as "(new)" or "changed since v2" help reviewers of a draft. Strip them from any published copy, whose readers never saw the earlier version.
 
 ### SPEC-H4: One Source For Rules That Become Code
-When statements will be compiled into checks or tests, keep the statement text as the input to the generator. Two copies of a rule, one in the spec and one in the code, drift apart within a release.
+When statements will be compiled into checks or tests, keep the statement text as the input to the generator. Two copies of a rule, one in the spec and one in the code, end up different within a release.
 
 ## References
 
-1. Alistair Mavin, [EARS: Easy Approach to Requirements Syntax](https://alistairmavin.com/ears/).
-2. GitHub, [Spec Kit](https://github.com/github/spec-kit): the spec template and the tasks template.
+1. GitHub, [Spec Kit](https://github.com/github/spec-kit), at commit `3a826c99`, 2026-12-16. The rules above use its spec template and its `analyze` command (`templates/commands/analyze.md`).
+2. Alistair Mavin, [EARS: Easy Approach to Requirements Syntax](https://alistairmavin.com/ears/), read 2026-12-17.
