@@ -49,17 +49,18 @@ Sections run in this order:
 
 1. Title, then status, owner, and reviewers
 2. Requirements at a glance: a table of areas with statement counts and the priority totals
-3. Priority definitions and an ID legend
-4. Plain-language summary: the problem, why it hurts, what gets built, and any term the rest depends on
+3. Priority definitions, with one sentence per level on how to test it alone (SPEC-D6), and an ID legend
+4. Plain-language summary: the problem, why it hurts, what gets built, any term the rest depends on, and the concrete case (SPEC-A1)
 5. Goals (SPEC-B7), non-goals, and scope
-6. The design the requirements assume
+6. The design the requirements assume, with the list of systems (SPEC-B5)
 7. Facts (SPEC-A2)
 8. Requirements (SPEC-C, SPEC-D)
-9. Not supported (SPEC-F)
-10. Assumptions, decisions, and questions (SPEC-G2)
-11. Knowledge gaps (SPEC-G1)
-12. Phases and gates (SPEC-G3)
-13. Sources
+9. Test map: each statement ID and the test that proves it (SPEC-E3)
+10. Not supported (SPEC-F)
+11. Assumptions, decisions, and questions (SPEC-G2)
+12. Knowledge gaps (SPEC-G1)
+13. Phases and gates (SPEC-G3)
+14. Sources
 
 ### SPEC-B1: Lead With The Table
 The at-a-glance table is the payoff (DOC-B3). A reviewer sees the size and layout of the spec before reading any statement, and can jump to the area they own.
@@ -84,10 +85,10 @@ A small spec skips these:
 - The at-a-glance table and the ID legend (SPEC-B1, SPEC-B2).
 - The facts table. Give the evidence in each group's Source line instead (SPEC-A2, SPEC-D5).
 - The search for prior attempts, and the split of research across owners (SPEC-A7, SPEC-A8).
-- The test table. Name the test at the end of each statement instead (SPEC-E3).
+- The test map. Name the test at the end of each statement instead (SPEC-E3).
 - Phases and gates (SPEC-G3).
 
-Every other rule still applies, such as the statement forms in SPEC-C and the checks in SPEC-E. A five-statement change spread over thirteen sections hides its five statements.
+Every other rule still applies, such as the statement forms in SPEC-C and the checks in SPEC-E. A five-statement change spread over fourteen sections hides its five statements.
 
 ### SPEC-B7: Goals Are Measurable Outcomes
 Write each goal as an outcome with a number or a check that shows it was met, and name no technology in it. Not "G-2: fast search", but "G-2: a user finds a job by name in under 2 seconds". A goal with no measure can't fail, so nobody can say the work is done. A goal that names a technology is a design choice, and belongs in the design section with its reason. Source: [1].
@@ -174,7 +175,7 @@ Check every area against this list:
 - A version mismatch between the system and the data it was built from
 
 ### SPEC-E3: Every Statement Maps To A Test
-Keep a table from statement ID to the test, check, or review item that proves it. Every statement that forbids or limits something also needs a negative test, which breaks the rule and checks that the violation is reported.
+Keep a table, the test map, from each statement ID to the test, check, or review item that proves it. Every statement that forbids or limits something also needs a negative test, which breaks the rule and checks that the violation is reported.
 
 ### SPEC-E4: Run The Concrete Case
 Walk the case from SPEC-A1 through the finished requirements, step by step. Every step must be covered by a statement, a non-goal, or a gap.
