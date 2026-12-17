@@ -4,7 +4,7 @@ Rules for long-form writing: notes, published pages, design docs, and anything a
 
 `HUMAN.md` applies here too. `MESSAGES.md` does not, because its rules assume a reader who already knows the subject. A document's reader arrives cold, so it names the subject first (DOC-B1), reaches the point within the first screen (DOC-B3), and ends with a list of links (DOC-B9).
 
-For a requirements document, also follow `REQUIREMENTS.md`.
+For a spec or a requirements document, also follow `SPECS.md`.
 
 | Section | Covers |
 |---|---|

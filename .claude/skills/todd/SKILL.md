@@ -1,6 +1,6 @@
 ---
 name: todd
-description: Todd's coding, review, and writing rules. Load before a code review, a devil's advocate pass, or checking an agent's work for reward hacking, or a security audit or a search for vulnerabilities; before building or changing an AI agent flow (prompts, agent loops, evals, test harnesses an agent runs against); before writing or editing Bash, Python, Go, Ruby, or JavaScript; and before writing a document, requirements, repo layout, or any text other people will read (commit messages, Slack, PR comments). Also load when the user asks for a "todd review" or says to run todd on an MR, PR, branch, or diff, which means a code review plus a devil's advocate pass. Also load when the user asks to "fork and write a .todd proposal" or before proposing changes to these rules, the `.todd` files, or this skill.
+description: Todd's coding, review, and writing rules. Load before a code review, a devil's advocate pass, or checking an agent's work for reward hacking, or a security audit or a search for vulnerabilities; before building or changing an AI agent flow (prompts, agent loops, evals, test harnesses an agent runs against); before writing or editing Bash, Python, Go, Ruby, or JavaScript; and before writing a document, a spec, requirements, a repo layout, or any text other people will read (commit messages, Slack, PR comments). Also load when the user asks for a "todd review" or says to run todd on an MR, PR, branch, or diff, which means a code review plus a devil's advocate pass. Also load when the user asks to "fork and write a .todd proposal" or before proposing changes to these rules, the `.todd` files, or this skill.
 ---
 
 # Todd's rules
@@ -110,7 +110,7 @@ Before resolving a thread, check the fix in the code. If the author resolved it 
 | `MESSAGES.md` | Writing Slack, email, MR/PR comments or descriptions, Jira comments or descriptions, or commit messages (with `HUMAN.md`) |
 | `DOCUMENT.md` | Writing notes, design docs, or published pages |
 | `MARKDOWN.md` | Writing or editing a Markdown file: its headings, lists, code blocks, or source citations |
-| `REQUIREMENTS.md` | Gathering or writing a requirements document |
+| `SPECS.md` | Gathering requirements, or writing a spec or a requirements document |
 | `PRESENTATION.md` | Building, outlining, or reviewing a presentation or slide deck |
 | `PROJECT.md` | Laying out a new repo or moving files around in one |
 | `REPO.md` | Making a repo easier for agents to work in |
