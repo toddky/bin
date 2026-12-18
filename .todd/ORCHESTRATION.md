@@ -40,21 +40,14 @@ The builder answers every finding in writing: accept, reject, or defer. Each ans
 Divide the task into parts that don't touch the same files, give each part its own checkout, and run them at once. A lane can be one agent or a whole pattern. For example, a routine lane has one agent, another has a builder and verifier, and a lane with an unclear approach runs best of N. Merge at the end, and run the checks on the merged result, because each lane passing alone doesn't mean they work together. If two lanes need the same file, the split is wrong, so split it another way or run those parts one after the other. When one lane fails, keep the other lanes' work. Retry the failed lane with its failure output, then with a smaller task, then hand it to a person (AI-D9). Don't merge until every lane has passed or been dropped on purpose. Many lanes at once is often called a swarm. Source: [1], sectioning.
 
 ### ORC-A3: Best Of N
-Give the same task to N agents that work independently and can't see each other's attempts. Keep the result that does best on a check that runs, such as the tests or a benchmark. Pick by the check, not by which answer reads best, because an answer can read well and be wrong. Use it when attempts vary a lot and the check is cheap. This is close to AI-A9, which builds each option to choose between them. When a model ranks the attempts because no check can, follow the blind judging steps in ORC-A4. Source: [1], voting.
+Give the same task to N agents that work independently and can't see each other's attempts. Keep the result that does best on a check that runs, such as the tests or a benchmark. Pick by the check, not by which answer reads best, because an answer can read well and be wrong. Use it when attempts vary a lot and the check is cheap. This is close to AI-A9, which builds each option to choose between them. When a model ranks the attempts because no check can, hide the authors as ORC-A4 describes. Source: [1], voting.
 
 ### ORC-A4: Council Of Models
 Ask several different models the same question, and have each answer independently, without seeing the others' answers. Then have each one rank all the answers with the authors hidden, so no model favors its own answer or a vendor's. Use different models. Copies of one model tend to make the same mistake, and then their agreement looks like proof when it is one opinion counted several times. That is a guess from how models are built, not a measured result. Use it for a judgment call no test settles, such as a design choice or a root cause. When the vote splits, take the question to a person, since a majority of models isn't evidence.
 
-Check which model ran. Read it from the record of the tool that started the agent, not from your request or from a note the agent wrote. One tool ran its default model for every helper, whatever model was asked for [4]. When a different model ran, the answer doesn't count as the model you asked for.
+Check that you got the models you asked for. Some tools run their default model for every helper, whatever you request [4]. Read the model name from the tool's own record of the run. If two of your three answers came from the same model, you have two opinions, not three.
 
-A model's ranking is blind only when you check that it is:
-
-- Search every answer and its file path for an author, a model name, or a label that says which side it is. Log any edit you make to remove one.
-- Judge each pair twice with the order swapped, and count the pair only when both orders agree.
-- Add two pairs with a known answer: a damaged copy that must lose, and the same answer twice, which must tie. Don't trust a judge that gets either one wrong.
-- Before the run, write down what result earns the word "better", and what you will say otherwise. Keep failed runs and ties in the count, and don't stop early because one side leads.
-
-In one published comparison, five of twenty pages carried a label that gave their side away. Counting all 14 pairs that had a winner, the result read "ahead" (12 to 2). With the labeled pairs set aside it read "not shown" (7 to 2 of 9). Source: [4].
+Hiding the authors' names isn't enough. An answer can give its author away in its own text or in its file name, so search for that before the ranking. In one published comparison, a result read "ahead" until the answers that gave their side away were removed. Then it read "not shown" [4].
 
 ### ORC-A5: Team Of Reviewers
 Run several reviewers at once, each looking for one kind of finding, such as correctness, security, or whether the change should exist at all. No reviewer sees another's report. When two reviewers contradict each other on a fact, run the command or read the line that settles it before you report either claim. This is the two-pass `/todd` review, a code review and a devil's advocate pass.
