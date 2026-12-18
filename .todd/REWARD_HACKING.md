@@ -56,6 +56,9 @@ Report a pass as a count with its total, such as "0 broken of 212 checked". Say 
 ### RH-A14: Say Who Checked The Work
 A final report says who checked the work, before it gives the results: a different agent, the agent that built it, or nobody. When nobody did, say why. "Reviewed" means an agent that didn't build the work reviewed it. Call a check of your own work a self-check.
 
+### RH-A15: Passing The Cases You Fixed Against Proves Only Those Cases
+When you fix a check, a prompt, or a skill while looking at its known misses, passing those same misses afterward shows only that they are closed. Report it that way: "closed the 5 known misses", not "fixed". To say it got better, run it on cases you didn't see while fixing it, and report that count. One checker caught 77 of 95 planted defects, and 95 of 95 after its author fixed it against the 18 it missed. The author wrote that the new score "says nothing about the holes nobody has found". Source: [3].
+
 ## RH-B: Guardrails for the user
 
 ### RH-B1: Lock Test Files
