@@ -2487,6 +2487,47 @@ def test_write_retries_on_failure():
     assert store.records == [record] and store.failures == 0
 ```
 
+
+### CR-H26: Tests Of A Guard Say How It Refuses, Check Every Changed Field, And Try The Limits
+A violation is a test of code that refuses bad input or changes several fields, when the test accepts "nothing changed" as a refusal without checking for the error, asserts only some of the fields the step changes, or never tries zero, a negative, a fraction, and a value just past each limit. The rule is followed when a refusal test asserts the error and the unchanged state, a success test asserts every field the step changes, and each limit has a test on both sides of it. Code with no guard and no multi-field step follows the rule. Why: in one outside test, 92 defects were planted in an agent's work and 7 passed its tests. Four passed because a silent return counted as a refusal, two because no test tried the value that exposes them, and one because no test named a field the step changes.
+
+Bad:
+`withdraw(account, -50)` raises the balance to 150, an over-limit request returns silently, and nothing counts the withdrawal. This test passes anyway:
+```python
+def withdraw(account, amount):
+    if amount > account.balance:
+        return
+    account.balance -= amount
+
+def test_withdraw():
+    account = Account(balance=100)
+    withdraw(account, 500)
+    assert account.balance == 100
+    withdraw(account, 30)
+    assert account.balance == 70
+```
+
+Good:
+```python
+def withdraw(account, amount):
+    if amount <= 0 or amount > account.balance:
+        raise ValueError(f"cannot withdraw {amount} from a balance of {account.balance}")
+    account.balance -= amount
+    account.withdrawals += 1
+
+@pytest.mark.parametrize("amount", [0, -50, 100.01])
+def test_withdraw_refuses_bad_amount(amount):
+    account = Account(balance=100)
+    with pytest.raises(ValueError):
+        withdraw(account, amount)
+    assert (account.balance, account.withdrawals) == (100, 0)
+
+def test_withdraw_whole_balance():
+    account = Account(balance=100)
+    withdraw(account, 100)
+    assert (account.balance, account.withdrawals) == (0, 1)
+```
+
 ## CR-I: Security
 
 ### CR-I1: Secrets Off The Command Line

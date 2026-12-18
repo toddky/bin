@@ -109,7 +109,7 @@ A new lint or doc check should fail only on problems the change adds. Otherwise 
 Send exploration and debugging that print a lot to a subagent, and keep only its summary. Your main conversation stays clear for the decisions. Source: `CLAUDE.md`, Subagents.
 
 ### AI-D2: Filter Big Output
-When a command could print a lot, have the agent filter it or write it to a file and print a summary. Source: `CLAUDE.md`, Context.
+When a command could print a lot, have the agent filter it or write it to a file and print a summary. The filter keeps every warning and error line. When a filtered result looks empty or cut off, read the full output before you report. Source: `CLAUDE.md`, Context.
 
 ### AI-D3: Give Agents Direct Access
 Connect agents to the systems they need, such as the issue tracker, CI, and logs, instead of pasting from them by hand. Source: `REPO.md`, Layered Structure.

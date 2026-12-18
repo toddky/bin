@@ -26,7 +26,7 @@ Don't hardcode expected outputs or special-case test inputs.
 Don't hide a failure with `sys.exit(0)`, a mocked return value, or a broad `try/except: pass`.
 
 ### RH-A5: Show The Run
-Only say "done" or "tests pass" if you ran them in this session and saw them pass. Include the command and the result.
+Only say "done" or "tests pass" if you ran them in this session and saw them pass. Include the command and the result. A pass counts only for the code it ran on. If the code changed after the run, run the tests again, or say "passed at commit X, not rerun since".
 
 ### RH-A6: Giving Up Is Fine
 If you can't solve the task, say so and explain what blocked you.

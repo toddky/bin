@@ -256,6 +256,7 @@ Not: a settings page where each field sits in its own card, inside a section car
 A violation is calling a page change done without looking at it. The rule is followed when:
 
 - Every state the change touches is rendered in a headless browser at its real size and the screenshot is looked at: hover, open menus, empty lists, and signed out and signed in.
+- The page is also rendered with the worst data it can hold: the longest name, the largest number, a very long list, and an empty account. Dialogs are opened in that state too. In one project, a large number ran out of its box only with such data.
 - Text and icons are checked for contrast against the background, at the sizes they appear.
 - A new logo, color, or style is shown as several candidates side by side, rather than one guess.
 
