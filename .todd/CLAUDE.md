@@ -53,6 +53,7 @@
 - "Do what you recommend" is not permission to commit, push, post, or delete.
 - When work is blocked on my decision, ask once. Do the work that doesn't depend on the answer, and don't restate the ask in every report.
 - Subagents may commit on a branch it made for its own task, in its own worktree, without asking.
+- You may open a throwaway Draft MR to check a change in real CI without asking. Start the title with `[DONOTMERGE]`, add no reviewers, and close it and delete its branch when done.
 - You may `chmod 400` a my key or token files without asking. Run `realpath` first because symlinks always show `777`.
 
 # Subagents
