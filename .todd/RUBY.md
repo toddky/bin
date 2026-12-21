@@ -1,16 +1,16 @@
 # Ruby Coding Guidelines
 
-Style rules for all Ruby code.
+Style rules for all Ruby code. The cross-language rules (naming basics, control flow, string building, error-message content, comment style, safety, paths) live in CODE_REVIEW.md and are not repeated here.
 
 ## Naming
 
 - No abbreviated locals. Use `output` not `out`, `last_line` not `last`, `message` not `msg` in new code.
-- Never use the `_path` suffix. Use `_file` or `_dir` for path variables, or the extension as the suffix (`_md`, `_txt`, `_json`). Example: `url_file`, `runtime_dir`, `readme_md`, `config_txt`. Not `url_path` or bare `url`.
+- End a path variable in `_file`, `_dir`, or the extension (`_md`, `_txt`, `_json`): `url_file`, `runtime_dir`, `readme_md`, `config_txt`. Not `url_path` or bare `url` (CR-C4).
 - Name generic helpers after the binary or concept they wrap: a tmux pass-through is `tmux(...)`, not `run_tmux(...)` or `tmux_cmd(...)`.
 
 ## Generic Wrappers
 
-- Generic command wrappers take an explicit array of args, not a variadic splat or a string. Call as `tmux([...])`, not `tmux(...)` or `tmux("...")`. This makes it visually obvious that args are a list and avoids accidental shell-style string interpolation:
+- Generic command wrappers take an explicit array of args, not a variadic splat or a string. An array keeps shell-style string interpolation out of the call:
 
   ```ruby
   tmux(['send-keys', '-t', pane, message])
@@ -24,7 +24,7 @@ Style rules for all Ruby code.
   tmux("send-keys -t #{pane} #{message}")
   ```
 
-- Generic command wrappers return the raw `Open3.capture3` triple untouched. You never know how a downstream caller will use it, so don't pre-digest stdout/stderr/status into a narrower form:
+- Generic command wrappers return the raw `Open3.capture3` triple untouched, because a later caller may need any part of it:
 
   ```ruby
   def git(repo_dir, arguments)
@@ -81,7 +81,7 @@ Style rules for all Ruby code.
 ## Control Flow
 
 - Use explicit `return` statements in helpers, even when Ruby's implicit return would do the same thing. Multiple `return [nil, false]` / `return [output, true]` paths are preferred over a single trailing expression.
-- Hoist loop-invariant values out of the loop. If a value doesn't change between iterations, compute it once above the loop:
+- Compute a value that doesn't change between iterations once, above the loop (CR-B3):
 
   ```ruby
   messages = result['messages'] || []
@@ -161,13 +161,13 @@ Apply defaults and conversions at the lookup site, not deferred to a later guard
 - `|| []` immediately after a hash lookup that may be nil and is about to be iterated.
 - `.to_s` immediately after `.dig(...)` so subsequent string methods don't blow up on nil.
 - Drop fallbacks when the caller now guarantees the value. `ENV.fetch('XDG_RUNTIME_DIR')` with no default; let it raise.
-- Default and convert at *each* level that can be nil, not once at the end. When chaining lookups, every type transition gets its own guard:
+- Default and convert at *each* level that can be nil, not once at the end:
 
   ```ruby
   lines = (message['blocks'] || []).dig(0, 'text', 'text').to_s.lines
   ```
 
-  `|| []` at the array level so `.dig` works; `.to_s` at the string level so `.lines` works. One guard at the end is not enough.
+  `|| []` at the array level so `.dig` works; `.to_s` at the string level so `.lines` works.
 
 ## No Aligned Continuations
 
@@ -206,9 +206,8 @@ exit 1
 
 ## Be Flat and Obvious
 
-Resolve inputs and their defaults once at the top, then run a single straight
-path. Do not thread "is it set?" checks down through the logic, and do not add a
-separate branch for each case when one default unifies them.
+Resolve inputs and their defaults once at the top, then run a single straight path.
+Don't repeat "is it set?" checks lower down, or branch per case where one default covers them.
 
 ```ruby
 # Good: default the range up front, one loop handles whole-file and range alike
@@ -240,11 +239,9 @@ path = File.expand_path(path)
 
 ## Comments and Section Structure
 
-- Use a small set of standard up-front headers, then describe the steps the code actually performs.
-- Standard up-front sections, in this order when present: `ARGUMENTS`, `ENVIRONMENT`, `HELPERS`.
-- After those, name each remaining section after the step it performs in the code (`GET MESSAGES`, `SEND MESSAGES`, `POLL`, etc.). If the main section is really small, just call it `MAIN` instead of describing what it does.
-- Headers are all caps and no more than three words.
-- Keep header order matching reading order.
+- Start with the standard sections that apply, in this order: `ARGUMENTS`, `ENVIRONMENT`, `HELPERS`.
+- Name each later section after its step (`GET MESSAGES`, `SEND MESSAGES`, `POLL`), in reading order. Call a small main section `MAIN`.
+- Headers are all caps and no more than three words (CR-B9).
 - Each header is a `#` followed by a space and 78 `=` characters, then the title line, then another `#` and 78 `=` characters:
 
   ```
