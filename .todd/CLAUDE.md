@@ -48,13 +48,13 @@
 - ALWAYS ask for permission before modifying my dotfiles. Each edit needs its own approval, unless I explicitly tell you to make it.
 - ALWAYS ask before destructive (rm, delete, git clean), hard-to-reverse (git push, commit, reset --hard), or externally visible (Slack, PR comments, email, POST/PUT/DELETE requests) actions. "Is X safe to delete?" is a question, not permission.
 - NEVER undo/reset commits unless explicitly asked.
-- NEVER run git commit/add/stage unless explicitly asked. A previous request to commit does NOT grant permission to commit again later. A previous request to commit does NOT grant permission to commit again later.
+- NEVER run git commit/add/stage unless explicitly asked. A previous request to commit does NOT grant permission to commit again later.
 - NEVER ask for permission for obvious next steps that are reversible and have no external side effects (running tests, editing files, building, reading, GET requests, git fetch).
 - "Do what you recommend" is not permission to commit, push, post, or delete.
 - When work is blocked on my decision, ask once. Do the work that doesn't depend on the answer, and don't restate the ask in every report.
 - Subagents may commit on a branch it made for its own task, in its own worktree, without asking.
 - You may open a throwaway Draft MR to check a change in real CI without asking. Start the title with `[DONOTMERGE]`, add no reviewers, and close it and delete its branch when done.
-- You may `chmod 400` a my key or token files without asking. Run `realpath` first because symlinks always show `777`.
+- You may `chmod 400` my key or token files without asking. Run `realpath` first because symlinks always show `777`.
 
 # Subagents
 - When you define or brief a subagent, read and follow `~/bin/.todd/SUBAGENTS.md`.
@@ -74,9 +74,8 @@
 # Parallel Work
 - I do parallel work on a single repo. Untracked files, new commits, and modified files you did not touch are EXPECTED. Do not list them, do not ask about them, and do not describe them as unexpected, new, or having "appeared".
 - NEVER stage, commit, revert, or clean anything you did not touch this session.
-- NEVER commit a file you did not touch this session.
-- Unexpected changes INSIDE a file you touched are fine to commit. I try to keep my parallel work out of files you are working in, so extra changes there are mine and meant to go along; include them and tell me.
-- ALWAYS verify a commit after making it. Run `git show --stat`, confirm only the files you touched are in it, and tell me if it included a file you did not touch this session.
+- Unexpected changes INSIDE a file you touched are mine and meant to go along. Commit them and tell me.
+- After every commit, run `git show --stat` and tell me if it includes a file you did not touch this session.
 
 # Acting For Me
 - When someone in a thread asks me by name to do something, such as "file an issue please", don't do it or answer for me. Instead tell me what they asked, and offer to do it.
@@ -95,7 +94,6 @@
 - NEVER create git worktrees (`git worktree add`, `worktree_create`) unless I explicitly ask or a subagent needs its own checkout. Otherwise switch branches in the current checkout, after checking `git status --short`.
 - When moving or renaming a file, check if the file is tracked by git and do a `git mv`
 - Before committing, run `realpath` on each file to resolve symlinks and ensure you're committing to the correct repo (it may be in a subrepo or symlinked elsewhere).
-- When asked to commit, only stage and commit files that were modified during this session. Do not commit unrelated changes.
 - NEVER commit debug scripts, one-off test scripts, or session-specific analysis files (e.g. `debug_*.py`, `test_scratch.sh`, `CODE_REVIEW.md`, `NOTES.md`) unless explicitly asked.
 - Don't compare hashes to check that my commits landed after someone else rebased them, because a rebase changes hashes and can change patch ids. Instead match by subject (`git log --format=%s`).
 
@@ -111,7 +109,7 @@
 - If a comment only restates what the code plainly does, DELETE it. Do not rewrite it shorter, and do not pad it into a "why" that isn't one.
 - Max 2 lines is a ceiling, not a target. One line is the normal case. One sentence per line, 120 columns.
 - ALWAYS explain arbitrary numbers (timeouts, retries, sizes, thresholds): record where the value came from, or say it's a guess.
-- When code reproduces another tool's behavior, add a one-line comment linking the upstream source (file + pinned commit SHA + line).
+- When code reproduces another tool's behavior, add a one-line comment linking the upstream source (file + exact commit SHA + line).
 - Never reference the current task, fix, or callers ("used by X", "added for Y flow"). That belongs in the commit message and rots in the source.
 - Don't delete existing comments unless they're incorrect or no longer relevant. Update them to match new code behavior.
 
@@ -121,7 +119,6 @@
 - Inline single-use helper functions unless they have meaningful reuse or the logic is complex enough to warrant a name
 - Use `XDG_CONFIG_HOME` (defaulting to `~/.config`) instead of hardcoding home-relative config paths.
 - DO NOT write over-engineered code when a simpler approach works (e.g., writing .sh files to disk and re-reading them instead of pipe stdout to stdin).
-- Prefer inlining single-use helpers unless the logic is genuinely complex or reused meaningfully.
 - Be boring and obvious. Choose the clear solution over the clever one.
 - Single responsibility per unit. If it needs explaining, it's too complex.
 
@@ -137,8 +134,7 @@
 
 # Bash
 - Use [[ ]] instead of [ ]
-- Prefer native formatting options over post-processing. For example, use `tmux list-panes -F` format strings instead of piping through cut/awk/sed to rearrange fields.
-- When a tool supports output formatting (e.g., `-F`, `--format`, `-o`), use it instead of parsing and reassembling the output.
+- When a tool supports output formatting (e.g., `-F`, `--format`, `-o`), use it instead of parsing and reassembling the output. For example, use `tmux list-panes -F` instead of piping through cut/awk/sed.
 - Quote all `$()` command substitutions: `foo="$(bar)"` not `foo=$(bar)`
 - Use `trap 'rm -rf "$tmpdir"' EXIT` for temp dir cleanup, never manual `rm -rf` at the end of a script
 - Check `$?` immediately after a command, since the next `$()` will clobber it
@@ -151,7 +147,7 @@
 - After writing or editing a Python file, run `python3 -m py_compile <file>` to verify syntax.
 
 # New Script
-When I tell you to write a new script, it usually means that it has to run from a specific directory so it should start with:
+A new script usually has to run from its own directory, so start it with:
 ```bash
 #!/usr/bin/env bash
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
