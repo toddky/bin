@@ -202,7 +202,7 @@ if (!Number.isSafeInteger(threadId)) {
 
 ## Modules and Tests
 
-Logic lives in modules that touch no DOM, so it can be tested directly. Run those tests under the oldest Node the project supports, not just the newest on the developer's machine. The untested glue that wires modules to the page is where the late bugs show up, so keep it thin enough to read.
+Logic lives in modules that touch no DOM, so it can be tested directly. Run those tests under the oldest Node the project supports. Keep the glue that wires modules to the page thin enough to read, because no test covers it.
 
 ## Verification
 
