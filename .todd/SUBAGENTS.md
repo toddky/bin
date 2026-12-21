@@ -1,6 +1,6 @@
 # Subagents
 
-Rules for one agent: how to define it, and how to brief it.
+Rules for one agent: how to define it, how to brief it, and what its report holds.
 `ORCHESTRATION.md` covers how several agents work together. Each rule in SUB-A applies a software design principle to an agent, and names that principle first. The evidence under each rule comes from studies of agents, and says where it runs against the rule.
 
 In this file, an agent's parent is the agent that started it.
@@ -9,6 +9,7 @@ In this file, an agent's parent is the agent that started it.
 |---|---|
 | SUB-A | Defining it: its domain, its tools, which agents it talks to, and what it is built from |
 | SUB-B | Briefing it |
+| SUB-D | Its report |
 
 ## SUB-A: Defining It
 
@@ -76,6 +77,23 @@ In this file, an agent's parent is the agent that started it.
 - Why: without these, agents repeat each other's work or leave gaps.
 - Evidence: in one case a lead sent three agents the same one-line topic, and two of them did the same searches [12].
 
+## SUB-D: Its Report
+
+### SUB-D1: Progress Counts Only With Evidence
+- An agent's report gives three things for each step: the finish condition it was given, the command it ran, and that command's output.
+- The parent counts a step as done only when the report has all three. Anything else counts as zero.
+- The parent then checks the report. It reruns the command, or reads the system of record, before it counts the step (RH-B4, AI-B4).
+- Why: an agent can invent a quoted output.
+- To stop an agent that makes no progress, see AI-D9.
+
+### SUB-D2: Report The Cleanup, Check When It's Missing
+- As its last step, an agent removes its own worktrees and temp files, and names the removed paths in its final report.
+- When the report doesn't name them, the parent checks those paths and removes what is left.
+- The parent does the same for an agent that crashed, timed out, or hit a spend stop before it reported.
+- A scheduled or repeating task outlives the agent that made it. Give it an end time when you make it, record its id, and delete it in the same cleanup.
+- Why: an agent that is stopped never runs its last step, so silence doesn't mean it cleaned up.
+- Source: [18].
+
 ## References
 
 1. Wikipedia, [Separation of concerns](https://en.wikipedia.org/wiki/Separation_of_concerns), last edited 2026-12-13. The page credits the term to Edsger W. Dijkstra, 1974.
@@ -95,3 +113,4 @@ In this file, an agent's parent is the agent that started it.
 15. Jude Gao, Vercel, ["AGENTS.md outperforms skills in our agent evals"](https://vercel.com/blog/agents-md-outperforms-skills-in-our-agent-evals), 2026-01-27.
 16. Robert Xu, LangChain, ["Evaluating Skills"](https://www.langchain.com/blog/evaluating-skills), 2026-03-05.
 17. Walden Yan, Cognition, ["Multi-Agents: What's Actually Working"](https://cognition.com/blog/multi-agents-working), 2026-04-22.
+18. Michał Prządka, ["I Am a Factory Worker Now"](https://www.michalprzadka.com/blog/factory-worker), 2026-12-06.

@@ -1,7 +1,7 @@
 # Orchestration
 
 This file covers ways to have more than one AI agent work on the same task. The table below lists its four sections.
-`AI.md` section AI-D covers when to split work, how to budget a loop, and when to stop a stuck agent. This file doesn't repeat those. `SUBAGENTS.md` covers one agent: how to define it and how to brief it.
+`AI.md` section AI-D covers when to split work, how to budget a loop, and when to stop a stuck agent. This file doesn't repeat those. `SUBAGENTS.md` covers one agent: how to define it, how to brief it, and what its report holds.
 
 | Section | Covers |
 |---|---|
@@ -141,9 +141,6 @@ Give each task exactly one assigned agent, and lock it while that agent works. T
 ### ORC-D2: A Person Approves What Leaves The Agent's Worktree
 Let an agent create, edit, and delete files freely inside its own worktree and branch, because a person can throw all of that away. Hold for a person anything that leaves it: a merge or push to a shared branch, an edit outside the worktree, or anything sent. Run reviewers with read-only access. Before you rely on a read-only mode or an allow list, run one action it should refuse and confirm it refuses. In one tool, a reviewer allowed only `git diff` also ran `git log` and `ls /` [4]. No agent runs in a mode that skips those confirmations, so the orchestrator decides each held action, not the agent. Risky work, such as a production change or a database upgrade, needs its own separate yes, even inside a run you already approved [9]. Keep the credential that work needs where the agent can't open it, such as a password manager a person unlocks. The agent then can't skip asking. An agent that lacks a key uses only keys that belong to the project, never one it finds elsewhere on the machine. Without one, it builds against a stub and says so first in its report.
 
-### ORC-D3: Progress Counts Only With Evidence
-Count a step as done only when the agent's report gives the finish condition it was given, the command it ran, and that command's output. Then check the report, because an agent can invent a quoted output. The agent that started the work reruns the command, or reads the system of record, before it counts the step (RH-B4, AI-B4). Anything else counts as zero. To stop an agent that makes no progress, see AI-D9.
-
 ### ORC-D4: Questions Come With Choices
 When an agent needs a person, have it ask with labeled options and a free-text field. Let each level answer what it can before passing the question up. A person can answer a choice from a queue in seconds. Ten open questions, one from each agent, take that person far longer. Source: [12].
 
@@ -163,9 +160,6 @@ Mark each assumption by what it costs to undo if it turns out wrong:
 - 🟢 Low: reverting the agent's own commit fixes it, and nothing else depends on it. Examples are names, file layout, and a default a test would catch.
 
 On 🟢, the agent decides and keeps going. On 🟡, it decides, keeps going, and logs what would have to be redone. On 🔴, it keeps going only on work that is still reversible, and anything ORC-D2 holds stays held. Each entry says what breaks if the assumption is wrong. The log lists 🔴 first, then 🟡, then 🟢. When the agent can't tell the level, it picks the higher one. A wrong 🟢 hides a real risk, and a wrong 🔴 costs a minute of reading.
-
-### ORC-D8: Report The Cleanup, Check When It's Missing
-Have each agent remove its own worktrees and temp files as its last step, and name the removed paths in its final report. When the report doesn't name them, the agent that started it checks those paths and removes what is left. The same goes for an agent that crashed, timed out, or hit a spend stop before it reported. An agent that is stopped never runs its last step, so silence doesn't mean it cleaned up. A scheduled or repeating task outlives the agent that made it. Give it an end time when you make it, record its id, and delete it in the same cleanup. Source: [9].
 
 ### ORC-D10: When A Rule Blocks The Task, Keep The Rule
 When a standing rule forbids something the task needs, the agent doesn't loosen the rule to finish. With a person there, it asks one question. With the person away, it takes the stricter reading of the rule and finds the nearest way to do the task that keeps it. It logs the conflict as 🔴 (ORC-D7) and puts it in the first lines of its report. A broken rule often can't be undone, and a task left partly done can be finished later.
