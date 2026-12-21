@@ -55,7 +55,7 @@ Report the code review findings first, then the devil's advocate verdict. Report
 1. Fix every finding from both passes: blocking and recommended, 🔴 and 🟡 alike. A finding is not optional because a reviewer called it recommended.
 2. Commit, push, and wait for the pipeline to pass. Before the next round, rerun every measurement and test run the change's claims rest on, such as timings, a full test suite, or a comparison of outputs, on the commit the reviewers will see. If one can't be rerun, name the commit it ran on, in the merge request description and in the notes you give the reviewers.
 3. Run both passes again with the same two reviewers: send each one the new commit, so it confirms its own earlier findings closed and looks for new ones. Tell them the findings the repo settles (its formatter, a stated constraint), so they are not raised again. Start a fresh reviewer in a reviewer's place only when its subagent is gone, its context is full, or the change was rewritten. Give a fresh reviewer the previous round's findings. See ORC-A1 in `references/ORCHESTRATION.md` for the tradeoff.
-4. Repeat until the code review lists no findings and the devil's advocate verdict is Keep with no 🔴 or 🟡 items, or until step 5 stops the loop. Then run both passes once more in fresh subagents that have seen none of the earlier rounds. If the fresh pass finds something, fix it and go back to step 2.
+4. Repeat until the code review lists no findings and the devil's advocate verdict is Approve with no 🔴 or 🟡 items, or until step 5 stops the loop. Then run both passes once more in fresh subagents that have seen none of the earlier rounds. If the fresh pass finds something, fix it and go back to step 2.
 5. Stop and bring the user a decision, rather than run another round, when any of these holds: two rounds in a row found only new spellings of kinds already reported (DEVILS_ADVOCATE item 14); the loop has run 5 rounds (a guess: in one 9-round loop, every round after the 4th found only new spellings); or the spend so far is near the budget. Report the findings per round, what each round fixed, and the options: stop here with the remaining risk stated in the description, change the scope, or keep going.
 
 Run steps 1 to 5 back to back, pausing only for a decision only the user can make, such as a force-push, then report the rounds, what each fixed, and anything left for the user.
@@ -72,7 +72,7 @@ Devil's advocate: one note, formatted like this.
 ```
 ## 😈 Devil's Advocate 😈
 
-1. **Verdict: <Keep | Change | Replace | Drop>.** <one or two sentences on why>
+1. **Verdict: <Approve | Revise | Rework | Reject>.** <one or two sentences on why>
 2. 🔴 **<finding>** (`<file>:<line>`)
    <risk in one or two sentences>. Fix: <what to change>.
 3. 🟡 **<finding>** (`<file>:<line>`)
@@ -84,7 +84,7 @@ Open questions:
 ```
 
 - 🔴 marks a change that blocks merge, 🟡 a recommended change that does not block merge, 🟢 a concern that was checked and needs no action.
-- The verdict is item 1: Keep (ship as is), Change (ship after the 🔴 fixes), Replace (another approach wins) or Drop (not needed).
+- The verdict is item 1: Approve (ship as is), Revise (ship after the 🔴 fixes), Rework (another approach wins) or Reject (not needed). A verdict of Approve is about the design. Approving the MR itself follows the rule below.
 - Number every item, and list them in that order: the verdict, all 🔴, then 🟡, then 🟢.
 
 Approve only when the head pipeline has finished green, or when every failure is outside the change, such as a known flaky test in code the change does not touch, and say which in the approval note.

@@ -41,6 +41,9 @@ Give a file one `#` heading, its title, on the first line. Go down one level at 
 ### MD-B1: Numbers Only When The Order Or The Number Matters
 Use `-` for a list whose order doesn't matter. Use `1.` when the steps run in order, or when the reader will answer by number. A numbered list tells the reader the order means something.
 
+### MD-B2: One Sub-Bullet Per Instruction Under A Step
+Give each instruction under a numbered step its own `-` sub-bullet. Don't write them as indented lines with no marker, because Markdown joins those lines into one paragraph, and a reader skips an instruction in the middle of it. A sentence that only finishes the thought of the bullet above stays in that bullet.
+
 ## MD-C: Code And Sources
 
 ### MD-C1: Fence Code And Name The Language
