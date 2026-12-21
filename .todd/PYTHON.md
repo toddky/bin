@@ -1,13 +1,13 @@
 # Python Coding Guidelines
 
-Style rules for all Python code.
+Style rules for all Python code. The cross-language rules (naming basics, control flow, string building, error-message content, comment style, safety, paths) live in CODE_REVIEW.md and are not repeated here.
 
 ## Naming
 
 - No abbreviated locals. Use `output` not `out`, `last_line` not `last`, `message` not `msg` in new code.
-- Never use the `_path` suffix. Use `_file` or `_dir` for path variables, or the extension as the suffix (`_md`, `_txt`, `_json`). Example: `url_file`, `runtime_dir`, `readme_md`, `config_txt`. Not `url_path` or bare `url`.
+- End a path variable in `_file`, `_dir`, or the extension (`_md`, `_txt`, `_json`): `url_file`, `runtime_dir`, `readme_md`, `config_txt`. Not `url_path` or bare `url` (CR-C4).
 - Use the `num_` prefix for integer counts: `num_passes`, `num_failures`, `num_signatures`. Not `<thing>_count` or `<thing>s_seen`.
-- API field names (server / CSV / JSON keys) keep their original spelling even if they look abbreviated: `jobid`, `sigid`, `sourcecode`. This keeps grep across server and client code trivial. The "no abbreviated locals" rule does not apply to direct field mirrors.
+- API field names (server / CSV / JSON keys) keep their original spelling even if they look abbreviated: `jobid`, `sigid`, `sourcecode`. One grep then finds the field in server and client code.
 - Name generic helpers after the binary or concept they wrap: a tmux pass-through is `tmux(...)`, not `run_tmux(...)` or `tmux_cmd(...)`.
 - For a parsed command line, name the head `command` and the tail `args` (the list of arguments after the command). Not `first`, `first_token`, `head`, or `cmd`.
 
@@ -20,7 +20,6 @@ Style rules for all Python code.
 ## Arguments
 
 - Use argparse instead of manual sys.argv handling.
-- Use sensible defaults for optional arguments.
 - Prefer system APIs (e.g. `pwd` module) over environment variables where available.
 - One `parser.add_argument(...)` call per line. Do not wrap a single call across multiple lines.
 
@@ -59,9 +58,8 @@ if not re.match(r"^[a-z0-9_-]+$", run_name):
 
 ## Control Flow
 
-- Use guard clauses (early `return` or `continue`) to reduce nesting instead of wrapping the happy path in an `if` block.
 - Use explicit `return` statements in helpers. Multiple `return None, False` / `return output, True` paths are preferred over a single trailing expression.
-- Hoist loop-invariant values out of the loop. If a value doesn't change between iterations, compute it once above the loop:
+- Compute a value that doesn't change between iterations once, above the loop (CR-B3):
 
   ```python
   messages = result.get('messages') or []
@@ -127,14 +125,9 @@ Apply defaults and conversions at the lookup site, not deferred to a later guard
 - Drop fallbacks when the caller guarantees the value. Use `os.environ['XDG_RUNTIME_DIR']` with no default; let it raise.
 - Default and convert at each level that can be `None`, not once at the end.
 
-## Code Structure
-
-- Inline single-use logic instead of creating wrapper functions to keep code simple and avoid unnecessary indirection.
-
 ## Paths and Environment
 
 - Use `Path` from `pathlib` for all filesystem paths instead of `os.path`.
-- Use `XDG_CONFIG_HOME` (defaulting to `~/.config`) instead of hardcoding home-relative config paths.
 
 ## Subprocess
 
@@ -157,20 +150,16 @@ Apply defaults and conversions at the lookup site, not deferred to a later guard
   ```
 
 - Names say what the thing does: `check_smoke_results.py` with `read_outcomes`, not `smoke_check.py` with `verdicts`.
-- When reviewing, flag missing examples and vague names.
 
 ## Comments and Section Structure
 
 - Keep comment blocks to max 2 lines. One sentence per line. Write short sentences that fit in 120 columns.
-- Comments should explain *why*: intent, gotchas, non-obvious reasons. Don't narrate what the code does.
-- If a comment only restates what the code plainly does, delete it; don't just trim it.
-- When code reproduces another tool's behavior, add a one-line comment linking the exact upstream source (file + pinned commit SHA + line).
+- Comments explain *why*: intent, gotchas, non-obvious reasons. Delete a comment that only narrates the code; don't trim it.
+- When code reproduces another tool's behavior, add a one-line comment linking the exact upstream source (file + commit SHA + line).
 - Don't delete existing comments unless they're incorrect or no longer relevant. Update them to match new code behavior.
-- Use a small set of standard up-front headers, then describe the steps the code actually performs.
-- Standard up-front sections, in this order when present: `ARGUMENTS`, `ENVIRONMENT`, `HELPERS`.
-- After those, name each remaining section after the step it performs in the code (`GET MESSAGES`, `SEND MESSAGES`, `POLL`, etc.). If the main section is really small, just call it `MAIN` instead of describing what it does.
-- Headers are all caps and no more than three words.
-- Keep header order matching reading order.
+- Start with the standard sections that apply, in this order: `ARGUMENTS`, `ENVIRONMENT`, `HELPERS`.
+- Name each later section after its step (`GET MESSAGES`, `SEND MESSAGES`, `POLL`), in reading order. Call a small main section `MAIN`.
+- Headers are all caps and no more than three words (CR-B9).
 - Each header is a `#` followed by a space and 78 `=` characters, then the title line, then another `#` and 78 `=` characters:
 
   ```
