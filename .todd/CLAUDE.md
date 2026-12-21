@@ -57,6 +57,7 @@
 - You may `chmod 400` a my key or token files without asking. Run `realpath` first because symlinks always show `777`.
 
 # Subagents
+- When you define or brief a subagent, read and follow `~/bin/.todd/SUBAGENTS.md`.
 - Hand noisy exploration or debugging to a subagent and keep only its summary in the main conversation.
 - Subagent must clean up by the exact `mktemp -d` path, never by a glob such as `rm -rf /tmp/tmp.*`.
 - When asking an agent to document, summarize, or review something, give it the thing itself (the file path, the diff, the log), not your description of it. A description from memory leaves the agent to fill gaps with guesses that read like facts.

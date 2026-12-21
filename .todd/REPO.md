@@ -15,7 +15,7 @@ Set these up from the start, not retrofitted later.
 1. Root AGENTS.md (or CLAUDE.md/equivalent). Loaded every session: engineering principles, workflow rules, communication patterns. A few hundred lines at most; every line costs tokens for every agent.
 2. Nested AGENTS.md files. One per directory that has conventions the root file doesn't cover (import rules, concurrency patterns, dependency rules). Narrow and operational, not descriptive.
 3. Skills. A directory of reusable skill packages (backend patterns, testing standards, doc conventions, domain knowledge). Loaded on demand, not by default.
-4. Sub-agent roles. Defined roles for narrow jobs (verifier, standards enforcer), each with a clear description of what it checks and reports.
+4. Sub-agent roles. Defined roles for narrow jobs (verifier, standards enforcer), each with a clear description of what it checks and reports. `SUBAGENTS.md` has the rules for defining one.
 5. Tool/MCP access. Give agents direct access to the systems they need (issue tracker, logs, analytics, dev database) instead of humans copy-pasting context into prompts.
 6. Automated enforcement. Linting, formatting, type checking, and pre-commit hooks that catch violations before review. The backstop for everything above; unenforced rules get forgotten.
 
