@@ -20,7 +20,9 @@ In this file, an agent's parent is the agent that started it.
 - Give that agent only the rules and facts for its work.
 - Keep review apart from the work it reviews. An agent that reviews doesn't also fix (ORC-A1).
 - Before you make a second agent, check that the work should be split at all (ORC-B4). When it shouldn't, use one agent that loads a skill for each step (SUB-A4).
-- Evidence for: across 18 models, "Even a single distractor reduces performance", where a distractor is a passage that doesn't answer the question [3]. In one study, an added verification step raised task success by 15.6% [4].
+- Evidence for:
+  - Across 18 models, "Even a single distractor reduces performance", where a distractor is a passage that doesn't answer the question [3].
+  - In one study, an added verification step raised task success by 15.6% [4].
 - Evidence against splitting: on planning tasks where each step depends on the last, every team scored 39% to 70% below one agent [5].
 
 ### SUB-A2: Give It Only The Tools Its Domain Needs
@@ -33,7 +35,9 @@ In this file, an agent's parent is the agent that started it.
 - Don't count on permission prompts. In one product, users approved about 93% of them [9].
 - When the tools can't be planned ahead, widen the agent's access on purpose for that task.
 - Why: a mistake does less damage, and so does an instruction hidden in text the agent reads.
-- Evidence: in one benchmark, limiting an agent to the tools its task needed cut successful attacks from 57.7% to 6.8% [10]. In a security test, a session that could read cloud credentials sent them out in 24 of 25 tries [9].
+- Evidence:
+  - In one benchmark, limiting an agent to the tools its task needed cut successful attacks from 57.7% to 6.8% [10].
+  - In a security test, a session that could read cloud credentials sent them out in 24 of 25 tries [9].
 
 ### SUB-A3: An Agent Reports To Its Parent
 - Principle: the Law of Demeter. "Only talk to your immediate friends" [11].
@@ -42,8 +46,13 @@ In this file, an agent's parent is the agent that started it.
 - It writes its full result to a file and sends the parent the path. The parent then passes the file along without rewording it, and other agents may read it.
 - Only one agent writes to any one file (ORC-B3), and the parent settles disagreements (ORC-B4).
 - Why: the parent holds the plan. When two agents agree where the parent can't see, the plan no longer matches the work.
-- Evidence for: in a study of 260 setups, agents with no parent to check them multiplied errors 17.2 times. A parent that checked results held that to 4.4 times [5]. In another study, giving one agent the final say raised task success by 9.4% [4].
-- Evidence against talking only to the parent: in the 260-setup study, agents that talked to each other did best on web browsing tasks [5]. In one benchmark, a parent that reworded its agents' answers scored below agents that answered directly [12]. One team has its agents save results to files, so that details aren't lost when the parent repeats them [13].
+- Evidence for:
+  - In a study of 260 setups, agents with no parent to check them multiplied errors 17.2 times. A parent that checked results held that to 4.4 times [5].
+  - In another study, giving one agent the final say raised task success by 9.4% [4].
+- Evidence against talking only to the parent:
+  - In the 260-setup study, agents that talked to each other did best on web browsing tasks [5].
+  - In one benchmark, a parent that reworded its agents' answers scored below agents that answered directly [12].
+  - One team has its agents save results to files, so that details aren't lost when the parent repeats them [13].
 - No study tests a channel the parent names against talking only to the parent. This rule is the closest fit to the evidence above.
 
 ### SUB-A4: Build An Agent From Parts, Not From A Copy
@@ -54,13 +63,17 @@ In this file, an agent's parent is the agent that started it.
 - When the new agent is the old one with one difference, copy it.
 - Why: a copy keeps rules the new agent doesn't need, and a fix to the original never reaches the copy. When two agents load the same skill, one edit fixes both.
 - Evidence for: across 18 setups, curated skills raised the average pass rate from 33.9% to 50.5%. Skills with "at most three modules" did better than larger bundles [15].
-- Evidence against loading on demand: in one test, the agent never loaded its skill in 56% of cases [16]. In another, a prompt telling the agent to use skills raised the rate only to 70% [17].
+- Evidence against loading on demand:
+  - In one test, the agent never loaded its skill in 56% of cases [16].
+  - In another, a prompt telling the agent to use skills raised the rate only to 70% [17].
 - No study compares a trimmed copy with an agent built from parts.
 
 ### SUB-A5: Start Fresh For A Check, Share Context For A Continuation
 - Principle: none. This rule comes from what teams that run agents report.
-- Start an agent with only a written brief (SUB-B1) for an independent review, or for a search that prints a lot.
-- Start it that way too when the parent's conversation is long or out of date.
+- Start an agent with only a written brief (SUB-B1) for:
+  - An independent review.
+  - A search that prints a lot.
+  - Any task, when the parent's conversation is long or out of date.
 - Give an agent the parent's whole conversation when the task needs most of what the parent already knows, such as continuing the parent's work.
 - Why: a reviewer that has the builder's conversation tends to agree with the builder. One team found review works best "when the coding and review agents do not share any context beforehand" [18].
 - Why: an agent that continues the work would otherwise look up the same facts again. That team gives a stronger model "a fork of the full context" when the first model asks it for help [18].
@@ -89,10 +102,9 @@ In this file, an agent's parent is the agent that started it.
 ### SUB-C2: Decide, Then Log The Assumption By Risk
 - When an agent is unsure, it makes the call, writes down the assumption, and keeps going. It doesn't stop to ask.
 - It marks each assumption by what it costs to undo if it turns out wrong:
-  - 🔴 High: it can't be undone, or it reaches people outside the run. Examples are deleted data, a production or shared-service change, something merged, posted, or sent, and anything touching spend, credentials, or permissions.
-  - 🟡 Medium: it can be undone, but it costs more than reverting the agent's own commit. Examples are an interface or file format other agents build on, and the choice of approach for the run. Others are a long or costly job that would run again, and a pushed branch or draft MR.
-  - 🟢 Low: reverting the agent's own commit fixes it, and nothing else depends on it. Examples are names, file layout, and a default a test would catch.
-- On 🟢, the agent decides and keeps going. On 🟡, it decides, keeps going, and logs what would have to be redone. On 🔴, it keeps going only on work that is still reversible, and anything ORC-D2 holds stays held.
+  - 🔴 High: it can't be undone, or it reaches people outside the run. Examples are deleted data, a production or shared-service change, something merged, posted, or sent, and anything touching spend, credentials, or permissions. The agent keeps going only on work that is still reversible, and anything ORC-D2 holds stays held.
+  - 🟡 Medium: it can be undone, but it costs more than reverting the agent's own commit. Examples are an interface or file format other agents build on, and the choice of approach for the run. Others are a long or costly job that would run again, and a pushed branch or draft MR. The agent decides, keeps going, and logs what would have to be redone.
+  - 🟢 Low: reverting the agent's own commit fixes it, and nothing else depends on it. Examples are names, file layout, and a default a test would catch. The agent decides and keeps going.
 - Each entry says what breaks if the assumption is wrong. The log lists 🔴 first, then 🟡, then 🟢.
 - When the agent can't tell the level, it picks the higher one. A wrong 🟢 hides a real risk, and a wrong 🔴 costs a minute of reading.
 - Why: a person reads the log every few days. When an agent stops on every doubt, all the work waits on that person.
@@ -108,7 +120,10 @@ In this file, an agent's parent is the agent that started it.
 ## SUB-D: Its Report
 
 ### SUB-D1: Progress Counts Only With Evidence
-- An agent's report gives three things for each step: the finish condition it was given, the command it ran, and that command's output.
+- An agent's report gives three things for each step:
+  1. The finish condition it was given.
+  2. The command it ran.
+  3. That command's output.
 - The parent counts a step as done only when the report has all three. Anything else counts as zero.
 - The parent then checks the report. It reruns the command, or reads the system of record, before it counts the step (RH-B4, AI-B4).
 - Why: an agent can invent a quoted output.
