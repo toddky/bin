@@ -1,15 +1,16 @@
 # Subagents
 
-Rules for defining one agent: its domain, its tools, which agents it talks to, and what it is built from.
-`ORCHESTRATION.md` covers how several agents work together. Each rule here applies a software design principle to an agent, and names that principle first. The evidence under each rule comes from studies of agents, and says where it runs against the rule.
+Rules for one agent: how to define it, and how to brief it.
+`ORCHESTRATION.md` covers how several agents work together. Each rule in SUB-A applies a software design principle to an agent, and names that principle first. The evidence under each rule comes from studies of agents, and says where it runs against the rule.
 
 In this file, an agent's parent is the agent that started it.
 
 | Section | Covers |
 |---|---|
-| SUB-A | Designing one agent |
+| SUB-A | Defining it: its domain, its tools, which agents it talks to, and what it is built from |
+| SUB-B | Briefing it |
 
-## SUB-A: Designing One Agent
+## SUB-A: Defining It
 
 ### SUB-A1: One Agent, One Domain
 - Principle: separation of concerns. Divide a problem into parts that can be "addressed or managed individually" [1].
@@ -56,12 +57,24 @@ In this file, an agent's parent is the agent that started it.
 
 ### SUB-A5: Start Fresh For A Check, Share Context For A Continuation
 - Principle: none. This rule comes from what teams that run agents report, and ORC-A1 gives the same rule for a verifier.
-- Start an agent with only a written brief (ORC-D9) for an independent review, or for a search that prints a lot.
+- Start an agent with only a written brief (SUB-B1) for an independent review, or for a search that prints a lot.
 - Start it that way too when the parent's conversation is long or out of date.
 - Give an agent the parent's whole conversation when the task needs most of what the parent already knows, such as continuing the parent's work.
 - Why: a reviewer that has the builder's conversation tends to agree with the builder. One team found review works best "when the coding and review agents do not share any context beforehand" [17].
 - Why: an agent that continues the work would otherwise look up the same facts again. That team gives a stronger model "a fork of the full context" when the first model asks it for help [17].
 - This is guidance, not a measured result. The only tests found used small models.
+
+## SUB-B: Briefing It
+
+### SUB-B1: A Brief Has Four Parts
+- A brief from one agent to another states four things:
+  - The objective.
+  - The result format.
+  - The tools and sources to use.
+  - The boundaries: what not to touch, the budget, and when to stop.
+- The rules for what goes in each part are AI-A2, AI-A4, and AI-A8.
+- Why: without these, agents repeat each other's work or leave gaps.
+- Evidence: in one case a lead sent three agents the same one-line topic, and two of them did the same searches [12].
 
 ## References
 
