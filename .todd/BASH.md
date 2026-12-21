@@ -1,14 +1,13 @@
 # Bash Coding Guidelines
 
-Style rules for all Bash code.
+Style rules for all Bash code. The cross-language rules (naming basics, control flow, string building, error-message content, comment style, safety, paths) live in CODE_REVIEW.md and are not repeated here.
 
 ## Naming
 
-- No abbreviated locals. Use `output` not `out`, `last_line` not `last`, `message` not `msg` in new code.
-- Never use the `_path` suffix. Use `_file` or `_dir` for path variables, or the extension as the suffix (`_md`, `_txt`, `_json`). Example: `url_file`, `runtime_dir`, `readme_md`, `config_txt`. Not `url_path` or bare `url`.
-- Use the `num_` prefix for integer counts: `num_passes`, `num_failures`. Not `<thing>_count` or `<thing>s_seen`.
-- Name generic helpers after the binary or concept they wrap: a tmux pass-through is `tmux(...)`, not `run_tmux(...)` or `tmux_cmd(...)`.
-- No single-letter variable names. Use descriptive names (e.g., `result` instead of `r`).
+- No abbreviated or single-letter names in new code: `output` not `out`, `last_line` not `last`, `message` not `msg`, `result` not `r` (CR-C3).
+- End a path variable in `_file`, `_dir`, or the extension (`_md`, `_txt`, `_json`): `url_file`, `runtime_dir`, `readme_md`, `config_txt`. Not `url_path` or bare `url` (CR-C4).
+- Prefix integer counts with `num_`: `num_passes`, `num_failures`. Not `<thing>_count` or `<thing>s_seen` (CR-C5).
+- Name a generic helper after the binary or concept it wraps: `tmux(...)`, not `run_tmux(...)` or `tmux_cmd(...)` (CR-C6).
 
 ## Functions
 
@@ -60,8 +59,7 @@ function handle_request() {
 
 - Use `[[ ]]` instead of `[ ]`.
 - Use `(( ))` for integer comparisons (exit codes, counts, flags). Format: `((x == 124))`, with spaces around the operator and no spaces inside the parens. Never use `(( ))` for assignment.
-- Use guard clauses (early `return` or `continue`) to reduce nesting instead of wrapping the happy path in an `if` block.
-- Handle the specific exit code you care about first, then fall through to a single pass-through exit. Test for `== N` (the case you handle), not `!= N`. The `!= N` form inverts the logic and is harder to read:
+- Handle the exit code you care about first, then fall through to a single pass-through exit (CR-F2). Test for `== N`, not `!= N`:
 
   ```bash
   # Good: handle 124, then pass through whatever happened
@@ -187,7 +185,7 @@ done
 
 - Quote all `$()` command substitutions: `foo="$(bar)"` not `foo=$(bar)`.
 - Use `basename` and `dirname` for basename/dirname operations. Prefer these over `${var##*/}` and `${var%/*}` shell parameter expansion.
-- Always write stderr redirects as `1>&2`, not `>&2`. Being explicit about the source fd makes the intent obvious.
+- Always write stderr redirects as `1>&2`, not `>&2`.
 
 ## Validating Captured Values
 
@@ -275,7 +273,7 @@ IFS=$'\t' read -r action target scope <<< "$line"
 
 - Check `$?` immediately after a command, because the next `$()` will clobber it.
 - Use `trap 'rm -rf "$tmpdir"' EXIT` for temp dir cleanup. Never manually `rm -rf` at the end of a script.
-- Hoist loop-invariant values out of the loop. If a value doesn't change between iterations, compute it once above the loop:
+- Compute a value that doesn't change between iterations once, above the loop (CR-B3):
 
   ```bash
   merge_base="$(git merge-base --octopus "${branches[@]}")"
@@ -331,8 +329,7 @@ tail -n 0 -F "$log_file" | grep --line-buffered -E '^ALERT' | cut -c1-900
 
 ## Output Formatting
 
-- Prefer native formatting options over post-processing. Use `tmux list-panes -F` format strings instead of piping through `cut`/`awk`/`sed` to rearrange fields.
-- When a tool supports output formatting (e.g., `-F`, `--format`, `-o`), use it instead of parsing and reassembling the output.
+- When a tool can format its own output (`-F`, `--format`, `-o`), use that instead of rearranging fields with `cut`/`awk`/`sed`. For example, use `tmux list-panes -F`.
 - Use `cat <<EOF` instead of multiple `echo` calls for multiline output:
 
   ```bash
@@ -413,7 +410,7 @@ EOF
 
 ## Prefer Directory Arguments Over Subshell cd
 
-Many tools take the target directory as an argument. Use it instead of wrapping the call in a `(cd "$dir" && ...)` subshell. The subshell exists only to keep the caller's cwd unchanged, which the flag does for free.
+When a tool takes the target directory as an argument, use it instead of wrapping the call in a `(cd "$dir" && ...)` subshell.
 
 `go build -C <dir>` changes into the directory before building, so `-o` is relative to it and the binary lands in `<dir>`, not the caller's cwd:
 
@@ -437,7 +434,7 @@ find "$SCRIPT_DIR" -name '*.go' -newer "$SCRIPT_DIR/mybin" -print -quit
 
 ## Contain State Changes in a Subshell
 
-When a command genuinely needs a changed cwd, `umask`, or other process state that no flag can pass, run it inside a `( ... )` subshell. The change dies with the subshell, so the rest of the script keeps the original state.
+When a command needs a changed cwd, `umask`, or other process state that no flag can pass, run it inside a `( ... )` subshell. The change ends with the subshell.
 
 ```bash
 # Good: umask and cwd changes stay inside the subshell
@@ -467,7 +464,6 @@ kill "$job_pid" 2>/dev/null) &
 
 ## Paths and Environment
 
-- Use `XDG_CONFIG_HOME` (defaulting to `~/.config`) instead of hardcoding home-relative config paths.
 - Never write directly to `/tmp`. Always use `mktemp` or `mktemp -d` first.
 - On a shared machine, use `realpath` to resolve symlinks instead of `ls -la`. It resolves the full chain.
 
@@ -483,16 +479,7 @@ kill "$job_pid" 2>/dev/null) &
   curl --silent --header @"$header_file" "$url"
   ```
 
-- When the script must `exec`, the trap never fires. Unlink the file up front and pass it by descriptor; the kernel reclaims the inode on exit:
-
-  ```bash
-  config_file="$(mktemp --tmpdir curl-cfg.XXXXXX)"
-  chmod 600 "$config_file"
-  printf '%s\n' "${config_lines[@]}" > "$config_file"
-  exec {config_fd}<"$config_file"
-  rm -f "$config_file"
-  exec curl --config "/dev/fd/${config_fd}" "${safe_args[@]}"
-  ```
+- When the script must `exec`, the trap never fires. Use the unlink-and-descriptor pattern in "Traps and exec".
 
 - Never run destructive commands (`rm -rf`, `git reset --hard`, etc.) without explicit user instruction.
 
@@ -628,11 +615,9 @@ After writing, always run `chmod +x <script>` and verify syntax with `bash -n <s
 - Keep comment blocks to max 2 lines. One sentence per line. Write short sentences that fit in 120 columns.
 - Comments should explain *why*: intent, gotchas, non-obvious reasons. Don't narrate what the code does.
 - Don't delete existing comments unless they're incorrect or no longer relevant. Update them to match new code behavior.
-- Use a small set of standard up-front headers, then describe the steps the code actually performs.
-- Standard up-front sections, in this order when present: `ARGUMENTS`, `ENVIRONMENT`, `HELPERS`.
-- After those, name each remaining section after the step it performs in the code (`GET MESSAGES`, `SEND MESSAGES`, `POLL`, etc.). If the main section is really small, just call it `MAIN` instead of describing what it does.
-- Headers are all caps and no more than three words.
-- Keep header order matching reading order.
+- Start with the standard sections that apply, in this order: `ARGUMENTS`, `ENVIRONMENT`, `HELPERS`.
+- Name each later section after its step (`GET MESSAGES`, `SEND MESSAGES`, `POLL`), in reading order. Call a small main section `MAIN`.
+- Headers are all caps and no more than three words (CR-B9).
 - Each header is a `#` followed by a space and 78 `=` characters, then the title line, then another `#` and 78 `=` characters:
 
   ```
@@ -642,8 +627,6 @@ After writing, always run `chmod +x <script>` and verify syntax with `bash -n <s
   ```
 
 ---
-
-Don't restate what the code already says. A comment on a self-explanatory line adds nothing:
 
 Bad: narrates what the code plainly does.
 
