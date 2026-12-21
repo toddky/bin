@@ -12,7 +12,7 @@ Each letter is a group of rules:
 | HM-B | Tone |
 | HM-C | What to leave out |
 | HM-D | Asking |
-| HM-E | Links and dates |
+| HM-E | Links, dates and times |
 
 ## HM-A: Structure
 

@@ -26,7 +26,7 @@ Style rules for all Python code.
 
 ## Shell Strings
 
-- Use `shlex.split` to tokenize a shell command line. `str.split` and `str.split(maxsplit=N)` mangle quoted arguments and paths with spaces. Whenever you `shlex.split`, rebuild with `shlex.join` — never `' '.join(...)` or character-offset slicing of the original string. The split/join pair is symmetric and re-quotes anything that needs it.
+- Use `shlex.split` to tokenize a shell command line. `str.split` and `str.split(maxsplit=N)` mangle quoted arguments and paths with spaces. Whenever you `shlex.split`, rebuild with `shlex.join`, never `' '.join(...)` or character-offset slicing of the original string. The split/join pair is symmetric and re-quotes anything that needs it.
 
   ```python
   words = shlex.split(line)

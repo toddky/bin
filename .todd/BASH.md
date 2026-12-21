@@ -59,7 +59,7 @@ function handle_request() {
 ## Conditionals
 
 - Use `[[ ]]` instead of `[ ]`.
-- Use `(( ))` for integer comparisons (exit codes, counts, flags). Format: `((x == 124))` — spaces around the operator, no spaces inside the parens. Never use `(( ))` for assignment.
+- Use `(( ))` for integer comparisons (exit codes, counts, flags). Format: `((x == 124))`, with spaces around the operator and no spaces inside the parens. Never use `(( ))` for assignment.
 - Use guard clauses (early `return` or `continue`) to reduce nesting instead of wrapping the happy path in an `if` block.
 - Handle the specific exit code you care about first, then fall through to a single pass-through exit. Test for `== N` (the case you handle), not `!= N`. The `!= N` form inverts the logic and is harder to read:
 
@@ -110,7 +110,7 @@ needs_rebuild=0
 if [[ ! -d "$cache_dir" ]]; then
     needs_rebuild=1
 fi
-if (( needs_rebuild )); then
+if ((needs_rebuild)); then
     rebuild
 fi
 ```
@@ -273,7 +273,7 @@ IFS=$'\t' read -r action target scope <<< "$line"
 
 ## Control Flow
 
-- Check `$?` immediately after a command -- the next `$()` will clobber it.
+- Check `$?` immediately after a command, because the next `$()` will clobber it.
 - Use `trap 'rm -rf "$tmpdir"' EXIT` for temp dir cleanup. Never manually `rm -rf` at the end of a script.
 - Hoist loop-invariant values out of the loop. If a value doesn't change between iterations, compute it once above the loop:
 
@@ -353,7 +353,7 @@ tail -n 0 -F "$log_file" | grep --line-buffered -E '^ALERT' | cut -c1-900
 
 ## Traps and exec
 
-If you need a cleanup trap, don't use `exec` — it replaces the shell process so the trap never fires:
+If you need a cleanup trap, don't use `exec`, because it replaces the shell process and the trap never fires:
 
 ```bash
 # Good: trap fires when child exits
@@ -473,7 +473,7 @@ kill "$job_pid" 2>/dev/null) &
 
 ## Safety
 
-- Never expose secrets (API tokens, passwords, etc.) in command arguments -- they are visible in `ps -ef`. Use environment variables, `stdin`, or config files instead.
+- Never expose secrets (API tokens, passwords, etc.) in command arguments, because they are visible in `ps -ef`. Use environment variables, `stdin`, or config files instead.
 - To keep a secret off the command line, write it to a `mktemp` file (created owner-only) and remove it in an exit trap:
 
   ```bash
@@ -487,6 +487,7 @@ kill "$job_pid" 2>/dev/null) &
 
   ```bash
   config_file="$(mktemp --tmpdir curl-cfg.XXXXXX)"
+  chmod 600 "$config_file"
   printf '%s\n' "${config_lines[@]}" > "$config_file"
   exec {config_fd}<"$config_file"
   rm -f "$config_file"
@@ -498,7 +499,7 @@ kill "$job_pid" 2>/dev/null) &
 ## Error Handling
 
 - Do not use `set -euo pipefail`. Handle each error explicitly at the call site so failures get a meaningful message instead of a silent abort.
-- Check return codes with `if !`, `||`, or explicit `$?` checks. Print a clear error to `>&2` and exit with a non-zero code when something fails.
+- Check return codes with `if !`, `||`, or explicit `$?` checks. Print a clear error to stderr (`1>&2`) and exit with a non-zero code when something fails.
 
 ## Testing Scripts
 
@@ -625,7 +626,7 @@ After writing, always run `chmod +x <script>` and verify syntax with `bash -n <s
 ## Comments and Section Structure
 
 - Keep comment blocks to max 2 lines. One sentence per line. Write short sentences that fit in 120 columns.
-- Comments should explain *why* -- intent, gotchas, non-obvious reasons. Don't narrate what the code does.
+- Comments should explain *why*: intent, gotchas, non-obvious reasons. Don't narrate what the code does.
 - Don't delete existing comments unless they're incorrect or no longer relevant. Update them to match new code behavior.
 - Use a small set of standard up-front headers, then describe the steps the code actually performs.
 - Standard up-front sections, in this order when present: `ARGUMENTS`, `ENVIRONMENT`, `HELPERS`.

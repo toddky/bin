@@ -243,7 +243,7 @@ path = File.expand_path(path)
 - Use a small set of standard up-front headers, then describe the steps the code actually performs.
 - Standard up-front sections, in this order when present: `ARGUMENTS`, `ENVIRONMENT`, `HELPERS`.
 - After those, name each remaining section after the step it performs in the code (`GET MESSAGES`, `SEND MESSAGES`, `POLL`, etc.). If the main section is really small, just call it `MAIN` instead of describing what it does.
-- Headers are all caps and no more than two words.
+- Headers are all caps and no more than three words.
 - Keep header order matching reading order.
 - Each header is a `#` followed by a space and 78 `=` characters, then the title line, then another `#` and 78 `=` characters:
 

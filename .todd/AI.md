@@ -95,7 +95,7 @@ When you notice yourself skimming an agent's reply, find the words that made you
 Load a rule into every session only when it changes what the agent does on most tasks. Everything else goes in a skill or a file read on demand, since every always-loaded line costs tokens on every run. Source: `REPO.md`, Principles.
 
 ### AI-C6: One Shared Skill Library
-Keep skills and workflows in one library every agent and person uses, and fold each fix back into it (AI-C1), so one team's lesson helps every team. The podcast cites one company with 3,600 shared skills run 30,000 times a day, and another with 350 shared workflows. Source: [1], item 7.
+Keep skills and workflows in one library every agent and person uses, and merge each fix back into it (AI-C1), so one team's lesson helps every team. The podcast cites one company with 3,600 shared skills run 30,000 times a day, and another with 350 shared workflows. Source: [1], item 7.
 
 ### AI-C7: One Failure In Many Tasks Is One Fix
 When unrelated tasks fail the same way, fix the shared cause once instead of retrying each.

@@ -50,16 +50,16 @@ Three words are used the same way throughout:
 | Kind | What it is | What to do |
 |---|---|---|
 | Fact | Logic, arithmetic, or a measured bound | Check the proof or rerun the measurement. If it holds, it sets the ceiling. |
-| Tool limit | The tool, API, or language lacks the feature | Check items 6 and 11 before accepting it. |
+| Tool limit | The tool, API, or language lacks the feature | Check items 7 and 12 before accepting it. |
 | Knowledge gap | Nobody found a way, or nobody looked | Look. This kind is the most common and the cheapest to remove. |
 | Cost | Possible, but it takes time, money, or risk | Put a number on the cost and on the gain, and let the user choose. |
 | Chosen constraint | The user or the requirements set it: scope, a dependency, a format, a deadline | Say what lifting it allows and what that costs, as a decision for the user. |
-| Guard | A check that protects something outside the work: a permission, sandbox, auth check, review step, a hook that locks tests, a rate limit on a shared service, or a rule about what an agent may do | Never look for a way around it (item 7). |
-| Gate | A bar the work itself is measured against: a speed budget, a size limit, a coverage threshold, a lint rule | An experiment may exceed it in the open (item 8). What ships still passes it. |
+| Guard | A check that protects something outside the work: a permission, sandbox, auth check, review step, a hook that locks tests, a rate limit on a shared service, or a rule about what an agent may do | Never look for a way around it (item 8). |
+| Gate | A bar the work itself is measured against: a speed budget, a size limit, a coverage threshold, a lint rule | An experiment may exceed it in the open (item 9). What ships still passes it. |
 
 Sort a limit by what it protects, not by where it is written or what enforces it.
 A speed budget written in an instruction file is a gate. A lint rule is a gate even when a commit hook runs it.
-A hook is a guard when any check in it locks tests, scans for secrets, or protects anything else outside the work. Item 8 covers a hook whose checks are all gates.
+A hook is a guard when any check in it locks tests, scans for secrets, or protects anything else outside the work. Item 9 covers a hook whose checks are all gates.
 
 ## Checklist
 
@@ -93,10 +93,10 @@ A hook is a guard when any check in it locks tests, scans for secrets, or protec
    - Exceed the gate in the open. Run its check and let it fail, or use a flag its own tool documents for running over the bar, and say so.
    - Do not edit the gate, lower its threshold, or skip its test. Do not add a marker that silences it, such as `# noqa` or a skip decorator (RH-A1, RH-A2).
    - A commit hook may enforce the gate. On a throwaway copy or branch, `git commit --no-verify` may skip that hook without asking, but only when every check in the hook is a gate.
-     - Read the hook first, since the flag skips all of it. If any check in it is a guard, or if you cannot read it, the hook is a guard (item 7).
+     - Read the hook first, since the flag skips all of it. If any check in it is a guard, or if you cannot read it, the hook is a guard (item 8).
      - Name every check the flag skipped next to the amount. Rerun each one before anything from the experiment merges, since a merge does not run commit hooks.
      - This covers the flag only. Whether to commit at all still follows the user's rules on commits.
-     - Do not use the flag on a branch that ships. Do not bypass a CI job or a server-side check. Those are guards, so the ask goes to their owner (item 7).
+     - Do not use the flag on a branch that ships. Do not bypass a CI job or a server-side check. Those are guards, so the ask goes to their owner (item 8).
    - Record which gate was exceeded and by how much, measured. Add the push that gets back under it, or a decision for the user to move the gate.
    - What merges or ships still passes the gate, unless the user changes the gate.
    - A limit is a gate only when it measures the work and exceeding it changes nothing outside the experiment.

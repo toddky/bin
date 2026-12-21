@@ -2783,7 +2783,7 @@ print(UNSAFE_CONTROL.sub(lambda match: f"\\x{ord(match.group()):02x}", text))
 ```
 
 ### CR-I14: Empty Secrets Never Match
-A violation is a secret check, such as a shared token compared with `hmac.compare_digest`, that passes when both the configured secret and the one sent are empty. The rule is followed when an empty configured secret turns the feature off with its own error, and a test sets the secret empty, sends an empty value, and expects a refusal. Why: a constant-time compare of two empty strings is a match, so the "no secret set" check is the only thing keeping an unconfigured server open, and nothing notices if it is dropped.
+A violation is a secret check, such as a shared token compared with `hmac.compare_digest`, that passes when both the configured secret and the one sent are empty. The rule is followed when an empty configured secret turns the feature off with its own error, and a test sets the secret empty, sends an empty value, and expects a refusal. Why: a constant-time compare of two empty strings is a match, so the "no secret set" check is the only thing keeping an unconfigured server closed, and nothing notices if it is dropped.
 
 Bad:
 ```python
