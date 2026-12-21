@@ -25,7 +25,7 @@ Go-specific rules. The cross-language rules (naming basics, control flow, string
 
 ## Structs and Wire Formats
 
-- Speak wire formats directly with `net/http` and `encoding/json`. Never pull in an SDK for an HTTP API.
+- Speak wire formats directly with `net/http` and `encoding/json`. Never pull in an SDK for an HTTP API, including AI and LLM APIs.
 - Separate exported domain types from wire types. Keep wire structs (`apiMessage`, `apiToolCall`) unexported next to the client that marshals them.
 - Use `json.RawMessage` for schema/payload fields that pass through unparsed.
 - Watch `omitempty` on fields a server requires: an empty-but-required field needs a sentinel value, not omission.
@@ -69,12 +69,10 @@ cmd := exec.Command("git", args...)
 - `main()` delegates to `run() (int, error)` and exits with the returned code, so deferred cleanup runs before `os.Exit`.
 - Document the exit-code contract in a comment on `main`/`run`.
 - For repeatable flags, define a small `flag.Value` slice type; later occurrences win on conflicts, matching standard CLI behavior.
-- Warnings and progress go to stderr; stdout is reserved for the program's actual output.
 
 ## Dependencies
 
 - Do not add any external library without permission. The stdlib covers HTTP, JSON, and exec.
-- Never use an external SDK for AI or LLM APIs; speak the wire format directly.
 
 ## Testing
 
