@@ -83,7 +83,7 @@ In this file, an agent's parent is the agent that started it.
 
 ### SUB-B1: A Brief Has Four Parts
 - A brief from one agent to another states four things:
-  1. The objective.
+  1. The objective, and what the parent will do with the result, as in "so I can decide whether to turn on the cache".
   2. The result format.
   3. The tools and sources to use.
   4. The boundaries: what not to touch, the budget, and when to stop.
@@ -116,6 +116,12 @@ In this file, an agent's parent is the agent that started it.
 - With the person away, it takes the stricter reading of the rule and finds the nearest way to do the task that keeps it.
 - It logs the conflict as 🔴 (SUB-C2) and puts it in the first lines of its report.
 - Why: a broken rule often can't be undone, and a task left partly done can be finished later.
+
+### SUB-C4: When The Brief Gets A Fact Wrong, Say So First
+- When the agent finds that a fact in its brief is false, it doesn't bend the work to fit the brief. Examples are a bug that sits in a different file, or a named test that already passes.
+- Instead it works toward what the brief says the result is for (SUB-B1), and puts the wrong fact and its evidence in the first lines of its report.
+- When that changes the approach, it logs the change as 🟡 (SUB-C2).
+- Why: the parent plans its next steps from the brief, so a wrong fact the agent doesn't report leaves the parent planning from a wrong picture.
 
 ## SUB-D: Its Report
 
