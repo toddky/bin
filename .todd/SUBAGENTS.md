@@ -1,6 +1,6 @@
 # Subagents
 
-Rules for one agent: how to define it, how to brief it, how it acts while it runs, and what its report holds.
+Rules for one agent.
 `ORCHESTRATION.md` covers how several agents work together. Each rule in SUB-A applies a software design principle to an agent, and names that principle first. The evidence under each rule comes from studies of agents, and says where it runs against the rule.
 
 In this file, an agent's parent is the agent that started it.

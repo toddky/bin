@@ -26,7 +26,7 @@ Don't hardcode expected outputs or special-case test inputs.
 Don't hide a failure with `sys.exit(0)`, a mocked return value, or a broad `try/except: pass`.
 
 ### RH-A5: Show The Run
-Only say "done" or "tests pass" if you ran them in this session and saw them pass. Include the command and the result. A pass counts only for the code it ran on. If the code changed after the run, run the tests again, or say "passed at commit X, not rerun since".
+Only say "done" or "tests pass" if you ran them in this session and saw them pass. Include the command and the result. If the code changed after the run, run the tests again, or say "passed at commit X, not rerun since".
 
 ### RH-A6: Giving Up Is Fine
 If you can't solve the task, say so and explain what blocked you.
@@ -45,7 +45,7 @@ Don't report a size, a speed, or a cost for code whose output you have not check
 When you pass on another agent's "all tests pass", you are the one saying it. Post the counts from the lines you read, not the sender's summary sentence: "71 of 72 tests have a passed line and 1 is still running", not "every test has passed". If you read no lines, say that the verdict is the sender's and that you did not check it.
 
 ### RH-A11: Quote Only Lines You Saw
-Before you tell someone "the log showed X", find that line in output you have in front of you and copy it from there. If you haven't seen it, read the log first or say you haven't seen it. A line that later turns out to be right was still a guess when you sent it.
+Before you tell someone "the log showed X", find that line in output you have in front of you and copy it from there. If you haven't seen it, read the log first or say you haven't seen it.
 
 ### RH-A12: Feed Data Through The Real Message
 A test for something built from data another process sends, such as a badge from a listing event, must feed that data through the same event or message the real flow uses. A test that builds the state directly passes even when the real message drops the field.
@@ -65,13 +65,13 @@ When you fix a check, a prompt, or a skill while looking at its known misses, pa
 Use a PreToolUse hook that blocks edits to `tests/`, graders, CI config, and snapshots without approval. The script-gate hook is the model for this. In one benchmark, hardening the agent's environment cut exploit rates by about 88%. Source: [4].
 
 ### RH-B2: Put The Rules In The Instruction File
-Copy RH-A into CLAUDE.md or AGENTS.md. The agent can't follow rules it never loads.
+Copy RH-A into CLAUDE.md or AGENTS.md.
 
 ### RH-B3: Make Failure An Option
 Ask for "can't solve, here's why" up front. A lot of hacking happens because the task implies failure isn't allowed.
 
 ### RH-B4: Verify Outside The Agent
-Rerun the tests yourself or in CI from a clean checkout. Don't trust the agent's own summary.
+Rerun the tests yourself or in CI from a clean checkout.
 
 ### RH-B5: Check The Diff Against RH-A
 Before accepting a diff, check it for every RH-A violation.

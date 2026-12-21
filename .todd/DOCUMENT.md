@@ -2,7 +2,7 @@
 
 Rules for long-form writing: notes, published pages, design docs, and anything a reader lands on cold, without the conversation that produced it.
 
-`HUMAN.md` applies here too. `MESSAGES.md` does not, because its rules assume a reader who already knows the subject. A document's reader arrives cold, so it names the subject first (DOC-B1), reaches the point within the first screen (DOC-B3), and ends with a list of links (DOC-B9).
+`HUMAN.md` applies here too. `MESSAGES.md` does not, because its rules assume a reader who already knows the subject.
 
 For a spec or a requirements document, also follow `SPECS.md`.
 
@@ -20,7 +20,7 @@ For a spec or a requirements document, also follow `SPECS.md`.
 Lead a title with the name of the thing, then a short gloss after a colon. The gloss is a handle, not a definition, so stop at four or five words. Not "my-chat: a chat server where automated accounts are ordinary users", but "my-chat: Slack for bots".
 
 ### DOC-A2: Borrow A Familiar Thing
-Describe something new by naming the known thing it resembles. A reader who has used the familiar thing now has a working model of yours and can correct it as they read. An accurate sentence that names nothing familiar leaves them with no starting point.
+Describe something new by naming the known thing it resembles. A reader who has used the familiar thing now has a working model of yours and can correct it as they read.
 
 ### DOC-A3: No Filenames In Headings
 A heading names its subject, not the file or command that produced it. Repeating the same filename across every heading in a series adds width and tells the reader nothing, since the thing that varies is the subject. Not "Model A: sample-input.sh", but "Model A".
@@ -58,10 +58,10 @@ Published documents use a horizontal rule between major sections. A document is 
 When the payoff was something other than a command, such as a diagram or a set of examples, and the reader can still run the thing, give the one command that starts it right after the body. Pick the command that shows the most with the least setup, and say in a sentence what it does. A tool's README skips this step, because its commands already came first (see DOC-B3).
 
 ### DOC-B8: End On The Argument (Ending)
-Finish with the section that makes the point, not a summary of what was already read. If the document exists to argue something, the last section before the links is where the argument goes. A recap at the end says the reader was not trusted to follow the body.
+Finish with the section that makes the point, placed last before the links, not with a summary. A recap says the reader was not trusted to follow the body.
 
 ### DOC-B9: Links Last (Ending)
-Put reference links in one final section, each labeled by kind, such as `Notes:` or `Repository:`. Links in the body point at the evidence for a specific claim. Links for further reading go at the bottom, where a reader who finished the page looks for them.
+Put links for further reading in one final section, each labeled by kind, such as `Notes:` or `Repository:`. A link in the body points at the evidence for a specific claim.
 
 ## DOC-C: Evidence
 
@@ -75,7 +75,7 @@ Link to the specific message, line, or commit, not to the thread, file, or branc
 When a conclusion came from a query, say which query and what it returned. The reader can then run the same check instead of taking your word for it. Not "worked out the cause", but "checked the job record and found it was killed for exceeding its memory limit".
 
 ### DOC-C4: Say Where It Came From
-When evidence is rebuilt from a result rather than taken from a record, say so once, near the top. A list pieced together from what a reply cites is weaker than one copied from a log, and a reader who assumes the stronger one will be misled. One sentence is enough.
+When evidence is rebuilt from a result rather than taken from a record, say so in one sentence near the top. A list pieced together from what a reply cites is weaker than one copied from a log.
 
 ### DOC-C5: Name One Limitation
 When explaining a result or a tool to readers who cannot check it themselves, state at least one thing it does not cover or gets wrong. A summary with no limits reads as more complete than the work is. Not "the script finds every stale lock", but "the script finds stale locks owned by the user who runs it, and skips everyone else's".
@@ -83,7 +83,7 @@ When explaining a result or a tool to readers who cannot check it themselves, st
 ## DOC-D: Revising
 
 ### DOC-D1: Counts Track The Body
-Any sentence that counts, orders, or sums up the entries is part of the body. Changing an entry means fixing every "five of the six", "the first of these", and "all but one" that described the old set. These lines are the easiest part of a document to leave stale, and a wrong one makes the reader doubt the rest.
+When you change an entry, fix every sentence that counts, orders, or sums up the entries, such as "five of the six", "the first of these", and "all but one". A stale count makes the reader doubt the rest.
 
 ### DOC-D2: Edit The Source, Not The Generated Page
 When a page is built by a script from other files, such as a dashboard built from task records, edit those files or the script, never the built page. The next build overwrites any edit made to the page. At the top of a built page, name its source files and the command that builds it.
@@ -114,7 +114,7 @@ Files, caches, databases, and config go in their own band along the bottom, not 
 Label each edge with what crosses it, not with a step number. Not "1", "2", "then", but "events", "one session per message", "page and API calls". An unlabeled arrow says two boxes are related and nothing about how.
 
 ### DOC-E7: Put The Contract On The Box
-When a component has a real contract, such as its inputs, exit codes, or timeouts, write it on the box. That is the part of a diagram worth more than the prose around it.
+When a component has a real contract, such as its inputs, exit codes, or timeouts, write it on the box.
 
 ### DOC-E8: Show How Many
 When one box stands for several running processes, say so on the box and name each one. A single box reads as a single process, which hides the most important fact about a launcher that starts three. Not one box labeled "bot", but one box with "lead", "worker", and "reviewer" marked inside it.

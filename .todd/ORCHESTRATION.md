@@ -1,7 +1,7 @@
 # Orchestration
 
-This file covers ways to have more than one AI agent work on the same task. The table below lists its four sections.
-`AI.md` section AI-D covers when to split work, how to budget a loop, and when to stop a stuck agent. This file doesn't repeat those. `SUBAGENTS.md` covers one agent: how to define it, how to brief it, how it acts while it runs, and what its report holds.
+This file covers ways to have more than one AI agent work on the same task.
+`AI.md` section AI-D covers when to split work, how to budget a loop, and when to stop a stuck agent. `SUBAGENTS.md` covers one agent.
 
 | Section | Covers |
 |---|---|
@@ -25,7 +25,7 @@ A pattern says what each agent does and how their results combine. Patterns nest
 | Researchers and one writer | Several read-only agents, one that writes | The answer needs more reading than one agent can hold | Many times the tokens of one agent |
 
 ### ORC-A1: Builder And Verifier
-One agent builds, and a second agent that didn't write the work checks it against the goal and runs the checks. The verifier can't edit, so it can't fix a problem quietly instead of reporting it. The builder fixes what the verifier reports, and a verifier checks again, until it passes or the loop hits its stop limit (AI-D9). An agent that checks its own work misses the same things it missed while building. The verifier can also be an attacker: instead of reading the work, it tries to break it with failing tests, bad inputs, or exploits. Its finding is then a run that fails, which the builder can't argue with. Start the verifier with none of the builder's conversation, only the goal and the diff. SUB-A5 says when an agent starts fresh and when it gets its parent's conversation. Source: [1], evaluator-optimizer; [2]; [3].
+One agent builds, and a second agent that didn't write the work checks it against the goal and runs the checks. The verifier can't edit, so it can't fix a problem quietly instead of reporting it. The builder fixes what the verifier reports, and a verifier checks again, until it passes or the loop hits its stop limit (AI-D9). An agent that checks its own work misses the same things it missed while building. The verifier can also be an attacker: instead of reading the work, it tries to break it with failing tests, bad inputs, or exploits. Its finding is then a run that fails, which the builder can't argue with. Start the verifier with only the goal and the diff, and none of the builder's conversation (SUB-A5). Source: [1], evaluator-optimizer; [2]; [3].
 
 Pick the verifier for each new round by what it costs and what it catches:
 
@@ -34,10 +34,10 @@ Pick the verifier for each new round by what it costs and what it catches:
 
 Use the same verifier during the loop, and run one fresh verifier before you call the work done. Switch to a fresh one sooner when the work was rewritten, or when the first verifier's context is full.
 
-The builder answers every finding in writing: accept, reject, or defer. Each answer gives a reason the verifier can check, such as a commit, a file and line, a command, or a number. Reject a finding only with your own evidence, such as a command's output. "I disagree" is not evidence. A finding that blocks the work can't be deferred. When you reject more than half the findings, read them again, because the usual mistake is defending your own work. The half is a guess.
+The builder answers every finding in writing: accept, reject, or defer. Each answer, a rejection included, gives a reason the verifier can check: a commit, a file and line, a command's output, or a number. A finding that blocks the work can't be deferred. When you reject more than half the findings, read them again, because the usual mistake is defending your own work. The half is a guess.
 
 ### ORC-A2: Split Into Lanes
-Divide the task into parts that don't touch the same files, give each part its own checkout, and run them at once. A lane can be one agent or a whole pattern. For example, a routine lane has one agent, another has a builder and verifier, and a lane with an unclear approach runs best of N. Merge at the end, and run the checks on the merged result, because each lane passing alone doesn't mean they work together. If two lanes need the same file, the split is wrong, so split it another way or run those parts one after the other. When one lane fails, keep the other lanes' work. Retry the failed lane with its failure output, then with a smaller task, then hand it to a person (AI-D9). Don't merge until every lane has passed or been dropped on purpose. Many lanes at once is often called a swarm. Source: [1], sectioning.
+Divide the task into parts that don't touch the same files, give each part its own checkout, and run them at once. A lane can be one agent or a whole pattern, such as a builder and verifier or best of N. Merge at the end, and run the checks on the merged result, because each lane passing alone doesn't mean they work together. If two lanes need the same file, the split is wrong, so split it another way or run those parts one after the other. When one lane fails, keep the other lanes' work. Retry the failed lane with its failure output, then with a smaller task, then hand it to a person (AI-D9). Don't merge until every lane has passed or been dropped on purpose. Many lanes at once is often called a swarm. Source: [1], sectioning.
 
 ### ORC-A3: Best Of N
 Give the same task to N agents that work independently and can't see each other's attempts. Give each one a different approach in its brief, because attempts that differ only in small details count as one. Keep the result that does best on a check that runs, such as the tests or a benchmark. Pick by the check, not by which answer reads best, because an answer can read well and be wrong. Use it when attempts vary a lot and the check is cheap. This is close to AI-A9, which builds each option to choose between them. When a model ranks the attempts because no check can, hide the authors as ORC-A4 describes. Source: [1], voting.
@@ -75,7 +75,7 @@ A team is the set of patterns a task runs through, in order, with one agent per 
 Give a routine task a builder and a verifier, and stop there. Add agents as the task gets harder or the approach gets less clear. One published system used 1 agent for simple fact-finding, 2 to 4 subagents for a direct comparison, and more than 10 for complex research. That system used about 15 times the tokens of a chat, so a team is worth it only when the task is worth that cost. A team also fails in ways one agent doesn't. A study of 1,642 runs across 7 open-source multi-agent frameworks found a "41% to 86.7% failure rate". It found the failures "often stem from system design issues". Those were older frameworks, so read the numbers as a warning, not as a rate to expect. Source: [5], [7].
 
 ### ORC-B2: Put The Extra Agents Up Front On Hard Tasks
-On a hard task, spend the extra agents on the plan or the approach before anyone builds. A council of models or best of N does that. A wrong approach wastes every step after it, and no verifier at the end can fix it, only reject it. On a simple task the approach is obvious and a test catches the mistakes, so a builder and a verifier are enough.
+On a hard task, spend the extra agents on the plan or the approach before anyone builds. A council of models or best of N does that. A wrong approach wastes every step after it, and no verifier at the end can fix it, only reject it.
 
 Each pattern has an up-front form:
 
@@ -94,7 +94,7 @@ Use extra agents to read, research, and review, and keep the edits with one agen
 Keep a task with one agent when its parts depend on each other step by step or all need the same context. Agents pass each other summaries, and the detail the next part needed is what the summary drops. Most coding tasks have fewer truly parallel parts than research does, so expect fewer lanes than parts. Before you split, settle every decision the parts share, such as an interface, a name, or a file format. Write each decision where every agent reads it at the start. Handing each agent the original task isn't enough, because the lead has already read things and made choices that change what each part means. A real lane passes two tests. You can brief it in a short paragraph plus file paths, and it never needs to know what another agent is deciding. Source: [5], [8].
 
 ### ORC-B5: Write The Team Into The Plan
-Before the run starts, write down the patterns in order and the role of each agent. Add what each agent hands to the next, and the stop limit and budget for each loop. A person can then check the team against the task in a minute. A run that departs from the plan then shows up as a difference from it. Show it as a picture, not a paragraph (AI-A10).
+Before the run starts, write down the patterns in order and the role of each agent. Add what each agent hands to the next, and the stop limit and budget for each loop. A person can then check the team against the task in a minute. Show it as a picture, not a paragraph (AI-A10).
 
 ### ORC-B6: Grow The Team Only After A Miss
 The teams in the table above are where to start. Add a pattern on top of one only when a run has missed something that pattern would have caught, and name the miss. The question to ask is "did this problem bite us already, or are you doing this just in case?". A pattern added in case costs tokens on every run and finds nothing. Source: [9].
@@ -110,7 +110,7 @@ A parent agent starts child agents, each in its own conversation, and only the c
 Plain code owns the loop: the order of steps, retries, timeouts, and what counts as done. Each step starts a fresh agent and passes its result on in files (AI-D8). Use this when the steps are known before the run starts. Code follows a fixed order every time, and an agent that chooses the order doesn't.
 
 ### ORC-C3: Long-Lived Agent Processes
-Each agent is its own OS process with its own git checkout and memory, and stays up after its task, waiting for the next one. A supervisor starts and restarts them, and agents and the operator talk over a message bus. The human talks to one entry agent, which splits a shared goal into one slice per agent and asks the others for answers. This breaks AI-D7 (start agents per job, not a roster) on purpose. Use it only when each agent owns a repo or a tool and must keep what it learned between tasks. Each agent also holds memory while it waits, so count the RAM per agent before you start ten. A long-lived agent keeps the rule text it read when it started. When a rule file changes, tell the agent to read it again, and have each agent report after its first build (`CLAUDE.md`, Subagents).
+Each agent is its own OS process with its own git checkout and memory, and stays up after its task, waiting for the next one. A supervisor starts and restarts them, and agents and the operator talk over a message bus. The human talks to one entry agent, which splits a shared goal into one slice per agent and asks the others for answers. This breaks AI-D7 (start agents per job, not a roster) on purpose. Use it only when each agent owns a repo or a tool and must keep what it learned between tasks. Each agent also holds memory while it waits, so count the RAM per agent before you start ten. When a rule file changes, tell each agent to read it again, and have each agent report after its first build (`CLAUDE.md`, Subagents).
 
 ### ORC-C4: Lead Agent With A Question Queue
 You give a task to a lead agent, which breaks it down and hands parts to other agents. Agents ask "structured questions with labeled options", and each level of the hierarchy "only escalates genuine ambiguities upward". You answer from one queue instead of watching every agent. Check how such a tool keeps one agent's files apart from another's, since the docs may not say. Source: [12].
@@ -131,7 +131,7 @@ Agents that share one API key share its rate limit and its budget. Ten agents at
 Before you run an orchestrator on company code, check its license and whether it sends usage data. It sees every prompt and every file the agents touch. Also check how it must sign in to the model provider, since some providers allow only an API key for tools built on their SDK. Source: [10].
 
 ### ORC-C10: Check It Can Pause And Steer
-Before you pick an orchestrator, check two things. It can pause an agent until a person approves, and you can send a running agent a correction partway through its task. ORC-D2 and SUB-C2 need the pause, and fixing a wrong direction early needs the correction. A tool that lacks either ends up with workarounds built on top of it. Source: [14], which mentions both in passing.
+Before you pick an orchestrator, check two things. It can pause an agent until a person approves, and you can send a running agent a correction partway through its task. ORC-D2 and SUB-C2 need the pause, and fixing a wrong direction early needs the correction. Source: [14], which mentions both in passing.
 
 ## ORC-D: Rules For The Whole System
 

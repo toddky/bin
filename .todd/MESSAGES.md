@@ -42,7 +42,7 @@ Put the primary recipient at the top of the message: `@username your question he
 Secondary recipients go at the bottom on their own line as `cc @username`. Never `@username FYI` or `@username cc`.
 
 ### MSG-C3: First Names In Prose
-Slack renders `@` mentions with the user's full display name, and you can't shorten it to a first name inside a real mention. In prose that isn't a mention, use the first name only.
+In prose that isn't a mention, use the first name only. A Slack `@` mention always shows the full display name.
 
 ## MSG-D: Evidence
 

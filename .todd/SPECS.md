@@ -20,13 +20,13 @@ Rules for gathering and writing a spec. A spec is the requirements document a pi
 Gathering is most of the work. A requirement written from a guess costs more later than a gap written down now.
 
 ### SPEC-A1: Start From The Concrete Case
-Before writing any requirement, name the real case the requirements must handle. It can be the failure that started the work, the test that must pass, or the user's own example. Check the finished document against that case (SPEC-E4). A spec that covers the category but not the case misses the point.
+Before writing any requirement, name the real case the requirements must handle. It can be the failure that started the work, the test that must pass, or the user's own example. Check the finished document against that case (SPEC-E4).
 
 ### SPEC-A2: Facts Before Requirements
 Collect the facts the requirements depend on into a numbered table (`F-1`, `F-2`, ...). Give each fact its evidence: a file and line, a command and its output, or a document and page. Requirements cite facts by ID. A requirement with no fact behind it is an opinion, and a reviewer cannot check it.
 
 ### SPEC-A3: Mark Every Guess
-Tag anything unverified as **GUESS** where it appears, and list it again as a knowledge gap (SPEC-G1). A guess that reads like a fact is the most expensive line in a spec.
+Tag anything unverified as **GUESS** where it appears, and list it again as a knowledge gap (SPEC-G1).
 
 ### SPEC-A4: Primary Sources Win
 Check each fact against the primary source: the code, the config, the logs, the data. Guides, slides, and summaries are secondary. When two sources disagree, record both and the disagreement, and settle it by measurement rather than by picking one.
@@ -119,7 +119,7 @@ Start the response clause with the system that owes the behavior, from the list 
 Use real names and numbers: the endpoint, the field, the limit, the unit. A configurable value names its default and where the default came from. Not "the service shall respond quickly", but "the service shall return a response within 200 ms of receiving a request".
 
 ### SPEC-C5: Condition First
-The EARS keyword and its condition come before "shall", as in HM-A7. A reader scanning for the case they care about reads only the start of each line.
+The EARS keyword and its condition come before "shall", as in HM-A7.
 
 ### SPEC-C6: Optional Behavior Gets WHERE And A Default
 Every WHERE statement names the option and its default state. A feature with no stated default gets a different default in every deployment.

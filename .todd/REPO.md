@@ -30,7 +30,6 @@ Set these up from the start, not retrofitted later.
 
 - Standardize the testing framework before scaling up agent-written code: unit tests, integration tests, fixtures, CI integration.
 - Write a testing skill stating what tests are required, when, and how they're structured. Tune the language until agents stop over-testing and under-testing.
-- Treat agent test-writing as a first-class requirement, not a bolt-on after the infrastructure exists.
 
 ## Maintenance
 

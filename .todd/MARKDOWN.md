@@ -18,7 +18,7 @@ Write a heading as `#`, `##`, or `###` at the start of the line. Don't use the u
 - Levels: underlines give only two levels, so a file ends up mixing both styles.
 - Accidents: a `---` line right under a paragraph turns that paragraph into a heading, when a divider was meant.
 
-An underlined title is easier to spot in plain text, but people and agents search these files more than they scroll them. Source: [1].
+Source: [1].
 
 Not:
 

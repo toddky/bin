@@ -9,7 +9,7 @@ Rules are grouped by letter:
 | SEC-A | Who the caller is and what they may do |
 | SEC-B | Checks at a shared boundary |
 
-Each rule has the same structure as the rules in CODE_REVIEW.md. The first sentence says exactly what counts as a violation. The second says when the rule is followed, including when the code has nothing the rule applies to. Then comes why, and the Bad and Good examples. The examples are Python 3.9 or newer, and each pair was run to show what the rule claims.
+Each rule has the same structure as the rules in CODE_REVIEW.md. The Bad and Good examples are Python 3.9 or newer, and each pair was run to show what the rule claims.
 
 ## Running an audit
 
@@ -252,7 +252,7 @@ def stream_events(caller, watch_id):
 ### SEC-B1: Gate Every Path Across The Same Boundary
 A violation is a security check (secret scan, outbound address guard, authorization check, allowlist, or size cap) placed in one caller of an outbound or storage boundary while a sibling caller that reaches the same boundary omits it. The rule is followed when the check runs inside the shared boundary function that performs the send or write, or every path through the boundary calls the same gate helper. Code with a single path follows the rule. Why: a secret scan on the tool-call path does nothing when an agent can send the same payload through the sibling HTTP-target path on the same gateway.
 
-The same holds for a check keyed on an optional request field, such as a per-request room check that a cross-room query passes by sending no room. Apply the check in the code that collects the data or performs the action, for every kind of caller, and test the new path as each kind of caller with an allow-list narrower than what exists. Why: a check keyed on an optional field passes whenever the field is missing, and the new path looks covered in review because the old check sits nearby.
+The same holds for a check keyed on an optional request field, such as a per-request room check that a cross-room query passes by sending no room. Apply the check in the code that collects the data or performs the action, for every kind of caller, and test the new path as each kind of caller with an allow-list narrower than what exists. Why: the new path looks covered in review because the old check sits nearby.
 
 Bad:
 ```python

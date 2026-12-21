@@ -1,8 +1,8 @@
 # Presenting
 
-Rules for any presentation: a slide deck, a status review, a design review, or a decision meeting with leadership. They apply whether the audience is your own team or an executive, and they apply to every slide in the deck, backup included.
+Rules for any presentation: a slide deck, a status review, a design review, or a decision meeting with leadership.
 
-`HUMAN.md` applies to the words on the slides. `MESSAGES.md` applies to the pre-read and the follow-up notes (PRES-G2, PRES-G4), not to the slides. On a slide a table beats both prose and bullets, since a bullet list on a slide almost always hides a missing owner, date, or number (PRES-D1).
+`HUMAN.md` applies to the words on the slides. `MESSAGES.md` applies to the pre-read and the follow-up notes (PRES-G2, PRES-G4), not to the slides. On a slide, a table beats prose and bullets (PRES-D1).
 
 If you take three things from this file: you own the deck, you understand every number in it, and every item is in a table with an owner instead of a bullet.
 
@@ -19,19 +19,19 @@ If you take three things from this file: you own the deck, you understand every 
 ## PRES-A: Before Building
 
 ### PRES-A1: Name The Meeting Type
-Decide which kind of meeting this is before writing a slide: Informational (handoffs, roundtables), Status (progress, open issues, metrics), Brainstorming or Problem Solving, Emergency, or Decision. The type sets what the audience is expected to do, and a deck that does not say it leaves them guessing whether to listen, debate, or decide. Problem Solving ends in a concrete plan; Brainstorming ends in ideas. An Emergency deck says the emergency on the first slide and may admit the content is not fully worked out.
+Decide which kind of meeting this is before writing a slide: Informational (handoffs, roundtables), Status (progress, open issues, metrics), Brainstorming or Problem Solving, Emergency, or Decision. The type tells the audience whether to listen, debate, or decide. Problem Solving ends in a concrete plan; Brainstorming ends in ideas. An Emergency deck says the emergency on the first slide and may admit the content is not fully worked out.
 
 ### PRES-A2: Write The Conclusion First
 Write down the specific outcome you want from the meeting before building anything, and build every slide in support of it. Not "give an update on the website redesign", but "get approval to push the launch back two weeks to fix the checkout bugs". A slide that does not move the audience toward that outcome belongs in backup or nowhere.
 
 ### PRES-A3: Know The Audience
-Before building, answer who the main listener is, what they like and dislike seeing, who else will be in the room, and what context they need that they do not already have. Tailor the depth to that. A deck pitched at the presenter's own knowledge loses an audience that arrives without it.
+Before building, answer who the main listener is, what they like and dislike seeing, who else will be in the room, and what context they lack. Tailor the depth to that.
 
 ### PRES-A4: Trim The Attendee List
 Invite the smallest set of people the meeting needs, and tell everyone else that notes will follow. Confirm the people you need will attend or send a delegate. A decision meeting missing the decider is a status meeting.
 
 ### PRES-A5: Fit The Time
-Count the slides against the time slot so the conclusion is reached with time to discuss it. A deck that runs out of time before its ask has failed regardless of its content.
+Count the slides against the time slot, so you reach the conclusion with time to discuss it.
 
 ## PRES-B: The Outline
 
@@ -47,7 +47,7 @@ A deck runs in five parts, in this order.
 The agenda slide lists each topic with its presenter, the meeting type (PRES-A1), a one-line purpose, and who reviewed the content. The reviewer line tells the audience the numbers were checked by someone besides the author.
 
 ### PRES-B2: Problem First
-Open with the problem, backed by data, and state the decision or outcome you are asking for right away. Ask yourself whether it is the right problem to solve. Do not make the audience hunt for the real problem across several slides.
+Open with the problem, backed by data, and state the decision or outcome you are asking for right away. Ask yourself whether it is the right problem to solve.
 
 ### PRES-B3: The Middle Builds The Case
 The middle shows the analysis of the data and the options for solving the problem, with the key message of each slide called out. Every slide should be traceable to the conclusion. A slide that only shows effort, such as a list of everything the team did, does not belong here.
@@ -56,7 +56,7 @@ The middle shows the analysis of the data and the options for solving the proble
 End by restating the purpose and checking it was met: did you get the decision, the actions, or the help you came for. A request for help is specific about what is needed, from whom, and by when. Not "we need more resources", but "one more designer for the next six weeks".
 
 ### PRES-B5: Backup Is Fair Game
-Any slide in the deck, including backup, can be put on screen and questioned, so it must meet every rule in this file. Use backup to deepen something in the main deck, not as a dumping ground for old slides. A stale slide in backup that contradicts the main deck undoes the main deck.
+Any slide in the deck, including backup, can be put on screen and questioned, so it must meet every rule in this file. Use backup to deepen something in the main deck, not as a dumping ground for old slides.
 
 ## PRES-C: Numbers
 
@@ -87,7 +87,7 @@ Put actions, issues, and next steps in a table with columns for the item, owner,
 Each item on a slide or table must call for something, with an owner and a date. Remove items that are only for information. An FYI row costs the audience attention and asks nothing of them.
 
 ### PRES-D3: Size Items To One Owner
-Break items down to the level where one owner can drive each one. Do not lump several large problems into one larger row. A row too big to have one owner and one date is several rows.
+Break items down until one owner can drive each one to one date. Do not lump several large problems into one row.
 
 ### PRES-D4: Unknowns Go On One Slide
 Gather everything not yet known onto a single slide, in the same tracking table, with who is finding each one out and by when. Being upfront about gaps builds more trust than spreading hedges across the deck.

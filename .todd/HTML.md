@@ -4,7 +4,7 @@ Rules for every web page a person uses: dashboards, reports, admin lists, card g
 
 ## Tables
 
-These rules apply to data tables: dashboards, reports, admin lists, and tables nested inside an expanded row. A table counts as a data table when its rows come from data rather than being fixed page layout. A fixed legend or a layout grid follows none of them.
+These rules apply to data tables, whose rows come from data: dashboards, reports, admin lists, and tables nested inside an expanded row. A fixed legend or a layout grid follows none of them.
 
 ### Every Column Sorts
 
@@ -70,11 +70,11 @@ Good: separate `Window spend`, `Budget`, `% of budget`, and `Window` columns, wi
 
 ### Columns Drag To Reorder
 
-A violation is a table whose column order cannot be changed by dragging a header. The rule is followed when dragging a header and dropping it on another moves the column there, with a visible marker showing where it will land. The columns panel offers the same reordering by drag and by up and down buttons, so it also works from the keyboard.
+Dragging a header and dropping it on another moves the column there, with a visible marker showing where it will land. The columns panel offers the same reordering by drag and by up and down buttons, so it also works from the keyboard.
 
 ### Columns Hide And Come Back
 
-A violation is a column that cannot be hidden from its header, or a hidden column that has no way back. The rule is followed when each header has a hide button and a Columns button opens a panel that lists every column, hidden ones included, with:
+Each header has a hide button, and a Columns button opens a panel that lists every column, hidden ones included, with:
 
 - a checkbox per column to show or hide it,
 - drag and up and down buttons to reorder,
@@ -95,11 +95,11 @@ Keep the layout short in the URL: list every column id in order and mark hidden 
 
 ### Large Tables
 
-A violation is a table that silently shows only part of the matching rows, or summary numbers computed from the shown rows only. The rule is followed when the table says how many rows match, shows a first batch with a "Show more" button for the rest, and computes every total from all matching rows.
+The table says how many rows match, shows a first batch with a "Show more" button for the rest, and computes every total from all matching rows.
 
 ### Controls
 
-A violation is a sort, filter, hide, or drag control that is a bare `<span>` with a click handler, or a popup that cannot be closed without the mouse. The rule is followed when every control is a `<button>` or a labelled `<input>`, and every popup closes on Escape and on a click outside it.
+Every sort, filter, hide, or drag control is a `<button>` or a labelled `<input>`, not a bare `<span>` with a click handler. Every popup closes on Escape and on a click outside it.
 
 ### Verification
 
@@ -199,7 +199,7 @@ Not: a "Close ticket" button on a dashboard that calls the issue tracker on clic
 
 ## Times
 
-A violation is a time shown in the wrong form for what the reader needs, or a shortened time that hides the exact moment. The rule is followed when the form matches the use and the exact time is always one hover away.
+The form of a time matches its use, and the exact time is always one hover away.
 
 - **Relative** ("5 minutes ago", "3 days ago") is for when something last changed or ran, such as a card's edited time.
 - **Exact** (`YYYY-MM-DD HH:MM:SS`, with milliseconds when events can land in the same second) is for logs, audit trails, and anything compared across rows or systems.
@@ -247,7 +247,7 @@ Not: an "01 // OVERVIEW" label above an "Overview" heading, next to a pulsing gr
 
 ### Space Before Boxes
 
-A violation is content split up with a bordered box around every group, or boxes nested inside boxes. The rule is followed when groups are separated by spacing, headings, and type size first, and a card border is used only for items the reader handles one at a time, such as a grid of things to open or pick.
+Separate groups with spacing, headings, and type size first. Use a card border only for items the reader handles one at a time, such as a grid of things to open or pick.
 
 Not: a settings page where each field sits in its own card, inside a section card, inside a page card.
 

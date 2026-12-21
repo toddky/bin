@@ -2,7 +2,7 @@
 
 Read this file when code sets, stores, checks, or ships a password: a login, a password reset, a default account, seed data, a test fixture, or an example config. The rules for passing and printing secrets are in CODE_REVIEW.md under CR-I.
 
-Each rule has the same structure as the rules in CODE_REVIEW.md. The first sentence says exactly what counts as a violation. The second says when the rule is followed, including when the code has nothing the rule applies to. Then comes why.
+Each rule has the same structure as the rules in CODE_REVIEW.md.
 
 ## Most common passwords
 

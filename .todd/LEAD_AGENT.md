@@ -14,7 +14,7 @@ Read this when you lead other agents, along with `REWARD_HACKING.md`. `AI.md` AI
 ## LA-A: The four roles
 
 ### LA-A1: The Lead Only Decides
-The lead approves plans and budgets, settles conflicts between workers, and asks the human for the calls that are theirs. It does not read every worker report, write Jira tickets or Slack messages, or keep notes. Each of those goes to one helper below, so the lead's context stays on decisions.
+The lead makes only the decisions in its row of the LA-A2 table. Every other job goes to one helper below, so the lead's context stays on decisions.
 
 ### LA-A2: One Owner Per Job
 | Role | Owns | Runs as |

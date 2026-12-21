@@ -5,7 +5,6 @@ Test every stated limit, look at the goal from other angles, and judge the whole
 Use it when someone asks to play angel's advocate, push this further, make this better, or find another way. Use it also when an agent reports that something is not possible.
 To decide whether a change should ship as it is, do a devil's advocate pass (`DEVILS_ADVOCATE.md`) instead.
 
-Decide whether the work has reached the best result the goal allows, or name the next steps that get it closer.
 Treat every limit as a claim that needs evidence, even if you stated it yourself.
 
 Report only. Do not edit files, apply a push, or commit. Read code and run read-only commands as needed.
@@ -23,7 +22,7 @@ Three words are used the same way throughout:
    - If there is more than one candidate, ask which one.
 2. Restate the goal in one or two sentences. Name the measure that says one result is better than another: a time, a count, a pass rate, a size, or the steps a person takes.
    - If the stated goal is a means to another goal (an XY problem), use the real goal.
-   - If nobody can say what better means here, stop and ask. A push toward the wrong measure wastes the whole pass.
+   - If nobody can say what better means here, stop and ask.
    - Name the concrete case from the request, and read the measure for it now by running it. A value copied from the work's own summary is a guess.
 3. Collect every limit the work states, and quote each one exactly.
    - Add the limits nobody stated: the parts the work took as given or left alone.
@@ -37,7 +36,7 @@ Three words are used the same way throughout:
    - With no ceiling, "it can't get better" is a guess, and so is "it can get much better".
 7. Run the [Checklist](#checklist) to find pushes.
 8. Cut the list. Drop a push whose expected gain does not move the measure from step 2.
-   - Drop a push that adds an option, feature, or edit the goal does not need (CR-E3, CR-E5). Better means closer to the goal, not more features.
+   - Drop a push that adds an option, feature, or edit the goal does not need (CR-E3, CR-E5).
    - Order the rest by expected gain against cost.
 9. Pick a verdict:
    - **Done:** the work is at the ceiling, or every remaining push costs more than it gains. Name the strongest remaining push and why it is not worth doing.
@@ -100,7 +99,7 @@ A hook is a guard when any check in it locks tests, scans for secrets, or protec
      - Do not use the flag on a branch that ships. Do not bypass a CI job or a server-side check. Those are guards, so the ask goes to their owner (item 7).
    - Record which gate was exceeded and by how much, measured. Add the push that gets back under it, or a decision for the user to move the gate.
    - What merges or ships still passes the gate, unless the user changes the gate.
-   - A limit is a gate only when it measures the work and exceeding it changes nothing outside the experiment. A check that protects other people's data or access, a shared service, a secret, or the tests themselves is a guard.
+   - A limit is a gate only when it measures the work and exceeding it changes nothing outside the experiment.
 
 ### The approach
 
@@ -132,12 +131,12 @@ A hook is a guard when any check in it locks tests, scans for secrets, or protec
     - When a measurement replaces a guess, post the correction in the same place the guess was posted, with both numbers.
 20. **Budget prototype before full rewrite:** When a push requires a multi-part rewrite under a hard resource cap, gate the full build on a simplified top-level prototype that includes the real integration points and overhead, not just the core logic in isolation.
     - Never project full-system resource usage by adding an unmeasured flat constant for integration overhead on top of a core measurement.
-21. **Minimal tool-behavior probe:** When a push depends on how a tool (compiler, optimizer, analyzer) treats a configuration option, feature flag, or input pattern, test that behavior on a minimal reproducer first instead of inferring it from a full build. A quick isolated test settles how the tool will behave before you spend hours reworking a large system around an assumption.
+21. **Minimal tool-behavior probe:** When a push depends on how a tool (compiler, optimizer, analyzer) treats a configuration option, feature flag, or input pattern, test that behavior on a minimal reproducer first instead of inferring it from a full build.
 22. **Gain and cost:** Give each push its expected gain in the measure from step 2, and its cost in time, risk, and files touched. Mark each figure as measured or guessed.
 
 ## Output
 
-Use this format. Keep it short; list only pushes that survived step 8. List ideas you checked and dropped under "Not worth pushing", one line each, so nobody spends time on them again.
+Use this format. Keep it short; list only pushes that survived step 8. List ideas you checked and dropped under "Not worth pushing", one line each.
 Fill in "Gates exceeded in the experiment" when an experiment ran over a gate on purpose, in the work under review or in this pass. Work that only misses the goal's target goes on the "Now" line.
 
 ```
@@ -174,9 +173,9 @@ When the pass runs again on the same subject, start with a table of the earlier 
 ## Rules
 
 - Do not accept a limit without evidence, and do not reject one without evidence. Blocked is a valid verdict when the limit holds.
-- Do not push for the sake of pushing. Done is a valid verdict when the work is at the ceiling or the next gain costs more than it returns.
+- Do not push for the sake of pushing. Done is a valid verdict.
 - Never push past a guard. The push for a guard is an ask to its owner.
-- A gate may be exceeded in an experiment, in the open and with the amount recorded. Never report an exceeded gate as a pass, and never ship over one without the user's decision.
+- Never report an exceeded gate as a pass, and never ship over one without the user's decision.
 - "Better" must say better at what, and by how much, in the measure from step 2.
 - Do not repeat a push that was tried and failed, unless new evidence changes its odds. Say what the new evidence is.
 - When the pass runs in rounds, stop with Done or Blocked when a round finds no untried push. Stop also when the last round's pushes moved the measure by less than it varies between two runs of the same code.

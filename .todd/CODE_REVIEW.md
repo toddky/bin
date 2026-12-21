@@ -49,7 +49,7 @@ if process.returncode == 0:
 ### CR-A3: Parser Examples
 A violation is a regular expression or string-parsing step, such as `grep -E`, `sed`, `awk`, `=~`, `re.search`, or a split on a delimiter, with no comment directly above it quoting a real input line it handles. The rule is followed when every pattern has an exact sample input line in a comment above it. Code with no regex or text parsing follows the rule. Why: the sample line is the only way to check a pattern without running it.
 
-When the format has headers and a body, such as a diff, an mbox, or a chunked response, also quote a body line that looks like a header, and parse header lines only in the part of the format where headers can appear, such as between `diff --git` and the first `@@`. Why: a line inside the body can spell a header by accident, and a parser that matches it anywhere loses its place for the rest of the file.
+When the format has headers and a body, such as a diff, an mbox, or a chunked response, also quote a body line that looks like a header. Parse header lines only where headers can appear, such as between `diff --git` and the first `@@`. Why: a line inside the body can spell a header by accident, and a parser that matches it anywhere loses its place for the rest of the file.
 
 Bad:
 ```python
@@ -198,7 +198,7 @@ Good:
 ```
 
 ### CR-A12: Present Tense
-A violation is a comment that tells the story of how the code came to be: what it used to do, what broke, who asked for it, or which ticket or merge request changed it. The rule is followed when the comment states the constraint as it holds now, with the date it was last checked when it describes something outside the code. Naming an option the code doesn't take, as in "reads the cached copy instead of calling the API, which allows 10 requests a minute", is fine when that option still exists, since the reader can check both. Why: the history belongs in the commit message, and in a comment it goes stale as soon as the code changes again. The date tells the reader how old the claim is without digging through the log.
+A violation is a comment that tells the story of how the code came to be: what it used to do, what broke, who asked for it, or which ticket or merge request changed it. The rule is followed when the comment states the constraint as it holds now, with the date it was last checked when it describes something outside the code. Naming an option the code doesn't take, as in "reads the cached copy instead of calling the API, which allows 10 requests a minute", is fine when that option still exists, since the reader can check both. Why: the history belongs in the commit message, and the date tells the reader how old the claim is.
 
 Bad:
 ```python
@@ -213,7 +213,7 @@ MAX_HANDSHAKE_ATTEMPTS = 3
 ```
 
 ### CR-A13: TODOs Need A Reason
-A violation is a new TODO or FIXME with no ticket and no reason it cannot be done now. The rule is followed when every new TODO names a ticket or the blocker, or the work is done in the same change. A limit the code accepts on purpose gets a comment naming the limit and when to fix it, such as `# shortcut: loads the whole file into memory; stream it if reports pass 1 GB.` Why: a bare TODO never gets picked up, and later nobody can tell whether it still matters.
+A violation is a new TODO or FIXME with no ticket and no reason it cannot be done now. The rule is followed when every new TODO names a ticket or the blocker, or the work is done in the same change. A limit the code accepts on purpose gets a comment naming the limit and when to fix it, such as `# shortcut: loads the whole file into memory; stream it if reports pass 1 GB.` Why: later nobody can tell whether a bare TODO still matters.
 
 Bad:
 ```python
@@ -266,7 +266,7 @@ A command-line tool that copies finished reports to a shared directory.
 ```
 
 ### CR-A16: No Private References
-A violation is a comment, help text, or message that points the reader to a file only the author can open, such as a personal notes file (`~/TODO.md`), a local scratch path, or a private doc. The rule is followed when the comment states the reason itself, or links something every reader of the repo can open (CR-A7). Code with no such references follows the rule. Why: other readers hit a dead end, and the note can move or vanish without the code changing.
+A violation is a comment, help text, or message that points the reader to a file only the author can open, such as a personal notes file (`~/TODO.md`), a local scratch path, or a private doc. The rule is followed when the comment states the reason itself, or links something every reader of the repo can open (CR-A7). Code with no such references follows the rule. Why: other readers hit a dead end.
 
 Bad:
 ```bash
@@ -310,7 +310,7 @@ def test_work_dir_removed_when_build_fails(tmp_path):
 ## CR-B: Formatting and readability
 
 ### CR-B1: No Golfing
-A violation is code written shorter at the cost of being harder to read, such as `and`/`or` chains used as an if-else, nested conditional expressions, or several assignments packed onto one line. The rule is followed when the plain version is used whenever it is easier to follow, even if it takes more lines. Why: code is read far more often than it is written, so every saved line costs each later reader.
+A violation is code written shorter at the cost of being harder to read, such as `and`/`or` chains used as an if-else, nested conditional expressions, or several assignments packed onto one line. The rule is followed when the plain version is used, even if it takes more lines.
 
 Bad:
 ```python
@@ -343,7 +343,7 @@ results = [process(item, get_config(item)) for item in valid_items]
 ```
 
 ### CR-B3: Hoist Out Of Loops
-A violation is a command or assignment inside a loop body whose result does not use the loop variable and so is the same on every pass, such as reading the same file or computing the same value each iteration. The rule is followed when such values are computed once above the loop. Code with no loops follows the rule. Why: inside the loop it hides the cost and reads as though it depends on the iteration.
+A violation is a command or assignment inside a loop body whose result does not use the loop variable, such as reading the same file on every pass. The rule is followed when such values are computed once above the loop. Code with no loops follows the rule. Why: inside the loop it hides the cost and reads as though it depends on the iteration.
 
 Bad:
 ```python
@@ -475,7 +475,7 @@ Good:
 A violation is new code written in a different style from the rest of the same file, such as returning a dataclass where every other function returns a dict, or a naming or quoting style the file does not use. The rule is followed when new code matches the file's existing conventions. When the file conflicts with a rule here, the file wins for this change; fix the file in a separate change (CR-E3).
 
 ### CR-B11: Multi-line Text
-A violation is fixed multi-line text, such as a help epilog, usage text, or a long message, built by joining a list of string literals with `'\n'.join([...])` or by `+` concatenation. The rule is followed when the text is one triple-quoted string. Joining lines computed at runtime follows the rule. A triple-quoted string reads exactly as it prints, with no quotes, commas, or separators in the way.
+A violation is fixed multi-line text, such as a help epilog, usage text, or a long message, built by joining a list of string literals with `'\n'.join([...])` or by `+` concatenation. The rule is followed when the text is one triple-quoted string. Joining lines computed at runtime follows the rule. Why: a triple-quoted string reads exactly as it prints.
 
 Bad:
 ```python
@@ -534,7 +534,7 @@ def upload_build_artifacts(files):
 ```
 
 ### CR-C2: Named Constants
-A violation is a limit, threshold, or fixed key written as a bare literal inside the logic instead of an uppercase constant at the top of the file. The rule is followed when such values are named constants. Argument-parser defaults are exempt, since the parser is already the single place the value lives (CR-E4), and so are 0, 1, and plain exit codes.
+A violation is a limit, threshold, or fixed key written as a bare literal inside the logic instead of an uppercase constant at the top of the file. The rule is followed when such values are named constants. Argument-parser defaults (CR-E4), 0, 1, and plain exit codes are exempt.
 
 Bad:
 ```python
@@ -615,7 +615,7 @@ def tmux(args):
 ```
 
 ### CR-C7: One Meaning
-A violation is a name, in code or in an example, built on a word with a second meaning the reader could pick instead, such as `order` (a purchase, or a sort order), `key` (a dict key, or a credential), or `run` (a verb, or a past execution). The rule is followed when every name has only one reasonable reading in its surrounding code or prose. Why: the reader takes the wrong meaning first and then has to work out that the code does not do it.
+A violation is a name, in code or in an example, built on a word with a second meaning the reader could pick instead, such as `order` (a purchase, or a sort order), `key` (a dict key, or a credential), or `run` (a verb, or a past execution). The rule is followed when every name has only one reasonable reading in its surrounding code or prose. Why: the reader takes the wrong meaning first.
 
 Bad:
 `order` reads as sort order, but the function only adds prices:
@@ -826,7 +826,7 @@ upload_results()
 ```
 
 ### CR-D10: One Lookup
-A violation is the same lookup or parsing step written out in two or more places, especially when the copies handle a missing input differently: one warns, one exits, one raises a traceback, one never checks. The rule is followed when the step lives in one helper that reports what is missing, and each caller decides whether that is fatal. Code that performs the step once follows the rule. Why: copies drift apart, so the same missing file gives a clear error in one command and a traceback in another.
+A violation is the same lookup or parsing step written out in two or more places, especially when the copies handle a missing input differently. The rule is followed when the step lives in one helper that reports what is missing, and each caller decides whether that is fatal. Code that performs the step once follows the rule. Why: copies drift apart, so the same missing file gives a clear error in one command and a traceback in another.
 
 Bad:
 ```python
@@ -873,7 +873,7 @@ def get_output_dir(settings):
 ## CR-E: Change hygiene
 
 ### CR-E1: Delete Dead Code
-A violation is an unused import, variable, or function, a commented-out block of code, a condition that guards nothing, or leftover debug scaffolding. The rule is followed when everything in the code is used. A condition is dead when removing it changes no result, because nothing reads what it guards: delete it instead of writing a test for it. Within a diff, this applies only to code the change touches (CR-E3).
+A violation is an unused import, variable, or function, a commented-out block of code, a condition that guards nothing, or leftover debug scaffolding. The rule is followed when everything in the code is used. When removing a condition changes no result, delete it instead of writing a test for it. Within a diff, this applies only to code the change touches (CR-E3).
 
 ### CR-E2: Reachable Features
 A violation is a new branch for a value that the argument parser or enumeration does not allow, so the branch can never run, or a new function, type, or option that only tests call, in a change whose description, docs, or comments say the feature works, such as "revoked sessions are dropped" or "the key set refreshes hourly". The rule is followed when the allowed values are updated in the same change as the new branch, and a non-test caller in the same change runs each new entry point, or the description and the doc say it is library-only and name the change that will wire it in. Changes that add no branches or entry points follow the rule. Why: the tests pass and the diff reads well, so readers take the feature as live while nothing in the shipped program ever runs it.
@@ -938,7 +938,7 @@ def upload_report(report_file):
 ```
 
 ### CR-E6: Changes Update Every Reference
-A violation is a change that renames or moves a file, function, flag, setting, or stored state, or rewords text a user or another program sees, and leaves a reference to the old version behind, such as a default argument, a README, a help string, a test fixture, a golden or expected-output file in another package, a `file:line` citation of code that moved, or a reader that still computes a stored key from the old name. The rule is followed when a search of the whole repo for the old name, text, or cited range finds nothing the change should have updated, or only references that must keep the old version, each listed with its reason in the commit message. A reviewer who suggests new wording runs the same search and names the hits. For moved stored state, every reader maps its key through the same function the move used, and a test moves the state and then runs each reader. A repo that cites line numbers in more than a few places is better served by a CI check that each cited line still holds a named anchor. Changes that rename, move, and reword nothing follow the rule. Why: a stale reference fails far from the change, in a default nobody passes, a test in another package that breaks only in CI, a citation that sends the reader to unrelated code, or a reader that finds an empty store instead of an error.
+A violation is a change that renames or moves a file, function, flag, setting, or stored state, or rewords text a user or another program sees, and leaves a reference to the old version behind, such as a default argument, a README, a help string, a test fixture, a golden or expected-output file in another package, a `file:line` citation of code that moved, or a reader that still computes a stored key from the old name. The rule is followed when a search of the whole repo for the old name, text, or cited range finds nothing the change should have updated, or only references that must keep the old version, each listed with its reason in the commit message. A reviewer who suggests new wording runs the same search and names the hits. For moved stored state, every reader maps its key through the same function the move used, and a test moves the state and then runs each reader. A repo that cites line numbers in more than a few places is better served by a CI check that each cited line still holds a named anchor. Changes that rename, move, and reword nothing follow the rule. Why: a stale reference fails far from the change, such as a test in another package that breaks only in CI, or a reader that finds an empty store instead of an error.
 
 Bad:
 The script was renamed, but the default still points at the old name:
@@ -973,7 +973,7 @@ def get_orders(customer_id, by_activity=False):
 ```
 
 ### CR-E8: Changes Keep Saved State Loadable
-A violation is a change that deletes a step, check, or job type while saved data outside the repo, such as queued jobs or users' config files, still names it, or that adds a required field to a record read back from disk or a queue, such as a JSON object or a serialized struct, with no default. The rule is followed when the same change migrates that data, or keeps a stub under the old name that does nothing and says it was retired, or gives the new field a default, and a test loads data saved before the change. Why: every saved item that names the step, or lacks the field, fails when it is loaded, often with an error that does not mention the change, long after the change merged.
+A violation is a change that deletes a step, check, or job type while saved data outside the repo, such as queued jobs or users' config files, still names it, or that adds a required field to a record read back from disk or a queue, such as a JSON object or a serialized struct, with no default. The rule is followed when the same change migrates that data, or keeps a stub under the old name that does nothing and says it was retired, or gives the new field a default, and a test loads data saved before the change. Why: each such item fails when it is loaded, long after the change merged, often with an error that does not mention the change.
 
 Bad:
 The `thumbnail` step is deleted, but queued jobs still say `thumbnail`, so each one fails with `KeyError: 'thumbnail'`:
@@ -1005,7 +1005,7 @@ Good:
 The same change updates the README sentence to: "The cache key is the user id and the URL."
 
 ### CR-E10: Derive, Do Not Mark
-A violation is writing state onto other records when it can be worked out from data already kept, such as marking older orders "replaced" when a newer one arrives. The rule is followed when that state is computed from the source when it is read. Why: marks written into several records race with concurrent writers and drift away from the source, so a record can show the wrong state.
+A violation is writing state onto other records when it can be worked out from data already kept, such as marking older orders "replaced" when a newer one arrives. The rule is followed when that state is computed from the source when it is read. Why: the marks race with concurrent writers and drift away from the source.
 
 Bad:
 Each new order edits every older order. Two runs at once can leave an old order marked wrong:
@@ -1041,7 +1041,7 @@ if response.status == 404:
 ```
 
 ### CR-E12: Claim Wire Numbers Before Using Them
-A violation is a branch that adds a field to a shared message format, such as a protobuf message, by taking the next free number, while other branches can take the same number. The rule is followed when the number is first claimed in one shared place, such as a registry file, and a number that has shipped is never reused or renumbered. Why: two branches pick the same number, the second to merge must renumber, and any build made in between reads one field as the other.
+A violation is a branch that adds a field to a shared message format, such as a protobuf message, by taking the next free number, while other branches can take the same number. The rule is followed when the number is first claimed in one shared place, such as a registry file, and a number that has shipped is never reused or renumbered. Why: the second branch to merge must renumber, and any build made in between reads one field as the other.
 
 Bad:
 Two branches each take 73, the next free number on their own branch, for different fields:
@@ -1085,7 +1085,7 @@ def open_store(client, num_copies):
 ```
 
 ### CR-E14: A Gate Reads Its Settings From The Base
-A violation is a check that reads its own settings, such as a tool version pin, a lint rule set, a test path list, or an allow list, from the working tree of the change it is judging, including config files the change adds in subdirectories. The rule is followed when the check reads those settings from the merge base or from a location the change can't write, and a change that adds or edits any file the tool reads as config, in any directory, fails the check or needs a person. Why: a change that may edit the rules can pass any rule, and a nested config file is easy to miss in review because it looks like ordinary project setup.
+A violation is a check that reads its own settings, such as a tool version pin, a lint rule set, a test path list, or an allow list, from the working tree of the change it is judging, including config files the change adds in subdirectories. The rule is followed when the check reads those settings from the merge base or from a location the change can't write, and a change that adds or edits any file the tool reads as config, in any directory, fails the check or needs a person. Why: a change that may edit the rules can pass any rule, and a nested config file is easy to miss in review.
 
 Bad:
 A change that empties `select` in `ruff.toml`, or adds `pkg/ruff.toml` with `ignore = ["F"]`, passes the lint it just switched off:
@@ -1106,7 +1106,7 @@ def lint_settings(merge_base, changed_files):
 ```
 
 ### CR-E15: CI Jobs That Need Outside Settings Fail Alone
-A violation is a change that adds a CI job or gate that depends on something the diff can't ship, such as a project variable, a deploy token, another project's permission, or an outside mirror, when no pipeline on the change's head has run that job and passed, or when the job sits where its failure keeps the build and test jobs from running, such as an earlier stage or a job every later stage waits on. The rule is followed when the prerequisite is set, one pipeline on the head shows the job passing, every tool the job runs is set not to prompt, such as `GIT_TERMINAL_PROMPT=0` for git, so a missing credential fails at once with the variable or permission it needs, and the job runs alongside the build and tests, for example in the same stage or with `needs: []` on the build jobs. Changes that add no such job follow the rule. Why: merged first, or once the setting expires, the job turns every pipeline red and the jobs behind it never run, so every open change loses its build and test results and reviewers can't tell a broken change from a broken setting.
+A violation is a change that adds a CI job or gate that depends on something the diff can't ship, such as a project variable, a deploy token, another project's permission, or an outside mirror, when no pipeline on the change's head has run that job and passed, or when the job sits where its failure keeps the build and test jobs from running, such as an earlier stage or a job every later stage waits on. The rule is followed when the prerequisite is set, one pipeline on the head shows the job passing, every tool the job runs is set not to prompt, such as `GIT_TERMINAL_PROMPT=0` for git, so a missing credential fails at once with the variable or permission it needs, and the job runs alongside the build and tests, for example in the same stage or with `needs: []` on the build jobs. Changes that add no such job follow the rule. Why: merged first, or once the setting expires, the job turns every pipeline red, so every open change loses its build and test results.
 
 Bad:
 With `MIRROR_TOKEN` unset, git waits for a password on the runner until the job times out, and the build and test stages never start:
@@ -1360,7 +1360,7 @@ if not result_file.exists():
 ```
 
 ### CR-F6: Boundary Validation
-A violation is the same check on external input repeated in several functions instead of once where the input enters the program. The rule is followed when each input is validated once at its entry point. A value handed to another program enters that program too, so the receiver checks it again at its own entry point instead of trusting the sender. A request or config with an unknown field is refused, not ignored, so a misspelled field name fails instead of quietly falling back to the default.
+A violation is the same check on external input repeated in several functions instead of once where the input enters the program. The rule is followed when each input is validated once at its entry point. A program that receives a value from another program checks it again at its own entry point. A request or config with an unknown field is refused, so a misspelled field name does not quietly fall back to the default.
 
 Bad:
 Every caller re-checks what the loader should have guaranteed:
@@ -1440,7 +1440,7 @@ response = requests.get(url, timeout=REQUEST_TIMEOUT_SECONDS)
 ```
 
 ### CR-F10: Check In The Write
-A violation is a write that depends on a check made earlier in a separate step, such as reading a row and then updating it by id alone, or checking a rate limit and recording the attempt only after slow work. The rule is followed when the write repeats the check in its own condition, or the check and the write run inside one transaction or lock, and the code reports when the condition no longer holds; code with no such check-then-write follows the rule. Why: anything that changes in between is silently undone, and the bug only shows up under concurrent use, which normal tests never create.
+A violation is a write that depends on a check made earlier in a separate step, such as reading a row and then updating it by id alone, or checking a rate limit and recording the attempt only after slow work. The rule is followed when the write repeats the check in its own condition, or the check and the write run inside one transaction or lock, and the code reports when the condition no longer holds; code with no such check-then-write follows the rule. Why: anything that changes in between is silently undone.
 
 Bad:
 ```python
@@ -1460,7 +1460,7 @@ if updated.rowcount == 0:
 ```
 
 ### CR-F11: Say The Side Effect Happened
-A violation is a step after an irreversible action, such as posting, sending, or deploying, whose failure makes the program report that the whole operation failed, or a timeout or dropped connection on the action itself that the program treats as "not done". The rule is followed when any failure after the action says the action already happened and how to finish by hand, or when nothing that can fail runs after it. Before redoing an action whose last attempt got no answer, the code checks whether it happened, such as listing recent posts for an identical body, and records it if so; the call has a timeout (CR-F9), and its error says the action may have happened and how to check. Code with no irreversible action follows the rule. Why: a caller told "failed" retries, and the retry repeats the action; a lost reply is the one case where the server may have acted and the client can't tell.
+A violation is a step after an irreversible action, such as posting, sending, or deploying, whose failure makes the program report that the whole operation failed, or a timeout or dropped connection on the action itself that the program treats as "not done". The rule is followed when any failure after the action says the action already happened and how to finish by hand, or when nothing that can fail runs after it. Before redoing an action whose last attempt got no answer, the code checks whether it happened, such as listing recent posts for an identical body, and records it if so; the call has a timeout (CR-F9), and its error says the action may have happened and how to check. Code with no irreversible action follows the rule. Why: a caller told "failed" retries, and the retry repeats the action.
 
 Bad:
 A full disk raises after the post, so the caller sees an error and posts again:
@@ -1618,7 +1618,7 @@ pending_approvals[report.id] = report
 ```
 
 ### CR-F19: Retry Keys Name One Attempt
-A violation is a retry key, such as an id the server uses to drop duplicate requests, built from the content plus a scope that outlives one attempt, such as a whole account. The rule is followed when the key's scope is one attempt, so a real retry matches and a second, intended identical action does not. Why: a long-lived scope turns a second identical action into a retry, and it is dropped without a word.
+A violation is a retry key, such as an id the server uses to drop duplicate requests, built from the content plus a scope that outlives one attempt, such as a whole account. The rule is followed when the key's scope is one attempt. Why: a long-lived scope turns a second identical action into a retry, and it is dropped without a word.
 
 Bad:
 Two separate $5 transfers from the same account get the same key, so the server drops the second as a retry:
@@ -2001,7 +2001,7 @@ def test_parse_rejects_unknown_field():
 ```
 
 ### CR-H2: Assert The Behavior
-A violation is a test that runs code but asserts nothing, or asserts something that cannot fail or does not match what the test claims to check, such as a test named for sorting that only checks the length. The rule is followed when every test asserts the result it is named for. A test that expects an error or a non-zero exit also checks the message or field that says which error, so a failure for some other reason, such as broken setup, does not pass it. Code with no tests follows the rule. Why: a test that cannot fail reports a pass whether the code works or not.
+A violation is a test that runs code but asserts nothing, or asserts something that cannot fail or does not match what the test claims to check, such as a test named for sorting that only checks the length. The rule is followed when every test asserts the result it is named for. A test that expects an error or a non-zero exit also checks the message or field that says which error, so a failure for some other reason, such as broken setup, does not pass it. Code with no tests follows the rule.
 
 Bad:
 The name promises sorted output, but any list of three items passes:
@@ -2035,7 +2035,7 @@ def test_parse_port_rejects_empty():
 ```
 
 ### CR-H4: Observable Behavior
-A violation is a test that asserts on how the code works instead of what it produces: call counts on mocks, private attributes, or the order of internal calls. A test that mocks every interesting part and then checks the mocks were called is the same violation. The rule is followed when the test asserts on return values, raised errors, files written, or other output a caller can see. Mocks are fine at the edges, such as a network call. Code with no tests follows the rule. Why: a test tied to internals breaks on every correct refactor and still passes when the output is wrong.
+A violation is a test that asserts on how the code works instead of what it produces: call counts on mocks, private attributes, or the order of internal calls. The rule is followed when the test asserts on return values, raised errors, files written, or other output a caller can see. Mocks are fine at the edges, such as a network call. Code with no tests follows the rule. Why: a test tied to internals breaks on every correct refactor and still passes when the output is wrong.
 
 Bad:
 This passes even if the total is wrong, and fails if the loop is rewritten:
@@ -2167,7 +2167,7 @@ def test_render_output_is_safe_for_any_comment():
 ```
 
 ### CR-H11: One Test Per Condition
-A violation is a check with several conditions, such as an access rule that allows admins, public items, or listed readers, or several filters spread across functions that together keep one user's data from another, whose tests cover only some of them. The rule is followed when each condition has a test that passes only because of that condition, so removing the condition makes that test fail; code with no multi-condition check follows the rule. A test a reviewer prescribes follows this rule too: before suggesting it, check that it fails when each part of the fix is removed. Why: a dropped condition still leaves a passing suite, so a refactor can quietly remove access, or grant it, with nobody noticing.
+A violation is a check with several conditions, such as an access rule that allows admins, public items, or listed readers, or several filters spread across functions that together keep one user's data from another, whose tests cover only some of them. The rule is followed when removing any one condition makes a test fail; code with no multi-condition check follows the rule. A test a reviewer prescribes follows this rule too: before suggesting it, check that it fails when each part of the fix is removed. Why: a dropped condition still leaves a passing suite, so a refactor can quietly remove access, or grant it.
 
 Bad:
 Deleting `user.is_admin` or `document.is_public` from the rule leaves this test passing:
@@ -2223,7 +2223,7 @@ def test_sync_reports_exits_cleanly(tmp_path):
 ```
 
 ### CR-H13: Match The Stable Part Of Tool Output
-A violation is a test that matches another tool's full output word for word, such as a compiler error or a query plan, or a check that output must not contain something, loosened until bad output passes it. The rule is followed when the test matches only the words that carry the meaning, each must-not-contain check still fails on the output it exists to catch, and output from your own program is still matched exactly (CR-H2). Tests that check no other tool's output follow the rule. Why: an exact match on text you don't control breaks on another machine or the next upgrade, and a check loosened too far passes on the bug it was written for.
+A violation is a test that matches another tool's full output word for word, such as a compiler error or a query plan, or a check that output must not contain something, loosened until bad output passes it. The rule is followed when the test matches only the words that carry the meaning, each must-not-contain check still fails on the output it exists to catch, and output from your own program is still matched exactly (CR-H2). Tests that check no other tool's output follow the rule. Why: an exact match on text you don't control breaks on another machine or the next upgrade.
 
 Bad:
 GNU `cp` uses curly quotes in a UTF-8 locale and macOS `cp` uses none, so this passes on one machine only:
@@ -2242,7 +2242,7 @@ def test_copy_reports_missing_file(tmp_path):
 ```
 
 ### CR-H14: Old-Version Fixtures Come From Old Code
-A violation is a test that fakes an older version of saved data, such as a database or config file, by changing the version number on data the current code created. The rule is followed when the fixture is built the way the older version built it, such as running only the migrations up to that version. Tests with no old-version fixtures follow the rule. Why: the faked fixture already has everything added since that version, so the upgrade under test runs on data that already has the change and passes whether or not it works.
+A violation is a test that fakes an older version of saved data, such as a database or config file, by changing the version number on data the current code created. The rule is followed when the fixture is built the way the older version built it, such as running only the migrations up to that version. Tests with no old-version fixtures follow the rule. Why: the faked fixture already has everything added since that version, so the upgrade passes whether or not it works.
 
 Bad:
 The database already has every column added since version 1, so the upgrade has nothing to do and the test passes either way:
@@ -2263,7 +2263,7 @@ def test_upgrade_from_v1(tmp_path):
 ```
 
 ### CR-H15: Every Test Runs In Some Job
-A violation is a test target, such as a Makefile rule or a CI step, that names each test file it runs, or a test the default run skips, such as a Rust `#[ignore]`, a skip unless an environment variable is set, or a marker the default run deselects, that no CI job runs. The rule is followed when the target runs every file matching the naming pattern, such as `tests/test_*.py`, so a new test file runs without anyone editing the target, and a CI job, even a scheduled one, runs every off-by-default test by selecting its marker and fails when it selects none. Until that job exists, the change's description says the behavior was checked only by hand, and names the host, the date, and the command. Repos with no test target follow the rule. Why: a list of names silently skips every test file added after it, and an off-by-default test can start failing while every pipeline stays green, so the suite keeps passing while tests never run.
+A violation is a test target, such as a Makefile rule or a CI step, that names each test file it runs, or a test the default run skips, such as a Rust `#[ignore]`, a skip unless an environment variable is set, or a marker the default run deselects, that no CI job runs. The rule is followed when the target runs every file matching the naming pattern, such as `tests/test_*.py`, and a CI job, even a scheduled one, runs every off-by-default test by selecting its marker and fails when it selects none. Until that job exists, the change's description says the behavior was checked only by hand, and names the host, the date, and the command. Repos with no test target follow the rule. Why: a list of names silently skips every test file added after it, and an off-by-default test can start failing while every pipeline stays green.
 
 Bad:
 `test_upload.py` was added later and never runs:
@@ -2279,7 +2279,7 @@ test:
 ```
 
 ### CR-H16: Add Tests To The Existing Suite
-A violation is a change that adds a new test file for a small fix or feature when a test file for the same code already exists. The rule is followed when the new cases go into the existing file, and a new file starts only for new code or when the existing file would need setup the new tests don't share. Changes that add no tests follow the rule. Why: a test file per change scatters the tests for one piece of code across the repo, so the next person has to find them all before they can change it.
+A violation is a change that adds a new test file for a small fix or feature when a test file for the same code already exists. The rule is followed when the new cases go into the existing file, and a new file starts only for new code or when the existing file would need setup the new tests don't share. Changes that add no tests follow the rule. Why: a test file per change scatters the tests for one piece of code across the repo.
 
 Bad:
 ```text
@@ -2435,7 +2435,7 @@ test:
 ```
 
 ### CR-H24: A Fake Answers The Way The Real Dependency Does
-A violation is a test whose fake returns a value, error, status code, or message that the real dependency never produces for the same case, so the test passes through a branch production can't reach. The rule is followed when the fake's answer is copied from the real dependency, from its source or a captured response, or when a second test drives the same case through the real component, such as the real decoder or error mapping. Why: the test passes against the stand-in, the fix ships, and the branch it covers never runs.
+A violation is a test whose fake returns a value, error, status code, or message that the real dependency never produces for the same case. The rule is followed when the fake's answer is copied from the real dependency, from its source or a captured response, or when a second test drives the same case through the real component, such as the real decoder or error mapping. Why: the test passes against the stand-in, the fix ships, and the branch it covers never runs.
 
 Bad:
 `urllib` reports a rate limit as `HTTPError` with code 429, never as `RateLimitError`, so the retry this fake tests never runs in production:
@@ -2616,7 +2616,7 @@ def preview(comment, max_bytes):
 ```
 
 ### CR-I6: Least-Privilege Credentials
-A violation is code that holds a credential with more power than its job needs and limits itself in its own code, such as a report that only reads but logs in to the database as an admin and checks each query itself. The rule is followed when the credential itself is limited, through a token scoped to the job or an account the server restricts; code that holds no credentials follows the rule. Why: a limit in the caller's code disappears with one bug or one tricked agent, while a limit on the credential holds no matter what the code does.
+A violation is code that holds a credential with more power than its job needs and limits itself in its own code, such as a report that only reads but logs in to the database as an admin and checks each query itself. The rule is followed when the credential itself is limited, through a token scoped to the job or an account the server restricts; code that holds no credentials follows the rule. Why: a limit in the caller's code disappears with one bug or one tricked agent.
 
 Bad:
 The admin login can drop tables; only the prefix check stands in the way, and `SELECT 1; DROP TABLE orders` passes it:
@@ -2816,7 +2816,7 @@ log_file.write(f"login ok user={username}\n")
 ```
 
 ### CR-I16: Open Calls That Create Visible Content Need A Gate
-A violation is a call anyone can make without credentials, such as a request for an account, that creates something other people see, such as an entry in a review queue, and is protected only by a global cap on how many may wait. The rule is followed when the call needs a secret that only real callers hold, such as the sign-up token the server already uses, or the cap counts per caller. Why: one stranger fills the global cap and every real caller is refused, while the entries they create pile up for the people who have to clear them.
+A violation is a call anyone can make without credentials, such as a request for an account, that creates something other people see, such as an entry in a review queue, and is protected only by a global cap on how many may wait. The rule is followed when the call needs a secret that only real callers hold, such as the sign-up token the server already uses, or the cap counts per caller. Why: one stranger fills the global cap and every real caller is refused.
 
 Bad:
 ```python
@@ -2838,7 +2838,7 @@ def request_account(body):
 ```
 
 ### CR-I17: Check Input The Way Its Consumer Reads It
-A violation is a check on text that a later step or another program will decode or parse, such as a path, URL, identifier, config file, permission subject, or source code, that matches less than that consumer accepts. That includes a check on the raw string when the consumer decodes percent escapes, backslashes, or path parts first, and a check that misses a spelling the consumer accepts: another separator, another case, a quoted form, several statements on one line, a comment or string, or a wildcard where the check compares a prefix. The rule is followed when the check decodes and parses the input the way the consumer will, with the consumer's own parser or documented grammar, such as Python's `tokenize` or `ast` or a TOML library for source and config, or refuses any input that holds an escape, and a test feeds it every equivalent spelling of what it guards against. Input that no later step decodes or parses follows the rule. Why: a check that `/api/v1/items%2f..%2fadmin` has no `..` part passes, and a server that decodes `%2f` before routing then sends the request to `/api/v1/admin`; a guard that misses one spelling looks in place while it does nothing.
+A violation is a check on text that a later step or another program will decode or parse, such as a path, URL, identifier, config file, permission subject, or source code, that matches less than that consumer accepts. That includes a check on the raw string when the consumer decodes percent escapes, backslashes, or path parts first, and a check that misses a spelling the consumer accepts: another separator, another case, a quoted form, several statements on one line, a comment or string, or a wildcard where the check compares a prefix. The rule is followed when the check decodes and parses the input the way the consumer will, with the consumer's own parser or documented grammar, such as Python's `tokenize` or `ast` or a TOML library for source and config, or refuses any input that holds an escape, and a test feeds it every equivalent spelling of what it guards against. Input that no later step decodes or parses follows the rule. Why: a check that `/api/v1/items%2f..%2fadmin` has no `..` part passes, and a server that decodes `%2f` before routing then sends the request to `/api/v1/admin`.
 
 Bad:
 ```python
@@ -2912,7 +2912,7 @@ if not math.isfinite(spend_usd) or not 0 <= spend_usd <= MAX_SPEND_USD:
 ```
 
 ### CR-I21: Verify A File Against Something It Didn't Bring
-A violation is code that trusts a downloaded, cached, or restored file because of a checksum, signature, or key that came from the same place as the file, or because the file is encrypted. The rule is followed when the expected digest or public key is pinned where the file's source can't change it, such as the repo or the installed client, and the check runs before the file is used, moved into place, or allowed to delete anything. Encrypting to a public key proves nothing about who made the file; a signature does. Why: whoever can replace the file can replace a checksum or key that travels with it, so the check passes for exactly the attacker it exists to stop.
+A violation is code that trusts a downloaded, cached, or restored file because of a checksum, signature, or key that came from the same place as the file, or because the file is encrypted. The rule is followed when the expected digest or public key is pinned where the file's source can't change it, such as the repo or the installed client, and the check runs before the file is used, moved into place, or allowed to delete anything. Encrypting to a public key proves nothing about who made the file; a signature does. Why: whoever can replace the file can replace a checksum or key that travels with it.
 
 Bad:
 Whoever can replace the tarball on the mirror can replace the `.sha256` file next to it:
@@ -2972,7 +2972,7 @@ git diff --name-only "$merge_base" HEAD
 ```
 
 ### CR-I24: Send A Credential Only To The Host That Reads It
-A violation is code that attaches a token, password, or signed header to a request because the host passes a fetch allowlist, such as any host under an internal domain, when only one service reads that credential. The rule is followed when the credential is added only when the parsed, lowercased host equals the one service that issued it, such as the CI server for a CI job token, no credential is sent when that host is unknown, and a test shows another allowed host gets the request without the credential. Code that sends no credentials follows the rule. Why: every other host on the allowlist gets a working credential, and the one that leaks it is usually a box nobody thought of as part of the check.
+A violation is code that attaches a token, password, or signed header to a request because the host passes a fetch allowlist, such as any host under an internal domain, when only one service reads that credential. The rule is followed when the credential is added only when the parsed, lowercased host equals the one service that issued it, such as the CI server for a CI job token, no credential is sent when that host is unknown, and a test shows another allowed host gets the request without the credential. Code that sends no credentials follows the rule. Why: every other host on the allowlist gets a working credential.
 
 Bad:
 Every internal host, including a mirror anyone can run a server on, gets the CI job token:
@@ -2995,7 +2995,7 @@ def request_headers(url):
 ```
 
 ### CR-I25: A Permission On A Request's Name Can't Limit What Its Body Asks For
-A violation is a limit enforced by allowing or denying request names, such as message subjects, URL paths, or RPC method names, when a field in the request body can change what the request does, such as a durable flag, a replica count, or a target id. The rule is followed when the caller is denied the request altogether and a trusted service makes it, or when the server checks the body field itself, and a test sends the allowed name with the forbidden body and expects a refusal. Code with no name-based permissions follows the rule. Why: denying the name a client usually uses leaves the same effect one body field away, and the permission list still reads as if the limit holds.
+A violation is a limit enforced by allowing or denying request names, such as message subjects, URL paths, or RPC method names, when a field in the request body can change what the request does, such as a durable flag, a replica count, or a target id. The rule is followed when the caller is denied the request altogether and a trusted service makes it, or when the server checks the body field itself, and a test sends the allowed name with the forbidden body and expects a refusal. Code with no name-based permissions follows the rule. Why: denying the name a client usually uses leaves the same effect one body field away.
 
 Bad:
 `consumer.create` with `{"durable": true}` makes the same durable consumer, and it is allowed:
@@ -3196,7 +3196,6 @@ make release
 A violation is a file or cache entry named after a row id from a table that can hand a deleted row's id to a new row, such as an SQLite `INTEGER PRIMARY KEY` without `AUTOINCREMENT`. The rule is followed when those ids are never reused, or the name also includes something unique such as a content hash; code that names no files after row ids follows the rule. Why: after a delete, the next insert can get the same id, and cleaning up the old row's file deletes the new row's file.
 
 Bad:
-Delete the newest upload and the next one gets its id, so cleaning up the old file can remove the new one:
 ```sql
 CREATE TABLE uploads (id INTEGER PRIMARY KEY, filename TEXT NOT NULL);
 -- each file is stored at uploads/<id>
@@ -3209,7 +3208,7 @@ CREATE TABLE uploads (id INTEGER PRIMARY KEY AUTOINCREMENT, filename TEXT NOT NU
 ```
 
 ### CR-J7: Name A File For Its Purpose
-A violation is a file named after how it works instead of what it is for, such as `curl-loop.sh` for a script that waits until a deploy finishes. The rule is followed when someone who has never opened the file can tell from its name why they would run or read it. A file that holds several jobs is split by job, each part named for its own job, not renamed to something broad enough to cover them all. Changes that add or rename no files follow the rule. Why: the mechanism is the part most likely to change, and a listing of mechanism names makes the reader open every file to find the one they need.
+A violation is a file named after how it works instead of what it is for, such as `curl-loop.sh` for a script that waits until a deploy finishes. The rule is followed when someone who has never opened the file can tell from its name why they would run or read it. A file that holds several jobs is split by job, not renamed to something broad enough to cover them all. Changes that add or rename no files follow the rule. Why: a listing of mechanism names makes the reader open every file to find the one they need.
 
 Bad:
 ```text

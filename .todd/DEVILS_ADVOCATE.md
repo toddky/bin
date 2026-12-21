@@ -5,8 +5,7 @@ Generate real alternatives, test every option against the same checklist, then g
 Use it when someone asks to play devil's advocate, challenge this, poke holes in this, or whether there is a better approach.
 For a line-by-line defect review of a finished diff, do a code review instead.
 
-Decide whether the implementation on the table is the best option, or find a better one.
-Treat it as if someone else wrote it, even if you did. It gets no head start over the alternatives.
+Treat the implementation as if someone else wrote it, even if you did.
 
 Report only. Do not edit files, apply the verdict, or commit. Read code and run read-only commands as needed.
 Checks that need edits (items 9 and 13) run in a throwaway copy, never in the user's files.
@@ -21,7 +20,7 @@ Checks that need edits (items 9 and 13) run in a throwaway copy, never in the us
    - If the stated goal is a means to another goal (an XY problem), judge the change against the real goal instead.
    - If nothing shows the need, say so in the verdict; a change with no shown need is a candidate for Reject.
    - Restate the goal and constraints in one or two sentences.
-   - If the goal is unclear, stop and ask. Judging against the wrong goal wastes the whole review.
+   - If the goal is unclear, stop and ask.
    - Name the concrete case from the request and run it against the change. A change that passes its tests but not the user's own example misses the point.
    - Turn the goal into 3 to 6 pass/fail criteria that someone else could check without asking the user.
    - Include at least one thing that would make the user reject the change even if it passed the rest.
@@ -35,11 +34,11 @@ Checks that need edits (items 9 and 13) run in a throwaway copy, never in the us
 7. Pick a verdict:
    - **Approve:** the original wins. State the strongest objection and why it does not hold.
    - **Revise:** the original wins with specific edits. List each edit by file. For a bug fix, list the edits in red-green-refactor order: the test that reproduces the bug and fails first, then the fix that makes it pass, then any cleanup.
-     Use Revise only when at least one edit blocks merge. When every edit is recommended, the verdict is Approve, and the edits are listed as recommended.
+     When no edit blocks merge, the verdict is Approve, with the edits listed as recommended.
    - **Rework:** an alternative wins. Say which and why, and what it costs to switch.
    - **Reject:** the change is not needed, or something that exists already covers the goal. Name the evidence, or the existing thing and how to use it.
 8. Answer every open question from step 3. If one cannot be answered with evidence, say what would settle it.
-9. For a security review, run one more pass in a fresh subagent after the findings are in. Give it the code, the findings so far, and a list of named areas to attack with experiments, and tell it not to report anything already listed. Repeat until a pass finds nothing new. A reread by the first reviewer doesn't count as a pass, since it has the same blind spots. Before reporting, rerun each finding's steps and correct any claim that doesn't reproduce.
+9. For a security review, run one more pass in a fresh subagent after the findings are in. Give it the code, the findings so far, and a list of named areas to attack with experiments, and tell it not to report anything already listed. Repeat until a pass finds nothing new. Before reporting, rerun each finding's steps and correct any claim that doesn't reproduce.
 
 ## Checklist
 
@@ -49,16 +48,16 @@ Checks that need edits (items 9 and 13) run in a throwaway copy, never in the us
    - Check each claim in the description against the diff and the tracker: an issue it says it closes has every part done, the rollout steps match what the code needs, and anything it says was tested has evidence.
 2. **Reversibility and speed:** Classify the change as one-way (a data migration, a schema drop, a public API, sent messages, money moved) or two-way (code behind a flag, a config value, a revert of one commit).
    - For one-way changes, ask for a tested rollback or a dry run on a copy of real data first. "We can revert the commit" does not undo data that was already written or actions that already happened.
-   - For two-way changes, push back on extra process. Fast iteration with a quick undo can beat getting every detail right up front.
+   - For two-way changes, push back on extra process.
    - Estimate time to notice a failure and time to undo it. If either is longer than the time the change runs unwatched, it needs a guardrail, such as a staged rollout, a canary, a cap, or an alert.
    - For a migration, check what happens to records that are in progress when it runs: does each one finish in the old system, move cleanly, or land in both?
    - If the plan trades safety for speed on purpose, write the trade down in the verdict along with its worst case (for example "may double-charge customers until the lock lands") so the user accepts it knowingly.
 3. **Blast radius:** What breaks if it is wrong, and how hard is it to undo?
    - For any limit, such as an allowlist, a permission check, or a read-only rule, ask what enforces it. A limit only the caller's own code enforces is gone with one bug or one tricked agent; one the server or the credential enforces holds.
    - A limit held only by a doc line or a prompt, such as "never run X", is a finding even if nothing breaks it today; propose the code that would hold it.
-   - For each guard the change adds (a refusal, a limit, a safety check), find its override or bypass flag. Check that using it prints a warning to stderr that names the override and what it skipped, every time it takes effect, so the logs show the guard was bypassed on purpose. A silent override is a 🟡 finding. If the guard protects shared infrastructure, it is 🔴.
+   - For each guard the change adds (a refusal, a limit, a safety check), find its override or bypass flag. Check that using it prints a warning to stderr that names the override and what it skipped, every time it takes effect. A silent override is a 🟡 finding. If the guard protects shared infrastructure, it is 🔴.
    - For a changed default of a shared function, endpoint, or flag, list every caller and check the change for each.
-   - When a fix adds or narrows a check of whether anything is still waiting, such as "any items still queued", list every kind of record or state that counts as waiting, and check that the check covers each one. A check that looks at one kind of row misses work queued as another.
+   - When a fix adds or narrows a check of whether anything is still waiting, such as "any items still queued", list every kind of record or state that counts as waiting, and check that the check covers each one.
    - When the change narrows a guard, run the past events it handled, such as incidents, logs, or earlier refused cases, through the new version, and say which ones it would now let through.
    - When the change makes an existing unsafe default reachable, such as a new path to a permissive setting, it blocks merge, even though the default is not new. Say that it is not a regression, and name the default.
    - If the change only works together with another unmerged change, or a deploy in another repo, name that change, say what breaks if this one lands or deploys first, and ask for something that enforces the order, such as Draft status until the other merges, or a startup check that refuses to run without it.
@@ -101,11 +100,11 @@ Checks that need edits (items 9 and 13) run in a throwaway copy, never in the us
 8. **Testability:** Can it be checked independently, without trusting the author's own summary?
    - When you run the change or its tests, read what it prints, not only the exit code. A run that exits 0 while printing errors or warnings is a finding.
    - Can its tests be hermetic? A design that reads the clock, the network, environment variables, or fixed paths directly, instead of taking them as inputs, can only be tested by tests that fail for reasons nobody caused.
-   - Compare what the tests feed it with real use: input size, speed, permissions, network, and data format. Tests on easier inputs than real use pass while real use fails.
+   - Compare what the tests feed it with real use: input size, speed, permissions, network, and data format.
    - Run only the fast tests the change adds or touches three extra ways: twice in a row without cleanup, each test alone, and under `TZ=Pacific/Kiritimati`. A different result means the test depends on leftover state, test order, or the local date. Skip tests that take more than about a minute each (a guess at where three extra runs stop being cheap).
    - Does any test run the startup path, the code that runs once when the program or page first loads? A bug there breaks every run, and tests that start after setup never see it.
    - Before reporting a failure from a local run, rerun it the way CI runs it: in a git checkout or worktree of the head, with your shell's startup files left out, such as `env -u BASH_ENV -u ENV`. A failure message that names something from your own setup, such as a wrapper on PATH, a home-directory path, or a missing `.git`, is your machine's, not the change's.
-9. **Tests that guard the change:** Delete each condition the change adds, one at a time, and run the tests. If they still pass, no test guards that condition. A mutation that does not compile, or a test run that reuses a cached pass, proves nothing. Check that the run built the mutated code and failed on an assertion; in Go, see GO.md Testing. Make sure you deleted the code under test, since the same line can appear in more than one place.
+9. **Tests that guard the change:** Delete each condition the change adds, one at a time, and run the tests. If they still pass, no test guards that condition. Check that the run built the mutated code and failed on an assertion; in Go, see GO.md Testing. Make sure you deleted the code under test, since the same line can appear in more than one place.
    - Do this even when the author says they already did; that claim is often wrong.
    - Mutate what the fakes answer too. A fake that returns the wrong format can stop the code before the condition, so a test passes without reaching it (CR-H17). A condition whose removal changes no result points to dead code (CR-E1), not a missing test.
 10. **Strongest objection:** What would a skeptical senior engineer say first?
@@ -155,7 +154,7 @@ Checks that need edits (items 9 and 13) run in a throwaway copy, never in the us
 
 ## Output
 
-Use this format. Keep it short; include only objections that changed or nearly changed the verdict. List concerns you checked and found need no action under "No action needed", one line each, so nobody spends time on them again. Mark every change as blocks merge or recommended, so the merge decision does not need inferring. In a posted note, 🔴 means blocks merge and 🟡 means recommended.
+Use this format. Keep it short; include only objections that changed or nearly changed the verdict. List concerns you checked and found need no action under "No action needed", one line each. Mark every change as blocks merge or recommended. In a posted note, 🔴 means blocks merge and 🟡 means recommended.
 
 ```
 ### Verdict: <Approve | Revise | Rework | Reject>
@@ -196,6 +195,6 @@ When reviewing fixes to an earlier review, start with a table of the earlier ite
 
 - Do not argue for the original out of momentum. "It already exists" only counts if switching has a real, stated cost.
 - Do not pick an alternative just to look rigorous. Approve is a valid verdict when the evidence supports it.
-- Do not assume a change must ship. Reject is a valid verdict when the need is not shown or something existing covers it.
+- Do not assume a change must ship. Reject is a valid verdict.
 - "Simpler" must say simpler than what, and by how much (files, lines, dependencies, steps).
 - If a check needs information you cannot get, or cannot run here (for example, the sandbox blocks it), say so, and give the exact command for the user to run and the output that settles it.
