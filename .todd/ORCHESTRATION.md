@@ -1,7 +1,7 @@
 # Orchestration
 
 This file covers ways to have more than one AI agent work on the same task. The table below lists its four sections.
-`AI.md` section AI-D covers when to split work, how to budget a loop, and when to stop a stuck agent. This file doesn't repeat those.
+`AI.md` section AI-D covers when to split work, how to budget a loop, and when to stop a stuck agent. This file doesn't repeat those. `SUBAGENTS.md` covers how to define one agent: its domain, its tools, and who it talks to.
 
 | Section | Covers |
 |---|---|

@@ -1,0 +1,84 @@
+# Subagents
+
+Rules for defining one agent: its domain, its tools, which agents it talks to, and what it is built from.
+`ORCHESTRATION.md` covers how several agents work together. Each rule here applies a software design principle to an agent, and names that principle first. The evidence under each rule comes from studies of agents, and says where it runs against the rule.
+
+In this file, an agent's parent is the agent that started it.
+
+| Section | Covers |
+|---|---|
+| SUB-A | Designing one agent |
+
+## SUB-A: Designing One Agent
+
+### SUB-A1: One Agent, One Domain
+- Principle: separation of concerns. Divide a problem into parts that can be "addressed or managed individually" [1].
+- Make a separate agent when the work needs its own context, its own tools, or an independent check.
+- Give that agent only the rules and facts for its work, and name it after the work.
+- Keep review apart from the work it reviews. An agent that reviews doesn't also fix (ORC-A1).
+- Don't split steps that depend on each other's decisions. Instead use one agent that loads a skill for each step (SUB-A4). Divide work "by the context each piece needs, not by the type of work" [2].
+- Why: you can change or replace one agent without editing the others.
+- Evidence for: across 18 models, "Even a single distractor reduces performance", where a distractor is a passage that doesn't answer the question [3]. In one study, clearer role descriptions raised task success by 9.4%, and an added verification step raised it by 15.6% [4].
+- Evidence against splitting: on planning tasks where each step depends on the last, every team scored 39% to 70% below one agent [5].
+
+### SUB-A2: Give It Only The Tools Its Domain Needs
+- Principle: least privilege. Each part can reach only what its job needs [6].
+- List the tools and access an agent's domain needs, and give it nothing else.
+- An agent that only reads gets no tools that write. A shell is a tool that writes: an agent given Read, Grep, Glob, and Bash "can still change files through Bash" [7].
+- An agent that works in one repo gets no access to another, and no agent gets a credential its job doesn't use.
+- Enforce the limit outside the model, with a read-only account, a sandbox, or a network limit. Then check that the limit holds (ORC-D2).
+- Don't count on permission prompts. In one product, users approved about 93% of them [8].
+- When the tools can't be planned ahead, widen the agent's access on purpose for that task.
+- Why: a mistake does less damage, and so does an instruction hidden in text the agent reads.
+- Evidence: in one benchmark, limiting an agent to the tools its task needed cut successful attacks from 57.7% to 6.8% [9]. In a security test, a session that could read cloud credentials sent them out in 24 of 25 tries [8].
+
+### SUB-A3: An Agent Reports To Its Parent
+- Principle: the Law of Demeter. "Only talk to your immediate friends" [10].
+- An agent takes its task from its parent and reports back to its parent.
+- It talks to another agent only when the parent names that agent, over a channel the parent can read. Use that for agents that check each other's work, and for exploring when the plan changes as the work runs.
+- It writes its full result to a file and sends the parent the path. The parent then passes the file along without rewording it, and other agents may read it.
+- Only one agent writes to any one file (ORC-B3), and the parent settles disagreements (ORC-B4).
+- Why: the parent holds the plan. When two agents agree where the parent can't see, the plan no longer matches the work.
+- Evidence for: in a study of 260 setups, agents with no parent to check them multiplied errors 17.2 times. A parent that checked results held that to 4.4 times [5]. In another study, giving one agent the final say raised task success by 9.4% [4].
+- Evidence against talking only to the parent: in the 260-setup study, agents that talked to each other did best on web browsing tasks [5]. In one benchmark, a parent that reworded its agents' answers scored below agents that answered directly [11]. One team has its agents save results to files, so that details aren't lost when the parent repeats them [12].
+- No study tests a channel the parent names against talking only to the parent. This rule is the closest fit to the evidence above.
+
+### SUB-A4: Build An Agent From Parts, Not From A Copy
+- Principle: composition over inheritance, which says to "compose what an object can do" [13].
+- Don't make a new agent by copying a general agent's long prompt and trimming it. Instead build it from small parts: a short prompt for its domain, a few focused skills, and its tools.
+- Load the skills an agent always needs when it starts, and don't count on the agent to pick them. In Claude Code, list them in the `skills:` field of the agent's definition [7].
+- After you edit a skill that several agents load, test each of those agents.
+- When the new agent is the old one with one difference, copy it.
+- Why: a copy keeps rules the new agent doesn't need, and a fix to the original never reaches the copy. When two agents load the same skill, one edit fixes both.
+- Evidence for: across 18 setups, curated skills raised the average pass rate from 33.9% to 50.5%. Skills with "at most three modules" did better than larger bundles [14].
+- Evidence against loading on demand: in one test, the agent never loaded its skill in 56% of cases [15]. In another, a prompt telling the agent to use skills raised the rate only to 70% [16].
+- No study compares a trimmed copy with an agent built from parts.
+
+### SUB-A5: Start Fresh For A Check, Share Context For A Continuation
+- Principle: none. This rule comes from what teams that run agents report, and ORC-A1 gives the same rule for a verifier.
+- Start an agent with only a written brief (ORC-D9) for an independent review, or for a search that prints a lot.
+- Start it that way too when the parent's conversation is long or out of date.
+- Give an agent the parent's whole conversation when the task needs most of what the parent already knows, such as continuing the parent's work.
+- Why: a reviewer that has the builder's conversation tends to agree with the builder. One team found review works best "when the coding and review agents do not share any context beforehand" [17].
+- Why: an agent that continues the work would otherwise look up the same facts again. That team gives a stronger model "a fork of the full context" when the first model asks it for help [17].
+- This is guidance, not a measured result. The only tests found used small models.
+
+## References
+
+1. Wikipedia, [Separation of concerns](https://en.wikipedia.org/wiki/Separation_of_concerns), last edited 2026-12-13. The page credits the term to Edsger W. Dijkstra, 1974.
+2. Cara Phillips and others, Anthropic, ["Building multi-agent systems: When and how to use them"](https://claude.com/blog/building-multi-agent-systems-when-and-how-to-use-them), 2026-01-23.
+3. Kelly Hong, Anton Troynikov, and Jeff Huber, Chroma, ["Context Rot: How Increasing Input Tokens Impacts LLM Performance"](https://www.trychroma.com/research/context-rot), 2025-07-14.
+4. Mert Cemri and others, UC Berkeley, ["Why Do Multi-Agent LLM Systems Fail?"](https://arxiv.org/abs/2503.13657), version 3, 2025-10-26.
+5. Yubin Kim and others, Google Research and MIT, ["Towards a Science of Scaling Agent Systems"](https://arxiv.org/abs/2512.08296), version 3, 2026-04-08.
+6. Wikipedia, [Principle of least privilege](https://en.wikipedia.org/wiki/Principle_of_least_privilege), last edited 2026-12-02. The page credits Jerome H. Saltzer and Michael D. Schroeder, 1975.
+7. Claude Code docs, [Create custom subagents](https://code.claude.com/docs/en/sub-agents), read 2026-12-21.
+8. Anthropic, ["How we contain Claude across products"](https://www.anthropic.com/engineering/how-we-contain-claude), 2026-05-25.
+9. Edoardo Debenedetti and others, ["AgentDojo: A Dynamic Environment to Evaluate Prompt Injection Attacks and Defenses for LLM Agents"](https://arxiv.org/abs/2406.13352), version 3, 2024-11-24. The figures are for GPT-4o with the tool filter, in Table 5.
+10. Wikipedia, [Law of Demeter](https://en.wikipedia.org/wiki/Law_of_Demeter), last edited 2026-11-28. The page credits Ian Holland, 1987.
+11. Will Fu-Hinthorn, LangChain, ["Benchmarking Multi-Agent Architectures"](https://www.langchain.com/blog/benchmarking-multi-agent-architectures), 2025-06-10.
+12. Anthropic, ["How we built our multi-agent research system"](https://www.anthropic.com/engineering/multi-agent-research-system), 2025-06-13.
+13. Wikipedia, [Composition over inheritance](https://en.wikipedia.org/wiki/Composition_over_inheritance), last edited 2026-09-24.
+14. Xiangyi Li and others, ["SkillsBench: Benchmarking How Well Agent Skills Work Across Diverse Tasks"](https://arxiv.org/abs/2602.12670), version 4, 2026-06-14.
+15. Jude Gao, Vercel, ["AGENTS.md outperforms skills in our agent evals"](https://vercel.com/blog/agents-md-outperforms-skills-in-our-agent-evals), 2026-01-27.
+16. Robert Xu, LangChain, ["Evaluating Skills"](https://www.langchain.com/blog/evaluating-skills), 2026-03-05.
+17. Walden Yan, Cognition, ["Multi-Agents: What's Actually Working"](https://cognition.com/blog/multi-agents-working), 2026-04-22.
