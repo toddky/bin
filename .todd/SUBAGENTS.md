@@ -1,6 +1,6 @@
 # Subagents
 
-Rules for one agent: how to define it, how to brief it, and what its report holds.
+Rules for one agent: how to define it, how to brief it, how it acts while it runs, and what its report holds.
 `ORCHESTRATION.md` covers how several agents work together. Each rule in SUB-A applies a software design principle to an agent, and names that principle first. The evidence under each rule comes from studies of agents, and says where it runs against the rule.
 
 In this file, an agent's parent is the agent that started it.
@@ -9,6 +9,7 @@ In this file, an agent's parent is the agent that started it.
 |---|---|
 | SUB-A | Defining it: its domain, its tools, which agents it talks to, and what it is built from |
 | SUB-B | Briefing it |
+| SUB-C | While it runs |
 | SUB-D | Its report |
 
 ## SUB-A: Defining It
@@ -77,6 +78,33 @@ In this file, an agent's parent is the agent that started it.
 - Why: without these, agents repeat each other's work or leave gaps.
 - Evidence: in one case a lead sent three agents the same one-line topic, and two of them did the same searches [12].
 
+## SUB-C: While It Runs
+
+### SUB-C1: Questions Come With Choices
+- When an agent needs a person, it asks with labeled options and a free-text field.
+- Each level answers what it can before it passes the question up.
+- Why: a person can answer a choice from a queue in seconds. Ten open questions, one from each agent, take that person far longer.
+- Source: [18].
+
+### SUB-C2: Decide, Then Log The Assumption By Risk
+- When an agent is unsure, it makes the call, writes down the assumption, and keeps going. It doesn't stop to ask.
+- It marks each assumption by what it costs to undo if it turns out wrong:
+  - 🔴 High: it can't be undone, or it reaches people outside the run. Examples are deleted data, a production or shared-service change, something merged, posted, or sent, and anything touching spend, credentials, or permissions.
+  - 🟡 Medium: it can be undone, but it costs more than reverting the agent's own commit. Examples are an interface or file format other agents build on, and the choice of approach for the run. Others are a long or costly job that would run again, and a pushed branch or draft MR.
+  - 🟢 Low: reverting the agent's own commit fixes it, and nothing else depends on it. Examples are names, file layout, and a default a test would catch.
+- On 🟢, the agent decides and keeps going. On 🟡, it decides, keeps going, and logs what would have to be redone. On 🔴, it keeps going only on work that is still reversible, and anything ORC-D2 holds stays held.
+- Each entry says what breaks if the assumption is wrong. The log lists 🔴 first, then 🟡, then 🟢.
+- When the agent can't tell the level, it picks the higher one. A wrong 🟢 hides a real risk, and a wrong 🔴 costs a minute of reading.
+- Why: a person reads the log every few days. When an agent stops on every doubt, all the work waits on that person.
+- Source: [19].
+
+### SUB-C3: When A Rule Blocks The Task, Keep The Rule
+- When a standing rule forbids something the task needs, the agent doesn't loosen the rule to finish.
+- With a person there, it asks one question.
+- With the person away, it takes the stricter reading of the rule and finds the nearest way to do the task that keeps it.
+- It logs the conflict as 🔴 (SUB-C2) and puts it in the first lines of its report.
+- Why: a broken rule often can't be undone, and a task left partly done can be finished later.
+
 ## SUB-D: Its Report
 
 ### SUB-D1: Progress Counts Only With Evidence
@@ -92,7 +120,7 @@ In this file, an agent's parent is the agent that started it.
 - The parent does the same for an agent that crashed, timed out, or hit a spend stop before it reported.
 - A scheduled or repeating task outlives the agent that made it. Give it an end time when you make it, record its id, and delete it in the same cleanup.
 - Why: an agent that is stopped never runs its last step, so silence doesn't mean it cleaned up.
-- Source: [18].
+- Source: [19].
 
 ## References
 
@@ -113,4 +141,5 @@ In this file, an agent's parent is the agent that started it.
 15. Jude Gao, Vercel, ["AGENTS.md outperforms skills in our agent evals"](https://vercel.com/blog/agents-md-outperforms-skills-in-our-agent-evals), 2026-01-27.
 16. Robert Xu, LangChain, ["Evaluating Skills"](https://www.langchain.com/blog/evaluating-skills), 2026-03-05.
 17. Walden Yan, Cognition, ["Multi-Agents: What's Actually Working"](https://cognition.com/blog/multi-agents-working), 2026-04-22.
-18. Michał Prządka, ["I Am a Factory Worker Now"](https://www.michalprzadka.com/blog/factory-worker), 2026-12-06.
+18. [AgentBeacon](https://github.com/adrq/agentbeacon), README.
+19. Michał Prządka, ["I Am a Factory Worker Now"](https://www.michalprzadka.com/blog/factory-worker), 2026-12-06.

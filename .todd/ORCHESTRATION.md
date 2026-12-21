@@ -1,14 +1,14 @@
 # Orchestration
 
 This file covers ways to have more than one AI agent work on the same task. The table below lists its four sections.
-`AI.md` section AI-D covers when to split work, how to budget a loop, and when to stop a stuck agent. This file doesn't repeat those. `SUBAGENTS.md` covers one agent: how to define it, how to brief it, and what its report holds.
+`AI.md` section AI-D covers when to split work, how to budget a loop, and when to stop a stuck agent. This file doesn't repeat those. `SUBAGENTS.md` covers one agent: how to define it, how to brief it, how it acts while it runs, and what its report holds.
 
 | Section | Covers |
 |---|---|
 | ORC-A | Patterns: how the agents divide and check the work |
 | ORC-B | Building a team: combining patterns to fit the task |
 | ORC-C | What runs the agents, and picking one |
-| ORC-D | Rules for any setup |
+| ORC-D | Rules for the whole system |
 
 ## ORC-A: Patterns
 
@@ -131,9 +131,9 @@ Agents that share one API key share its rate limit and its budget. Ten agents at
 Before you run an orchestrator on company code, check its license and whether it sends usage data. It sees every prompt and every file the agents touch. Also check how it must sign in to the model provider, since some providers allow only an API key for tools built on their SDK. Source: [10].
 
 ### ORC-C10: Check It Can Pause And Steer
-Before you pick an orchestrator, check two things. It can pause an agent until a person approves, and you can send a running agent a correction partway through its task. ORC-D2 and ORC-D7 need the pause, and fixing a wrong direction early needs the correction. A tool that lacks either ends up with workarounds built on top of it. Source: [14], which mentions both in passing.
+Before you pick an orchestrator, check two things. It can pause an agent until a person approves, and you can send a running agent a correction partway through its task. ORC-D2 and SUB-C2 need the pause, and fixing a wrong direction early needs the correction. A tool that lacks either ends up with workarounds built on top of it. Source: [14], which mentions both in passing.
 
-## ORC-D: Rules For Any Setup
+## ORC-D: Rules For The Whole System
 
 ### ORC-D1: One Owner Per Task
 Give each task exactly one assigned agent, and lock it while that agent works. Two agents on one task each finish half of it, or both change the same file. A mention or a question to an agent is not an assignment, so it doesn't start work. Source: [13].
@@ -141,28 +141,11 @@ Give each task exactly one assigned agent, and lock it while that agent works. T
 ### ORC-D2: A Person Approves What Leaves The Agent's Worktree
 Let an agent create, edit, and delete files freely inside its own worktree and branch, because a person can throw all of that away. Hold for a person anything that leaves it: a merge or push to a shared branch, an edit outside the worktree, or anything sent. Run reviewers with read-only access. Before you rely on a read-only mode or an allow list, run one action it should refuse and confirm it refuses. In one tool, a reviewer allowed only `git diff` also ran `git log` and `ls /` [4]. No agent runs in a mode that skips those confirmations, so the orchestrator decides each held action, not the agent. Risky work, such as a production change or a database upgrade, needs its own separate yes, even inside a run you already approved [9]. Keep the credential that work needs where the agent can't open it, such as a password manager a person unlocks. The agent then can't skip asking. An agent that lacks a key uses only keys that belong to the project, never one it finds elsewhere on the machine. Without one, it builds against a stub and says so first in its report.
 
-### ORC-D4: Questions Come With Choices
-When an agent needs a person, have it ask with labeled options and a free-text field. Let each level answer what it can before passing the question up. A person can answer a choice from a queue in seconds. Ten open questions, one from each agent, take that person far longer. Source: [12].
-
-### ORC-D5: Break Waits Between Agents
+### ORC-D3: Break Waits Between Agents
 When agent A waits on agent B and B then asks A, return the second ask at once as deferred instead of letting both wait. Two agents waiting on each other hang until a timeout, and the timeout looks like a slow model, not a deadlock.
 
-### ORC-D6: A Spend Stop Comes Late
+### ORC-D4: A Spend Stop Comes Late
 Set a spend limit that stops the agents, not only one that warns, and set it below what you can afford to lose. The stop acts on spend already recorded, so work that is already running goes past it [13]. To size the budget for a loop, see AI-D4.
-
-### ORC-D7: Decide, Then Log The Assumption By Risk
-When an agent is unsure, have it make the call, write down the assumption, and keep going, instead of stopping to ask. A person reads the log every few days. When an agent stops on every doubt, all the work waits on that person. Source: [9].
-
-Mark each assumption by what it costs to undo if it turns out wrong:
-
-- 🔴 High: it can't be undone, or it reaches people outside the run. Examples are deleted data, a production or shared-service change, something merged, posted, or sent, and anything touching spend, credentials, or permissions.
-- 🟡 Medium: it can be undone, but it costs more than reverting the agent's own commit. Examples are an interface or file format other agents build on, and the choice of approach for the run. Others are a long or costly job that would run again, and a pushed branch or draft MR.
-- 🟢 Low: reverting the agent's own commit fixes it, and nothing else depends on it. Examples are names, file layout, and a default a test would catch.
-
-On 🟢, the agent decides and keeps going. On 🟡, it decides, keeps going, and logs what would have to be redone. On 🔴, it keeps going only on work that is still reversible, and anything ORC-D2 holds stays held. Each entry says what breaks if the assumption is wrong. The log lists 🔴 first, then 🟡, then 🟢. When the agent can't tell the level, it picks the higher one. A wrong 🟢 hides a real risk, and a wrong 🔴 costs a minute of reading.
-
-### ORC-D10: When A Rule Blocks The Task, Keep The Rule
-When a standing rule forbids something the task needs, the agent doesn't loosen the rule to finish. With a person there, it asks one question. With the person away, it takes the stricter reading of the rule and finds the nearest way to do the task that keeps it. It logs the conflict as 🔴 (ORC-D7) and puts it in the first lines of its report. A broken rule often can't be undone, and a task left partly done can be finished later.
 
 ## References
 

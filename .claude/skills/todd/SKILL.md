@@ -116,8 +116,8 @@ Before resolving a thread, check the fix in the code. If the author resolved it 
 | `REPO.md` | Making a repo easier for agents to work in |
 | `REFERENCES.md` | Building something an outside repo already does |
 | `AI.md` | Starting out with AI agents, handing work to an agent, setting up a review loop, or helping a team adopt agents |
-| `ORCHESTRATION.md` | Running several agents on one task: picking patterns (builder and verifier, lanes, best of N, a council of models, reviewers, a cascade, researchers), building a team to fit the task, picking what runs the agents, or setting the rules they follow |
-| `SUBAGENTS.md` | Defining one agent or subagent (its domain, its tools and access, who it talks to, what its prompt is built from), writing its brief, or saying what its report must hold |
+| `ORCHESTRATION.md` | Running several agents on one task: picking patterns (builder and verifier, lanes, best of N, a council of models, reviewers, a cascade, researchers), building a team to fit the task, picking what runs the agents, or setting the rules for the whole system (one owner per task, approval, waits between agents, spend) |
+| `SUBAGENTS.md` | Defining one agent or subagent (its domain, its tools and access, who it talks to, what its prompt is built from), writing its brief, setting how it acts while it runs (questions, assumptions, a rule that blocks the task), or saying what its report must hold |
 | `LEAD_AGENT.md` | Leading other agents: splitting the lead's job across an inbox, a comms helper and a scribe |
 | `REWARD_HACKING.md` | Building an AI agent flow (prompts, agent loops, evals), or checking an agent's work for shortcuts that fake a passing result |
 | `JAILBREAKS.md` | Building or reviewing an AI agent flow that reads outside text (web pages, email, issues, chat, tool results), holds private data or credentials, or can send anything out. Check the flow against each attack it lists |
