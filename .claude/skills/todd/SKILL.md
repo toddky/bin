@@ -30,6 +30,13 @@ When asked to propose changes to these rules, the `.todd` files, or this skill:
 8. Leave out internal repo names, MR numbers, hostnames, paths, and people's names, since `~/bin` is public.
 9. Whenever you list proposed changes, in the proposal file or in a reply, order them from most to least important, and say in a few words why the first one leads. Judge importance by how often the problem would come up and how much it costs when it does. The user picks from the top and stops when the rest aren't worth it, so a list in file order hides the best change.
 
+## Writing a rule
+
+- Give each rule one home. Other files point to it by ID.
+- A "Why" gives one reason, and doesn't repeat the rule (HM-C4, HM-C5).
+- A language file holds only that language's mechanics. Rules for every language stay in `CODE_REVIEW.md`.
+- An intro doesn't list what the section table below it lists.
+
 ## Review shortcut
 
 A "todd review", `/todd review <target>`, or `/todd` with only a target, where the target is an MR, PR, branch, commit, or diff, means run two passes on that change.

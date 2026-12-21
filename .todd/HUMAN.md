@@ -125,6 +125,15 @@ Don't write "byte-identical" or "bit-exact" for things that are just the same. W
 ### HM-C3: Say It Once
 Don't say the same thing twice in different words, and don't use more words than necessary to sound thorough.
 
+### HM-C4: One Reason
+Give one reason, the strongest. Not "other readers hit a dead end, and the note can vanish without the code changing", but "other readers hit a dead end".
+
+### HM-C5: Don't Say It Backwards
+After an instruction, don't add its opposite. Not "Rerun the tests yourself. Don't trust the agent's summary", but "Rerun the tests yourself".
+
+### HM-C6: Don't End On The Obvious
+Cut a closing sentence that only says what follows from the one before. Not "If the goal is unclear, stop and ask. Judging against the wrong goal wastes the review", but "If the goal is unclear, stop and ask".
+
 ## HM-D: Asking
 
 ### HM-D1: Ask When Unsure
