@@ -17,18 +17,16 @@ In this file, an agent's parent is the agent that started it.
 ### SUB-A1: One Agent, One Domain
 - Principle: separation of concerns. Divide a problem into parts that can be "addressed or managed individually" [1].
 - Make a separate agent when the work needs its own context, its own tools, or an independent check. Divide work "by the context each piece needs, not by the type of work" [2].
-- Give that agent only the rules and facts for its work, and name it after the work.
+- Give that agent only the rules and facts for its work.
 - Keep review apart from the work it reviews. An agent that reviews doesn't also fix (ORC-A1).
 - Before you make a second agent, check that the work should be split at all (ORC-B4). When it shouldn't, use one agent that loads a skill for each step (SUB-A4).
-- Why: you can change or replace one agent without editing the others.
-- Evidence for: across 18 models, "Even a single distractor reduces performance", where a distractor is a passage that doesn't answer the question [3]. In one study, clearer role descriptions raised task success by 9.4%, and an added verification step raised it by 15.6% [4].
+- Evidence for: across 18 models, "Even a single distractor reduces performance", where a distractor is a passage that doesn't answer the question [3]. In one study, an added verification step raised task success by 15.6% [4].
 - Evidence against splitting: on planning tasks where each step depends on the last, every team scored 39% to 70% below one agent [5].
 
 ### SUB-A2: Give It Only The Tools Its Domain Needs
 - Principle: least privilege. Each part can reach only what its job needs [6].
 - List the tools and access an agent's domain needs, and give it nothing else.
-- An agent that only reads gets no tools that write. A shell is a tool that writes: an agent given Read, Grep, Glob, and Bash "can still change files through Bash" [7].
-- An agent that works in one repo gets no access to another, and no agent gets a credential its job doesn't use.
+- An agent that only reads gets no shell. An agent given Read, Grep, Glob, and Bash "can still change files through Bash" [7].
 - An agent that lacks a key uses only keys that belong to the project, never one it finds elsewhere on the machine. Without one, it builds against a stub and says so first in its report.
 - Enforce the limit outside the model, with a read-only account, a sandbox, or a network limit.
 - Before you rely on a read-only mode or an allow list, run one action it should refuse and confirm it refuses. In one tool, a reviewer allowed only `git diff` also ran `git log` and `ls /` [8].
@@ -114,7 +112,6 @@ In this file, an agent's parent is the agent that started it.
 - The parent counts a step as done only when the report has all three. Anything else counts as zero.
 - The parent then checks the report. It reruns the command, or reads the system of record, before it counts the step (RH-B4, AI-B4).
 - Why: an agent can invent a quoted output.
-- To stop an agent that makes no progress, see AI-D9.
 
 ### SUB-D2: Report The Cleanup, Check When It's Missing
 - As its last step, an agent removes its own worktrees and temp files, and names the removed paths in its final report.
