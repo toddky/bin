@@ -72,10 +72,10 @@ In this file, an agent's parent is the agent that started it.
 
 ### SUB-B1: A Brief Has Four Parts
 - A brief from one agent to another states four things:
-  - The objective.
-  - The result format.
-  - The tools and sources to use.
-  - The boundaries: what not to touch, the budget, and when to stop.
+  1. The objective.
+  2. The result format.
+  3. The tools and sources to use.
+  4. The boundaries: what not to touch, the budget, and when to stop.
 - The rules for what goes in each part are AI-A2, AI-A4, and AI-A8.
 - Why: without these, agents repeat each other's work or leave gaps.
 - Evidence: in one case a lead sent three agents the same one-line topic, and two of them did the same searches [13].
