@@ -132,6 +132,9 @@ In a loop of agents, plain code owns retries, timeouts, budgets, and what counts
 ### AI-D9: Stop A Stuck Agent Early
 Stop an agent that changes no files, fails the same way twice, or undoes its last change. Retry with the failure output, then a smaller task, then hand it to a person.
 
+### AI-D10: Move Checks Close To The Edit
+Run fast checks right after each file write, before a PR or CI run. Late feedback lets a loop stack new work on an unmeasured failure. Write hook errors as direct fix instructions so the agent repairs the mistake in the same turn (AI-C3).
+
 ## AI-E: Bringing a team along
 
 ### AI-E1: Start From The End State

@@ -147,6 +147,9 @@ When agent A waits on agent B and B then asks A, return the second ask at once a
 ### ORC-D4: A Spend Stop Comes Late
 Set a spend limit that stops the agents, not only one that warns, and set it below what you can afford to lose. The stop acts on spend already recorded, so work that is already running goes past it [13]. To size the budget for a loop, see AI-D4.
 
+### ORC-D5: One Writer Per Output Across Loops
+Give each file set or data store only one writing loop, and let other loops only read it. Two loops that write the same asset undo each other's changes and burn tokens in circles. When loops share a codebase, track merge conflicts and pause the loop when they climb. Source: [15].
+
 ## References
 
 1. Erik Schluntz and Barry Zhang, Anthropic, ["Building Effective Agents"](https://www.anthropic.com/engineering/building-effective-agents), 2024-12-19. Pattern names are as in the article.
@@ -163,3 +166,4 @@ Set a spend limit that stops the agents, not only one that warns, and set it bel
 12. [AgentBeacon](https://github.com/adrq/agentbeacon), README.
 13. [Paperclip](https://github.com/paperclipai/paperclip), README.
 14. Alexander Osmonov, ["What every Agent Harness is missing"](https://glass.ramp.com/news/what-every-agent-harness-is-missing), Ramp, 2026-12-09.
+15. Jonathan Nen, ["Principles of Loop Engineering"](https://jonathannen.com/principles-of-loop-engineering/).
