@@ -45,6 +45,7 @@ Checks that need edits (items 9 and 13) run in a throwaway copy, never in the us
 ### Every review
 
 1. **Problem fit:** Does it solve the problem that was asked, all of it, and not a nearby easier one?
+   - For a PR or MR, read the diff and state what it does before reading the description, then flag any mismatch.
    - Check each claim in the description against the diff and the tracker: an issue it says it closes has every part done, the rollout steps match what the code needs, and anything it says was tested has evidence.
 2. **Reversibility and speed:** Classify the change as one-way (a data migration, a schema drop, a public API, sent messages, money moved) or two-way (code behind a flag, a config value, a revert of one commit).
    - For one-way changes, ask for a tested rollback or a dry run on a copy of real data first. "We can revert the commit" does not undo data that was already written or actions that already happened.

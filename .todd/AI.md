@@ -135,6 +135,12 @@ Stop an agent that changes no files, fails the same way twice, or undoes its las
 ### AI-D10: Move Checks Close To The Edit
 Run fast checks right after each file write, before a PR or CI run. Late feedback lets a loop stack new work on an unmeasured failure. Write hook errors as direct fix instructions so the agent repairs the mistake in the same turn (AI-C3).
 
+### AI-D11: Run Loops That Subtract
+Pair loops that add code with loops that delete dead code, merge duplicated helpers, and clear old issues. Letting parallel lanes (ORC-A2) repeat small helpers and merging them in a later refactor pass avoids conflicts on shared files.
+
+### AI-D12: Feed Post-Ship Signals Back Into A Loop
+Don't stop a loop when a PR merges. Instead connect a fixing loop to a post-release signal you trust, such as error logs, user session recordings, or bug reports. Start with one concrete signal like errors before trying to measure business outcomes.
+
 ## AI-E: Bringing a team along
 
 ### AI-E1: Start From The End State
