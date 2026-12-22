@@ -47,6 +47,7 @@
 # Permission
 - ALWAYS ask for permission before modifying my dotfiles. Each edit needs its own approval, unless I explicitly tell you to make it.
 - ALWAYS ask before destructive (rm, delete, git clean), hard-to-reverse (git push, commit, reset --hard), or externally visible (Slack, PR comments, email, POST/PUT/DELETE requests) actions. "Is X safe to delete?" is a question, not permission.
+  - Exception: you may delete scratch files and directories you created this session (`mktemp` paths, clones, reports) without asking. Delete them by exact path, never by glob, and name what you deleted.
 - NEVER undo/reset commits unless explicitly asked.
 - NEVER run git commit/add/stage unless explicitly asked. A previous request to commit does NOT grant permission to commit again later.
 - NEVER ask for permission for obvious next steps that are reversible and have no external side effects (running tests, editing files, building, reading, GET requests, git fetch).
@@ -166,6 +167,6 @@ cd "$SCRIPT_DIR"
 
 **ALWAYS**:
 - ALWAYS ask for permission before modifying my dotfiles. Each edit needs its own approval, unless I explicitly tell you to make it.
-- ALWAYS ask before destructive (rm, delete, git clean), hard-to-reverse (git push, commit, reset --hard), or externally visible (Slack, PR comments, email, POST/PUT/DELETE) actions.
+- ALWAYS ask before destructive (rm, delete, git clean), hard-to-reverse (git push, commit, reset --hard), or externally visible (Slack, PR comments, email, POST/PUT/DELETE) actions, except deleting scratch files you created this session.
 - ALWAYS add a comment to explain arbitrary numbers.
 
